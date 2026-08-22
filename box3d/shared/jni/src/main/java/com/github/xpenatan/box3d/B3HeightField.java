@@ -10,6 +10,8 @@ import com.github.xpenatan.jParser.api.NativeObject;
 
 public final class B3HeightField extends NativeObject {
 
+    private B3AABB B3AABB_TEMP_GEN_0;
+
     private B3Vec3 B3Vec3_TEMP_GEN_0;
 
     static public final B3HeightField NULL = B3HeightField.native_new();
@@ -113,6 +115,68 @@ public final class B3HeightField extends NativeObject {
         com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_Destroy(this_addr);
     }
 
+    public long GetVersion() {
+        return internal_native_GetVersion(native_address);
+    }
+
+    public static long internal_native_GetVersion(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetVersion(this_addr);
+    }
+
+    public long GetHash() {
+        return internal_native_GetHash(native_address);
+    }
+
+    public static long internal_native_GetHash(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetHash(this_addr);
+    }
+
+    public int GetByteCount() {
+        return internal_native_GetByteCount(native_address);
+    }
+
+    public static int internal_native_GetByteCount(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetByteCount(this_addr);
+    }
+
+    public B3AABB GetBounds() {
+        long addr = internal_native_GetBounds_addr(native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_0 == null)
+            B3AABB_TEMP_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_0;
+    }
+
+    public static long internal_native_GetBounds_addr(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetBounds_addr(this_addr);
+    }
+
+    public float GetMinimumHeight() {
+        return internal_native_GetMinimumHeight(native_address);
+    }
+
+    public static float internal_native_GetMinimumHeight(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetMinimumHeight(this_addr);
+    }
+
+    public float GetMaximumHeight() {
+        return internal_native_GetMaximumHeight(native_address);
+    }
+
+    public static float internal_native_GetMaximumHeight(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetMaximumHeight(this_addr);
+    }
+
+    public float GetHeightScale() {
+        return internal_native_GetHeightScale(native_address);
+    }
+
+    public static float internal_native_GetHeightScale(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetHeightScale(this_addr);
+    }
+
     public int GetRowCount() {
         return internal_native_GetRowCount(native_address);
     }
@@ -141,5 +205,45 @@ public final class B3HeightField extends NativeObject {
 
     public static long internal_native_GetScale_addr(long this_addr) {
         return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetScale_addr(this_addr);
+    }
+
+    public boolean IsClockwise() {
+        return internal_native_IsClockwise(native_address);
+    }
+
+    public static boolean internal_native_IsClockwise(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_IsClockwise(this_addr);
+    }
+
+    public int GetCompressedHeight(int row, int column) {
+        return internal_native_GetCompressedHeight(native_address, row, column);
+    }
+
+    public static int internal_native_GetCompressedHeight(long this_addr, int row, int column) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetCompressedHeight(this_addr, row, column);
+    }
+
+    public int GetMaterialIndex(int row, int column) {
+        return internal_native_GetMaterialIndex(native_address, row, column);
+    }
+
+    public static int internal_native_GetMaterialIndex(long this_addr, int row, int column) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetMaterialIndex(this_addr, row, column);
+    }
+
+    public int GetTriangleFlags(int row, int column, int triangleIndex) {
+        return internal_native_GetTriangleFlags(native_address, row, column, triangleIndex);
+    }
+
+    public static int internal_native_GetTriangleFlags(long this_addr, int row, int column, int triangleIndex) {
+        return com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_GetTriangleFlags(this_addr, row, column, triangleIndex);
+    }
+
+    public void QueryWithCallback(B3AABB bounds, B3MeshQueryCallbackEm callback) {
+        internal_native_QueryWithCallback(native_address, bounds.native_address, callback.native_address);
+    }
+
+    public static void internal_native_QueryWithCallback(long this_addr, long bounds_addr, long callback_addr) {
+        com.github.xpenatan.box3d.natives.JNI_B3HeightField.internal_native_QueryWithCallback(this_addr, bounds_addr, callback_addr);
     }
 }

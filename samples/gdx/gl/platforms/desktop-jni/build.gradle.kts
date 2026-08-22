@@ -23,6 +23,7 @@ java {
 }
 
 val sampleMainClass = "com.github.xpenatan.box3d.sample.gdx.desktop.Box3DGdxDesktopLauncher"
+val isolatedNativeTemp = layout.buildDirectory.dir("tmp/jparser-native")
 
 fun Task.configureRuntimeInputs() {
     if(!libs.versions.jbox3dUseMavenArtifacts.get().toBoolean()) {
@@ -44,6 +45,10 @@ tasks.register<JavaExec>("box3d_gdx_desktop_${box3dRuntimeName}_run") {
     dependsOn("box3d_gdx_desktop_${box3dRuntimeName}_build")
     mainClass.set(sampleMainClass)
     classpath = box3dRuntimeClasspath + sourceSets["main"].runtimeClasspath
+    doFirst {
+        isolatedNativeTemp.get().asFile.mkdirs()
+    }
+    systemProperty("java.io.tmpdir", isolatedNativeTemp.get().asFile.absolutePath)
     System.getProperty("jbox3d.sample.exitAfterFrames")?.takeIf { it.isNotBlank() }?.let {
         systemProperty("jbox3d.sample.exitAfterFrames", it)
     }

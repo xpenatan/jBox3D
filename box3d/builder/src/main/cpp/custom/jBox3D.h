@@ -4,7 +4,9 @@
 #include <box3d/collision.h>
 #include <box3d/constants.h>
 
+#include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdlib>
 #include <cstdint>
@@ -27,6 +29,8 @@ class B3Compound;
 class B3ContactData;
 class B3DebugDrawEm;
 class B3World;
+class B3TaskSchedulerEm;
+class B3CompoundQueryCallbackEm;
 
 class B3ByteArray {
 public:
@@ -44,6 +48,22 @@ public:
 
 private:
     std::vector<uint8_t> m_values;
+};
+
+class B3IntArray {
+public:
+    B3IntArray();
+    explicit B3IntArray(int size);
+
+    int GetSize() const;
+    int GetValue(int index) const;
+    void SetValue(int index, int value);
+    void Resize(int size);
+    int* GetData();
+    const int* GetData() const;
+
+private:
+    std::vector<int> m_values;
 };
 
 class B3Vec3 {
@@ -152,6 +172,32 @@ public:
 
 private:
     b3SegmentDistanceResult m_value;
+};
+
+class B3LengthAndNormalizeResult {
+public:
+    B3LengthAndNormalizeResult();
+    B3LengthAndNormalizeResult(float length, b3Vec3 normalized);
+
+    float GetLength() const;
+    B3Vec3 GetNormalized() const;
+
+private:
+    float m_length;
+    b3Vec3 m_normalized;
+};
+
+class B3AxisAngleResult {
+public:
+    B3AxisAngleResult();
+    B3AxisAngleResult(b3Vec3 axis, float angle);
+
+    B3Vec3 GetAxis() const;
+    float GetAngle() const;
+
+private:
+    b3Vec3 m_axis;
+    float m_angle;
 };
 
 class B3Timer {
@@ -822,6 +868,27 @@ private:
     b3Counters m_value;
 };
 
+class B3Task {
+public:
+    B3Task(b3TaskCallback* task, void* taskContext);
+
+    void Execute();
+    bool IsExecuted() const;
+
+private:
+    b3TaskCallback* m_task;
+    void* m_taskContext;
+    std::atomic<bool> m_executed;
+};
+
+class B3TaskSchedulerEm {
+public:
+    B3TaskSchedulerEm();
+    virtual ~B3TaskSchedulerEm();
+    virtual void Enqueue(B3Task* task, const char* taskName);
+    virtual void Finish(B3Task* task);
+};
+
 class B3ExplosionDef {
 public:
     b3ExplosionDef value;
@@ -866,6 +933,8 @@ public:
     void SetEnableContinuous(bool enabled);
     long GetWorkerCount() const;
     void SetWorkerCount(long workerCount);
+    void SetTaskScheduler(B3TaskSchedulerEm* scheduler);
+    void ClearTaskScheduler();
     B3Capacity GetCapacity() const;
     void SetCapacity(const B3Capacity& capacity);
 };
@@ -1349,9 +1418,28 @@ public:
 
     bool IsValid() const;
     void Destroy();
+    long long GetVersion() const;
+    long long GetHash() const;
+    B3AABB GetBounds() const;
+    float GetSurfaceArea() const;
+    float GetVolume() const;
+    float GetInnerRadius() const;
+    B3Vec3 GetCenter() const;
+    B3Matrix3 GetCentralInertia() const;
     int GetVertexCount() const;
+    int GetEdgeCount() const;
     int GetFaceCount() const;
+    int GetByteCount() const;
+    int GetVertexEdge(int index) const;
     B3Vec3 GetPoint(int index) const;
+    int GetEdgeNext(int index) const;
+    int GetEdgeTwin(int index) const;
+    int GetEdgeOrigin(int index) const;
+    int GetEdgeFace(int index) const;
+    B3Plane GetPlane(int index) const;
+    int GetFaceEdge(int index) const;
+    B3Vec3 GetSoaVertex(int index) const;
+    B3Vec3 GetSoaNormal(int index) const;
     const b3HullData* GetHandle() const;
 
 private:
@@ -1427,6 +1515,75 @@ public:
 
 private:
     b3DistanceOutput m_output;
+};
+
+class B3SimplexCache {
+public:
+    b3SimplexCache value;
+
+    B3SimplexCache();
+
+    void Reset();
+    float GetMetric() const;
+    void SetMetric(float metric);
+    int GetCount() const;
+    void SetCount(int count);
+    int GetIndexA(int index) const;
+    void SetIndexA(int index, int value);
+    int GetIndexB(int index) const;
+    void SetIndexB(int index, int value);
+};
+
+class B3SATCache {
+public:
+    b3SATCache value;
+
+    B3SATCache();
+
+    void Reset();
+    float GetSeparation() const;
+    void SetSeparation(float separation);
+    int GetType() const;
+    void SetType(int type);
+    int GetIndexA() const;
+    void SetIndexA(int index);
+    int GetIndexB() const;
+    void SetIndexB(int index);
+    bool GetHit() const;
+    void SetHit(bool hit);
+};
+
+class B3SimplexVertex {
+public:
+    B3SimplexVertex();
+    explicit B3SimplexVertex(const b3SimplexVertex& value);
+
+    B3Vec3 GetPointA() const;
+    B3Vec3 GetPointB() const;
+    B3Vec3 GetDifference() const;
+    float GetWeight() const;
+    int GetIndexA() const;
+    int GetIndexB() const;
+
+private:
+    b3SimplexVertex m_value;
+};
+
+class B3SimplexArray {
+public:
+    explicit B3SimplexArray(int capacity);
+
+    int GetCapacity() const;
+    int GetCount() const;
+    int GetVertexCount(int simplexIndex) const;
+    B3SimplexVertex GetVertex(int simplexIndex, int vertexIndex) const;
+    void Reset();
+    b3Simplex* GetData();
+    void SetCount(int count);
+
+private:
+    std::vector<b3Simplex> m_values;
+    int m_count;
 };
 
 class B3CastOutput {
@@ -1627,6 +1784,7 @@ private:
 class B3MoverCollision {
 public:
     B3MoverCollision();
+    B3MoverCollision(long long shapeId, const b3PlaneResult* results, int count);
 
     int GetCount() const;
     B3MoverPlaneResult GetResult(int index) const;
@@ -1636,6 +1794,37 @@ private:
     friend class B3World;
     friend class B3Collision;
     std::vector<b3BodyPlaneResult> m_results;
+};
+
+class B3CollisionPlane {
+public:
+    b3CollisionPlane value;
+
+    B3CollisionPlane();
+    explicit B3CollisionPlane(const b3CollisionPlane& value);
+
+    B3Plane GetPlane() const;
+    void SetPlane(const B3Plane& plane);
+    float GetPushLimit() const;
+    void SetPushLimit(float pushLimit);
+    float GetPush() const;
+    void SetPush(float push);
+    bool GetClipVelocity() const;
+    void SetClipVelocity(bool clipVelocity);
+};
+
+class B3CollisionPlaneArray {
+public:
+    explicit B3CollisionPlaneArray(int size);
+
+    int GetSize() const;
+    B3CollisionPlane GetValue(int index) const;
+    void SetValue(int index, const B3CollisionPlane& value);
+    b3CollisionPlane* GetData();
+    const b3CollisionPlane* GetData() const;
+
+private:
+    std::vector<b3CollisionPlane> m_values;
 };
 
 class B3PlaneSolverResult {
@@ -1703,20 +1892,39 @@ public:
                                                     const B3Sphere& sphereB, const B3Transform& transformBtoA);
     static B3LocalManifold* CollideHullAndSphere(int capacity, const B3Hull& hullA, const B3Sphere& sphereB,
                                                  const B3Transform& transformBtoA);
+    static B3LocalManifold* CollideHullAndSphereWithCache(int capacity, const B3Hull& hullA,
+                                                          const B3Sphere& sphereB,
+                                                          const B3Transform& transformBtoA,
+                                                          B3SimplexCache& cache);
     static B3LocalManifold* CollideCapsules(int capacity, const B3Capsule& capsuleA, const B3Capsule& capsuleB,
                                             const B3Transform& transformBtoA);
     static B3LocalManifold* CollideHullAndCapsule(int capacity, const B3Hull& hullA, const B3Capsule& capsuleB,
                                                   const B3Transform& transformBtoA);
+    static B3LocalManifold* CollideHullAndCapsuleWithCache(int capacity, const B3Hull& hullA,
+                                                           const B3Capsule& capsuleB,
+                                                           const B3Transform& transformBtoA,
+                                                           B3SimplexCache& cache);
     static B3LocalManifold* CollideHulls(int capacity, const B3Hull& hullA, const B3Hull& hullB,
                                          const B3Transform& transformBtoA);
+    static B3LocalManifold* CollideHullsWithCache(int capacity, const B3Hull& hullA, const B3Hull& hullB,
+                                                  const B3Transform& transformBtoA, B3SATCache& cache);
     static B3LocalManifold* CollideTriangleAndSphere(int capacity, const B3Vec3Array& triangleA,
                                                      const B3Sphere& sphereB);
     static B3LocalManifold* CollideTriangleAndCapsule(int capacity, const B3Vec3Array& triangleA,
                                                       const B3Capsule& capsuleB);
+    static B3LocalManifold* CollideTriangleAndCapsuleWithCache(int capacity, const B3Vec3Array& triangleA,
+                                                               const B3Capsule& capsuleB,
+                                                               B3SimplexCache& cache);
     static B3LocalManifold* CollideTriangleAndHull(int capacity, const B3Vec3Array& triangleA, int triangleFlags,
                                                    const B3Hull& hullB, bool enableSpeculative);
+    static B3LocalManifold* CollideTriangleAndHullWithCache(int capacity, const B3Vec3Array& triangleA,
+                                                            int triangleFlags, const B3Hull& hullB,
+                                                            B3SATCache& cache, bool enableSpeculative);
     static B3DistanceOutput ShapeDistance(const B3ShapeProxy& proxyA, const B3ShapeProxy& proxyB,
                                            const B3Transform& transformBtoA, bool useRadii);
+    static B3DistanceOutput ShapeDistanceWithCache(const B3ShapeProxy& proxyA, const B3ShapeProxy& proxyB,
+                                                    const B3Transform& transformBtoA, bool useRadii,
+                                                    B3SimplexCache& cache, B3SimplexArray& simplexes);
     static B3CastOutput ShapeCast(const B3ShapeProxy& proxyA, const B3ShapeProxy& proxyB,
                                   const B3Transform& transformBtoA, const B3Vec3& translationB,
                                   float maxFraction, bool canEncroach);
@@ -1724,6 +1932,8 @@ public:
                                     const B3Sweep& sweepA, const B3Sweep& sweepB, float maxFraction);
     static B3PlaneSolverResult SolveMoverPlanes(const B3Vec3& targetDelta, const B3MoverCollision& collision);
     static B3Vec3 ClipVectorToMoverPlanes(const B3Vec3& vector, const B3MoverCollision& collision);
+    static B3PlaneSolverResult SolvePlanes(const B3Vec3& targetDelta, B3CollisionPlaneArray& planes);
+    static B3Vec3 ClipVector(const B3Vec3& vector, const B3CollisionPlaneArray& planes);
 };
 
 class B3MeshDef {
@@ -1744,6 +1954,7 @@ public:
     int GetTriangleCount() const;
 
     b3MeshData* CreateMeshData() const;
+    b3MeshData* CreateMeshData(B3IntArray& degenerateTriangleIndices) const;
 
 private:
     std::vector<b3Vec3> m_vertices;
@@ -1784,6 +1995,13 @@ private:
     std::vector<B3MeshTriangle> m_values;
 };
 
+class B3MeshQueryCallbackEm {
+public:
+    B3MeshQueryCallbackEm();
+    virtual ~B3MeshQueryCallbackEm();
+    virtual bool ReportTriangle(const B3MeshTriangle& triangle);
+};
+
 class B3Mesh {
 public:
     B3Mesh();
@@ -1792,6 +2010,7 @@ public:
     ~B3Mesh();
 
     static B3Mesh* CreateFromDef(const B3MeshDef& def);
+    static B3Mesh* CreateFromDefWithDiagnostics(const B3MeshDef& def, B3IntArray& degenerateTriangleIndices);
     static B3Mesh* CreateFromObj(const char* objText, float scale, bool zUp, bool useMedianSplit,
                                  bool identifyEdges, bool weldVertices, float weldTolerance);
     static B3Mesh* CreateBox(const B3Vec3& center, const B3Vec3& extents, bool identifyEdges);
@@ -1803,14 +2022,31 @@ public:
     static B3Mesh* CreateTorus(int radialResolution, int tubularResolution, float radius, float thickness);
     bool IsValid() const;
     void Destroy();
+    long long GetVersion() const;
+    long long GetHash() const;
+    int GetByteCount() const;
+    B3AABB GetBounds() const;
+    float GetSurfaceArea() const;
+    int GetDegenerateCount() const;
+    int GetNodeCount() const;
     int GetVertexCount() const;
     int GetTriangleCount() const;
     int GetMaterialCount() const;
+    B3AABB GetNodeBounds(int nodeIndex) const;
+    bool IsNodeLeaf(int nodeIndex) const;
+    int GetNodeAxis(int nodeIndex) const;
+    int GetNodeChildOffset(int nodeIndex) const;
+    int GetNodeTriangleCount(int nodeIndex) const;
+    int GetNodeTriangleOffset(int nodeIndex) const;
+    B3Vec3 GetVertex(int vertexIndex) const;
+    B3MeshTriangle GetTriangle(int triangleIndex) const;
     int GetTriangleMaterialIndex(int triangleIndex) const;
     void SetTriangleMaterialIndex(int triangleIndex, int materialIndex);
+    int GetTriangleFlags(int triangleIndex) const;
     B3Vec3 GetScale() const;
     int GetTreeHeight() const;
     B3MeshQueryResult* Query(const B3AABB& bounds) const;
+    void QueryWithCallback(const B3AABB& bounds, B3MeshQueryCallbackEm* callback) const;
     const b3MeshData* GetHandle() const;
 
 private:
@@ -1865,9 +2101,21 @@ public:
     static B3HeightField* Load(const char* fileName);
     bool IsValid() const;
     void Destroy();
+    long long GetVersion() const;
+    long long GetHash() const;
+    int GetByteCount() const;
+    B3AABB GetBounds() const;
+    float GetMinimumHeight() const;
+    float GetMaximumHeight() const;
+    float GetHeightScale() const;
     int GetRowCount() const;
     int GetColumnCount() const;
     B3Vec3 GetScale() const;
+    bool IsClockwise() const;
+    int GetCompressedHeight(int row, int column) const;
+    int GetMaterialIndex(int row, int column) const;
+    int GetTriangleFlags(int row, int column, int triangleIndex) const;
+    void QueryWithCallback(const B3AABB& bounds, B3MeshQueryCallbackEm* callback) const;
     const b3HeightFieldData* GetHandle() const;
 
 private:
@@ -1917,6 +2165,13 @@ private:
     std::vector<b3CompoundSphereDef> m_spheres;
 };
 
+class B3CompoundQueryCallbackEm {
+public:
+    B3CompoundQueryCallbackEm();
+    virtual ~B3CompoundQueryCallbackEm();
+    virtual bool ReportChild(int childIndex);
+};
+
 class B3Compound {
 public:
     B3Compound();
@@ -1943,6 +2198,7 @@ public:
     int GetMeshMaterialIndex(int meshIndex, int sourceMaterialIndex) const;
     B3Sphere GetSphere(int index) const;
     int GetSphereMaterialIndex(int index) const;
+    void QueryWithCallback(const B3AABB& bounds, B3CompoundQueryCallbackEm* callback) const;
     B3ByteArray* ToBytes();
     const b3CompoundData* GetHandle() const;
 
@@ -2458,6 +2714,27 @@ public:
     virtual float ReportHit(const B3CastResult& result);
 };
 
+class B3OverlapResultCallbackEm {
+public:
+    B3OverlapResultCallbackEm();
+    virtual ~B3OverlapResultCallbackEm();
+    virtual bool ReportShape(long long shapeId);
+};
+
+class B3MoverFilterCallbackEm {
+public:
+    B3MoverFilterCallbackEm();
+    virtual ~B3MoverFilterCallbackEm();
+    virtual bool Filter(long long shapeId);
+};
+
+class B3PlaneResultCallbackEm {
+public:
+    B3PlaneResultCallbackEm();
+    virtual ~B3PlaneResultCallbackEm();
+    virtual bool ReportPlanes(long long shapeId, const B3MoverCollision& collision);
+};
+
 class B3AllocatorEm {
 public:
     B3AllocatorEm();
@@ -2555,16 +2832,28 @@ public:
     B3RayResult CastRayClosest(const B3Vec3& origin, const B3Vec3& translation, const B3QueryFilter& filter) const;
     B3TreeStats CastRay(const B3Vec3& origin, const B3Vec3& translation, const B3QueryFilter& filter,
                         B3CastResultCallbackEm* callback) const;
+    B3TreeStats OverlapAABB(const B3AABB& bounds, const B3QueryFilter& filter,
+                            B3OverlapResultCallbackEm* callback) const;
     int CountOverlapsAABB(const B3AABB& bounds, const B3QueryFilter& filter) const;
     B3RayResult CastSphereClosest(const B3Vec3& origin, float radius, const B3Vec3& translation,
                                   const B3QueryFilter& filter) const;
     B3RayResult CastShapeClosest(const B3Vec3& origin, const B3ShapeProxy& proxy, const B3Vec3& translation,
                                  const B3QueryFilter& filter, bool initialOverlap) const;
+    B3TreeStats CastShape(const B3Vec3& origin, const B3ShapeProxy& proxy, const B3Vec3& translation,
+                          const B3QueryFilter& filter, B3CastResultCallbackEm* callback) const;
+    B3TreeStats CastSphere(const B3Vec3& origin, float radius, const B3Vec3& translation,
+                           const B3QueryFilter& filter, B3CastResultCallbackEm* callback) const;
     bool OverlapShape(const B3Vec3& origin, const B3ShapeProxy& proxy, const B3QueryFilter& filter) const;
+    B3TreeStats OverlapShapeWithCallback(const B3Vec3& origin, const B3ShapeProxy& proxy,
+                                         const B3QueryFilter& filter, B3OverlapResultCallbackEm* callback) const;
     B3MoverCollision* CollideMover(const B3Vec3& origin, const B3Capsule& mover, const B3QueryFilter& filter,
                                    int capacity) const;
+    void CollideMoverWithCallback(const B3Vec3& origin, const B3Capsule& mover, const B3QueryFilter& filter,
+                                  B3PlaneResultCallbackEm* callback) const;
     float CastMover(const B3Vec3& origin, const B3Capsule& mover, const B3Vec3& translation,
                     const B3QueryFilter& filter) const;
+    float CastMoverWithFilter(const B3Vec3& origin, const B3Capsule& mover, const B3Vec3& translation,
+                              const B3QueryFilter& filter, B3MoverFilterCallbackEm* callback) const;
     float CastSphereClosestFraction(const B3Vec3& origin, float radius, const B3Vec3& translation,
                                     const B3QueryFilter& filter) const;
     b3WorldId GetHandle() const;
@@ -2620,11 +2909,391 @@ private:
     std::vector<DebugHull> m_debugHulls;
 };
 
+class B3Constants {
+public:
+    static bool ValidationEnabled();
+    static float Pi();
+    static float DegreesToRadians();
+    static float RadiansToDegrees();
+    static float MinimumScale();
+    static float Huge();
+    static int MaximumWorkers();
+    static int MaximumTasks();
+    static int GraphColorCount();
+    static int ContactManifoldCountBuckets();
+    static float LinearSlop();
+    static float MinimumCapsuleLength();
+    static float MinimumFrictionWeight();
+    static float OverlapSlop();
+    static int MaximumWorlds();
+    static float MaximumRotation();
+    static float SpeculativeDistance();
+    static float MeshRestOffset();
+    static float ContactRecycleDistance();
+    static float ContactRecycleAngularDistance();
+    static float MaximumAABBMargin();
+    static float AABBMarginFraction();
+    static float TimeToSleep();
+    static int MaximumManifoldPoints();
+    static int GyroscopicIterations();
+    static int MaximumHullVertices();
+    static int MaximumHullFaces();
+    static int MaximumHullEdges();
+    static float ParallelEdgeTolerance();
+    static int MaximumShapeCastPoints();
+    static int ShapePower();
+    static int ChildPower();
+    static int MaximumShapes();
+    static int MaximumChildShapes();
+    static int RestitutionIterations();
+    static int HeightFieldHole();
+    static int MaximumCompoundMeshMaterials();
+    static int NullIndex();
+    static int HashInitialValue();
+    static long long DefaultCategoryBits();
+    static long long DefaultMaskBits();
+    static long long DynamicTreeVersion();
+    static long long HullVersion();
+    static long long MeshVersion();
+    static long long HeightFieldVersion();
+    static long long CompoundVersion();
+    static long long NullWorldId();
+    static long long NullBodyId();
+    static long long NullShapeId();
+    static long long NullJointId();
+    static B3ContactId NullContactId();
+    static B3SimplexCache EmptyDistanceCache();
+    static B3Vec3 Vec3Zero();
+    static B3Vec3 Vec3One();
+    static B3Vec3 Vec3AxisX();
+    static B3Vec3 Vec3AxisY();
+    static B3Vec3 Vec3AxisZ();
+    static B3Quat QuatIdentity();
+    static B3Transform TransformIdentity();
+    static B3Matrix3 Matrix3Zero();
+    static B3Matrix3 Matrix3Identity();
+    static B3Vec3 PositionZero();
+    static B3Transform WorldTransformIdentity();
+};
+
+class B3Enums {
+public:
+    static int RecQueryOverlapAABB();
+    static int RecQueryOverlapShape();
+    static int RecQueryCastRay();
+    static int RecQueryCastShape();
+    static int RecQueryCastRayClosest();
+    static int RecQueryCastMover();
+    static int RecQueryCollideMover();
+    static int StaticBody();
+    static int KinematicBody();
+    static int DynamicBody();
+    static int BodyTypeCount();
+    static int CapsuleShape();
+    static int CompoundShape();
+    static int HeightShape();
+    static int HullShape();
+    static int MeshShape();
+    static int SphereShape();
+    static int ShapeTypeCount();
+    static int ParallelJoint();
+    static int DistanceJoint();
+    static int FilterJoint();
+    static int MotorJoint();
+    static int PrismaticJoint();
+    static int RevoluteJoint();
+    static int SphericalJoint();
+    static int WeldJoint();
+    static int WheelJoint();
+    static int ToiStateUnknown();
+    static int ToiStateFailed();
+    static int ToiStateOverlapped();
+    static int ToiStateHit();
+    static int ToiStateSeparated();
+    static int AllocatedNode();
+    static int EnlargedNode();
+    static int LeafNode();
+    static int ConcaveEdge1();
+    static int ConcaveEdge2();
+    static int ConcaveEdge3();
+    static int InverseConcaveEdge1();
+    static int InverseConcaveEdge2();
+    static int InverseConcaveEdge3();
+    static int AllConcaveEdges();
+    static int FlatEdge1();
+    static int FlatEdge2();
+    static int FlatEdge3();
+    static int AllFlatEdges();
+    static int InvalidAxis();
+    static int BacksideAxis();
+    static int FaceAxisA();
+    static int FaceAxisB();
+    static int EdgePairAxis();
+    static int ClosestPointsAxis();
+    static int ManualFaceAxisA();
+    static int ManualFaceAxisB();
+    static int ManualEdgePairAxis();
+    static int FeatureNone();
+    static int FeatureTriangleFace();
+    static int FeatureHullFace();
+    static int FeatureEdge1();
+    static int FeatureEdge2();
+    static int FeatureEdge3();
+    static int FeatureVertex1();
+    static int FeatureVertex2();
+    static int FeatureVertex3();
+    static int ColorAliceBlue();
+    static int ColorAntiqueWhite();
+    static int ColorAqua();
+    static int ColorAquamarine();
+    static int ColorAzure();
+    static int ColorBeige();
+    static int ColorBisque();
+    static int ColorBlack();
+    static int ColorBlanchedAlmond();
+    static int ColorBlue();
+    static int ColorBlueViolet();
+    static int ColorBrown();
+    static int ColorBurlywood();
+    static int ColorCadetBlue();
+    static int ColorChartreuse();
+    static int ColorChocolate();
+    static int ColorCoral();
+    static int ColorCornflowerBlue();
+    static int ColorCornsilk();
+    static int ColorCrimson();
+    static int ColorCyan();
+    static int ColorDarkBlue();
+    static int ColorDarkCyan();
+    static int ColorDarkGoldenRod();
+    static int ColorDarkGray();
+    static int ColorDarkGreen();
+    static int ColorDarkKhaki();
+    static int ColorDarkMagenta();
+    static int ColorDarkOliveGreen();
+    static int ColorDarkOrange();
+    static int ColorDarkOrchid();
+    static int ColorDarkRed();
+    static int ColorDarkSalmon();
+    static int ColorDarkSeaGreen();
+    static int ColorDarkSlateBlue();
+    static int ColorDarkSlateGray();
+    static int ColorDarkTurquoise();
+    static int ColorDarkViolet();
+    static int ColorDeepPink();
+    static int ColorDeepSkyBlue();
+    static int ColorDimGray();
+    static int ColorDodgerBlue();
+    static int ColorFireBrick();
+    static int ColorFloralWhite();
+    static int ColorForestGreen();
+    static int ColorFuchsia();
+    static int ColorGainsboro();
+    static int ColorGhostWhite();
+    static int ColorGold();
+    static int ColorGoldenRod();
+    static int ColorGray();
+    static int ColorGreen();
+    static int ColorGreenYellow();
+    static int ColorHoneyDew();
+    static int ColorHotPink();
+    static int ColorIndianRed();
+    static int ColorIndigo();
+    static int ColorIvory();
+    static int ColorKhaki();
+    static int ColorLavender();
+    static int ColorLavenderBlush();
+    static int ColorLawnGreen();
+    static int ColorLemonChiffon();
+    static int ColorLightBlue();
+    static int ColorLightCoral();
+    static int ColorLightCyan();
+    static int ColorLightGoldenRodYellow();
+    static int ColorLightGray();
+    static int ColorLightGreen();
+    static int ColorLightPink();
+    static int ColorLightSalmon();
+    static int ColorLightSeaGreen();
+    static int ColorLightSkyBlue();
+    static int ColorLightSlateGray();
+    static int ColorLightSteelBlue();
+    static int ColorLightYellow();
+    static int ColorLime();
+    static int ColorLimeGreen();
+    static int ColorLinen();
+    static int ColorMagenta();
+    static int ColorMaroon();
+    static int ColorMediumAquaMarine();
+    static int ColorMediumBlue();
+    static int ColorMediumOrchid();
+    static int ColorMediumPurple();
+    static int ColorMediumSeaGreen();
+    static int ColorMediumSlateBlue();
+    static int ColorMediumSpringGreen();
+    static int ColorMediumTurquoise();
+    static int ColorMediumVioletRed();
+    static int ColorMidnightBlue();
+    static int ColorMintCream();
+    static int ColorMistyRose();
+    static int ColorMoccasin();
+    static int ColorNavajoWhite();
+    static int ColorNavy();
+    static int ColorOldLace();
+    static int ColorOlive();
+    static int ColorOliveDrab();
+    static int ColorOrange();
+    static int ColorOrangeRed();
+    static int ColorOrchid();
+    static int ColorPaleGoldenRod();
+    static int ColorPaleGreen();
+    static int ColorPaleTurquoise();
+    static int ColorPaleVioletRed();
+    static int ColorPapayaWhip();
+    static int ColorPeachPuff();
+    static int ColorPeru();
+    static int ColorPink();
+    static int ColorPlum();
+    static int ColorPowderBlue();
+    static int ColorPurple();
+    static int ColorRebeccaPurple();
+    static int ColorRed();
+    static int ColorRosyBrown();
+    static int ColorRoyalBlue();
+    static int ColorSaddleBrown();
+    static int ColorSalmon();
+    static int ColorSandyBrown();
+    static int ColorSeaGreen();
+    static int ColorSeaShell();
+    static int ColorSienna();
+    static int ColorSilver();
+    static int ColorSkyBlue();
+    static int ColorSlateBlue();
+    static int ColorSlateGray();
+    static int ColorSnow();
+    static int ColorSpringGreen();
+    static int ColorSteelBlue();
+    static int ColorTan();
+    static int ColorTeal();
+    static int ColorThistle();
+    static int ColorTomato();
+    static int ColorTurquoise();
+    static int ColorViolet();
+    static int ColorWheat();
+    static int ColorWhite();
+    static int ColorWhiteSmoke();
+    static int ColorYellow();
+    static int ColorYellowGreen();
+    static int ColorBox2DRed();
+    static int ColorBox2DBlue();
+    static int ColorBox2DGreen();
+    static int ColorBox2DYellow();
+    static int DebugMaterialDefault();
+    static int DebugMaterialMatte();
+    static int DebugMaterialSoft();
+    static int DebugMaterialDead();
+    static int DebugMaterialGlossy();
+    static int DebugMaterialMetallic();
+};
+
 class B3 {
 public:
     static bool IsDoublePrecision();
+    static int MinInt(int a, int b);
+    static int MaxInt(int a, int b);
+    static int ClampInt(int value, int lower, int upper);
+    static float AbsFloat(float value);
+    static float MinFloat(float a, float b);
+    static float MaxFloat(float a, float b);
+    static float ClampFloat(float value, float lower, float upper);
+    static float LerpFloat(float a, float b, float alpha);
     static float Atan2(float y, float x);
     static B3CosSin ComputeCosSin(float radians);
+    static float Sin(float radians);
+    static float Cos(float radians);
+    static float UnwindAngle(float radians);
+    static B3Vec3 Add(const B3Vec3& a, const B3Vec3& b);
+    static B3Vec3 Sub(const B3Vec3& a, const B3Vec3& b);
+    static B3Vec3 Mul(const B3Vec3& a, const B3Vec3& b);
+    static B3Vec3 Neg(const B3Vec3& value);
+    static float Dot(const B3Vec3& a, const B3Vec3& b);
+    static float Length(const B3Vec3& value);
+    static float LengthSquared(const B3Vec3& value);
+    static float Distance(const B3Vec3& a, const B3Vec3& b);
+    static float DistanceSquared(const B3Vec3& a, const B3Vec3& b);
+    static B3Vec3 Normalize(const B3Vec3& value);
+    static B3LengthAndNormalizeResult GetLengthAndNormalize(const B3Vec3& value);
+    static B3Vec3 Perp(const B3Vec3& value);
+    static bool IsNormalized(const B3Vec3& value);
+    static B3Vec3 MulAdd(const B3Vec3& a, float scalar, const B3Vec3& b);
+    static B3Vec3 MulSub(const B3Vec3& a, float scalar, const B3Vec3& b);
+    static B3Vec3 MulSV(float scalar, const B3Vec3& value);
+    static B3Vec3 Cross(const B3Vec3& a, const B3Vec3& b);
+    static B3Vec3 Lerp(const B3Vec3& a, const B3Vec3& b, float alpha);
+    static B3Vec3 Blend2(float scalarA, const B3Vec3& a, float scalarB, const B3Vec3& b);
+    static B3Vec3 Abs(const B3Vec3& value);
+    static B3Vec3 Sign(const B3Vec3& value);
+    static B3Vec3 Min(const B3Vec3& a, const B3Vec3& b);
+    static B3Vec3 Max(const B3Vec3& a, const B3Vec3& b);
+    static B3Vec3 Clamp(const B3Vec3& value, const B3Vec3& lower, const B3Vec3& upper);
+    static B3Vec3 SafeScale(const B3Vec3& value);
+    static bool IsNormalizedQuat(const B3Quat& value);
+    static B3Vec3 RotateVector(const B3Quat& rotation, const B3Vec3& value);
+    static B3Vec3 InvRotateVector(const B3Quat& rotation, const B3Vec3& value);
+    static float DotQuat(const B3Quat& a, const B3Quat& b);
+    static B3Quat MulQuat(const B3Quat& a, const B3Quat& b);
+    static B3Quat InvMulQuat(const B3Quat& a, const B3Quat& b);
+    static B3Quat Conjugate(const B3Quat& value);
+    static B3Quat NegateQuat(const B3Quat& value);
+    static B3Quat NormalizeQuat(const B3Quat& value);
+    static B3Quat MakeQuatFromAxisAngle(const B3Vec3& axis, float radians);
+    static B3AxisAngleResult GetAxisAngle(const B3Quat& value);
+    static float GetQuatAngle(const B3Quat& value);
+    static float GetTwistAngle(const B3Quat& value);
+    static float GetSwingAngle(const B3Quat& value);
+    static B3Quat NLerp(const B3Quat& a, const B3Quat& b, float alpha);
+    static B3Transform MulTransforms(const B3Transform& a, const B3Transform& b);
+    static B3Transform InvMulTransforms(const B3Transform& a, const B3Transform& b);
+    static B3Transform InvertTransform(const B3Transform& value);
+    static B3Vec3 TransformPoint(const B3Transform& transform, const B3Vec3& point);
+    static B3Vec3 InvTransformPoint(const B3Transform& transform, const B3Vec3& point);
+    static B3Vec3 ToPosition(const B3Vec3& value);
+    static B3Vec3 ToVector(const B3Vec3& value);
+    static float RoundDownFloat(float value);
+    static float RoundUpFloat(float value);
+    static B3Vec3 SubPosition(const B3Vec3& a, const B3Vec3& b);
+    static B3Vec3 OffsetPosition(const B3Vec3& position, const B3Vec3& offset);
+    static B3Vec3 LerpPosition(const B3Vec3& a, const B3Vec3& b, float alpha);
+    static B3Vec3 TransformWorldPoint(const B3Transform& transform, const B3Vec3& point);
+    static B3Vec3 InvTransformWorldPoint(const B3Transform& transform, const B3Vec3& point);
+    static B3Transform MulWorldTransforms(const B3Transform& a, const B3Transform& b);
+    static B3Transform InvMulWorldTransforms(const B3Transform& a, const B3Transform& b);
+    static B3Transform ToRelativeTransform(const B3Transform& transform, const B3Vec3& base);
+    static B3Transform MakeWorldTransform(const B3Transform& transform);
+    static B3AABB OffsetAABB(const B3AABB& bounds, const B3Vec3& origin);
+    static float Determinant(const B3Matrix3& matrix);
+    static B3Vec3 MulMatrixVector(const B3Matrix3& matrix, const B3Vec3& value);
+    static B3Matrix3 NegateMatrix3(const B3Matrix3& value);
+    static B3Matrix3 AddMatrix3(const B3Matrix3& a, const B3Matrix3& b);
+    static B3Matrix3 SubMatrix3(const B3Matrix3& a, const B3Matrix3& b);
+    static B3Matrix3 MulScalarMatrix3(float scalar, const B3Matrix3& value);
+    static B3Matrix3 MulMatrix3(const B3Matrix3& a, const B3Matrix3& b);
+    static B3Matrix3 Transpose(const B3Matrix3& value);
+    static B3Matrix3 InvertMatrix(const B3Matrix3& value);
+    static B3Vec3 Solve3(const B3Matrix3& matrix, const B3Vec3& value);
+    static B3Matrix3 InvertTranspose(const B3Matrix3& value);
+    static B3Matrix3 AbsMatrix3(const B3Matrix3& value);
+    static B3Matrix3 MakeMatrixFromQuatInline(const B3Quat& value);
+    static B3AABB MakeAABB(const B3Vec3Array& points, int count, float radius);
+    static bool AABBContains(const B3AABB& a, const B3AABB& b);
+    static float AABBArea(const B3AABB& value);
+    static B3Vec3 AABBCenter(const B3AABB& value);
+    static B3Vec3 AABBExtents(const B3AABB& value);
+    static B3AABB AABBUnion(const B3AABB& a, const B3AABB& b);
+    static B3AABB AABBInflate(const B3AABB& value, float extension);
+    static bool AABBOverlaps(const B3AABB& a, const B3AABB& b);
+    static B3AABB AABBTransform(const B3Transform& transform, const B3AABB& value);
+    static B3Vec3 ClosestPointToAABB(const B3Vec3& point, const B3AABB& value);
+    static long MakeDebugColor(int rgb, int material);
     static B3Quat MakeQuatFromMatrix(const B3Matrix3& matrix);
     static B3Matrix3 Steiner(float mass, const B3Vec3& origin);
     static B3Vec3 PointToSegmentDistance(const B3Vec3& a, const B3Vec3& b, const B3Vec3& q);

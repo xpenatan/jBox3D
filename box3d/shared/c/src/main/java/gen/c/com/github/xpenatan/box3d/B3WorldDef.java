@@ -191,6 +191,20 @@ public final class B3WorldDef extends NativeObject {
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3worlddef_setworkercount")
     public static native void internal_native_SetWorkerCount(long this_addr, int workerCount);
 
+    public void SetTaskScheduler(B3TaskSchedulerEm scheduler) {
+        internal_native_SetTaskScheduler(native_address, scheduler.native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3worlddef_settaskscheduler")
+    public static native void internal_native_SetTaskScheduler(long this_addr, long scheduler_addr);
+
+    public void ClearTaskScheduler() {
+        internal_native_ClearTaskScheduler(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3worlddef_cleartaskscheduler")
+    public static native void internal_native_ClearTaskScheduler(long this_addr);
+
     public B3Capacity GetCapacity() {
         long addr = internal_native_GetCapacity_addr(native_address);
         if (addr == 0)

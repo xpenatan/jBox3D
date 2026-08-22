@@ -249,6 +249,13 @@ public final class B3Compound extends NativeObject {
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3compound_getspherematerialindex")
     public static native int internal_native_GetSphereMaterialIndex(long this_addr, int index);
 
+    public void QueryWithCallback(B3AABB bounds, B3CompoundQueryCallbackEm callback) {
+        internal_native_QueryWithCallback(native_address, bounds.native_address, callback.native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3compound_querywithcallback")
+    public static native void internal_native_QueryWithCallback(long this_addr, long bounds_addr, long callback_addr);
+
     public B3ByteArray ToBytes() {
         long addr = internal_native_ToBytes_addr(native_address);
         if (addr == 0)

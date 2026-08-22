@@ -17,7 +17,15 @@ import java.lang.invoke.MethodHandle;
 
 public final class B3Mesh extends NativeObject {
 
+    private B3AABB B3AABB_TEMP_GEN_0;
+
+    private B3AABB B3AABB_TEMP_GEN_1;
+
     private B3Vec3 B3Vec3_TEMP_GEN_0;
+
+    private B3MeshTriangle B3MeshTriangle_TEMP_GEN_0;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_1;
 
     static public final B3Mesh NULL = B3Mesh.native_new();
 
@@ -72,6 +80,23 @@ public final class B3Mesh extends NativeObject {
     public static long internal_native_CreateFromDef_addr(long def_addr) {
         try {
             return (long) FFMHandles.internal_native_CreateFromDef_addr__J.invokeExact(def_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public static B3Mesh CreateFromDefWithDiagnostics(B3MeshDef def, B3IntArray degenerateTriangleIndices) {
+        long addr = internal_native_CreateFromDefWithDiagnostics_addr(def.native_address, degenerateTriangleIndices.native_address);
+        if (addr == 0)
+            return B3Mesh.NULL;
+        B3Mesh B3Mesh_NEW = B3Mesh.native_new();
+        B3Mesh_NEW.internal_reset(addr, true);
+        return B3Mesh_NEW;
+    }
+
+    public static long internal_native_CreateFromDefWithDiagnostics_addr(long def_addr, long degenerateTriangleIndices_addr) {
+        try {
+            return (long) FFMHandles.internal_native_CreateFromDefWithDiagnostics_addr__JJ.invokeExact(def_addr, degenerateTriangleIndices_addr);
         } catch (Throwable e) {
             throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
         }
@@ -220,6 +245,96 @@ public final class B3Mesh extends NativeObject {
         }
     }
 
+    public long GetVersion() {
+        return internal_native_GetVersion(native_address);
+    }
+
+    public static long internal_native_GetVersion(long this_addr) {
+        try {
+            return (long) FFMHandles.internal_native_GetVersion__J.invokeExact(this_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public long GetHash() {
+        return internal_native_GetHash(native_address);
+    }
+
+    public static long internal_native_GetHash(long this_addr) {
+        try {
+            return (long) FFMHandles.internal_native_GetHash__J.invokeExact(this_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public int GetByteCount() {
+        return internal_native_GetByteCount(native_address);
+    }
+
+    public static int internal_native_GetByteCount(long this_addr) {
+        try {
+            return (int) FFMHandles.internal_native_GetByteCount__J.invokeExact(this_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public B3AABB GetBounds() {
+        long addr = internal_native_GetBounds_addr(native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_0 == null)
+            B3AABB_TEMP_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_0;
+    }
+
+    public static long internal_native_GetBounds_addr(long this_addr) {
+        try {
+            return (long) FFMHandles.internal_native_GetBounds_addr__J.invokeExact(this_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public float GetSurfaceArea() {
+        return internal_native_GetSurfaceArea(native_address);
+    }
+
+    public static float internal_native_GetSurfaceArea(long this_addr) {
+        try {
+            return (float) FFMHandles.internal_native_GetSurfaceArea__J.invokeExact(this_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public int GetDegenerateCount() {
+        return internal_native_GetDegenerateCount(native_address);
+    }
+
+    public static int internal_native_GetDegenerateCount(long this_addr) {
+        try {
+            return (int) FFMHandles.internal_native_GetDegenerateCount__J.invokeExact(this_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public int GetNodeCount() {
+        return internal_native_GetNodeCount(native_address);
+    }
+
+    public static int internal_native_GetNodeCount(long this_addr) {
+        try {
+            return (int) FFMHandles.internal_native_GetNodeCount__J.invokeExact(this_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
     public int GetVertexCount() {
         return internal_native_GetVertexCount(native_address);
     }
@@ -256,6 +371,120 @@ public final class B3Mesh extends NativeObject {
         }
     }
 
+    public B3AABB GetNodeBounds(int nodeIndex) {
+        long addr = internal_native_GetNodeBounds_addr(native_address, nodeIndex);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_1 == null)
+            B3AABB_TEMP_GEN_1 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_1.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_1;
+    }
+
+    public static long internal_native_GetNodeBounds_addr(long this_addr, int nodeIndex) {
+        try {
+            return (long) FFMHandles.internal_native_GetNodeBounds_addr__JI.invokeExact(this_addr, nodeIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public boolean IsNodeLeaf(int nodeIndex) {
+        return internal_native_IsNodeLeaf(native_address, nodeIndex);
+    }
+
+    public static boolean internal_native_IsNodeLeaf(long this_addr, int nodeIndex) {
+        try {
+            return (boolean) FFMHandles.internal_native_IsNodeLeaf__JI.invokeExact(this_addr, nodeIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public int GetNodeAxis(int nodeIndex) {
+        return internal_native_GetNodeAxis(native_address, nodeIndex);
+    }
+
+    public static int internal_native_GetNodeAxis(long this_addr, int nodeIndex) {
+        try {
+            return (int) FFMHandles.internal_native_GetNodeAxis__JI.invokeExact(this_addr, nodeIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public int GetNodeChildOffset(int nodeIndex) {
+        return internal_native_GetNodeChildOffset(native_address, nodeIndex);
+    }
+
+    public static int internal_native_GetNodeChildOffset(long this_addr, int nodeIndex) {
+        try {
+            return (int) FFMHandles.internal_native_GetNodeChildOffset__JI.invokeExact(this_addr, nodeIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public int GetNodeTriangleCount(int nodeIndex) {
+        return internal_native_GetNodeTriangleCount(native_address, nodeIndex);
+    }
+
+    public static int internal_native_GetNodeTriangleCount(long this_addr, int nodeIndex) {
+        try {
+            return (int) FFMHandles.internal_native_GetNodeTriangleCount__JI.invokeExact(this_addr, nodeIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public int GetNodeTriangleOffset(int nodeIndex) {
+        return internal_native_GetNodeTriangleOffset(native_address, nodeIndex);
+    }
+
+    public static int internal_native_GetNodeTriangleOffset(long this_addr, int nodeIndex) {
+        try {
+            return (int) FFMHandles.internal_native_GetNodeTriangleOffset__JI.invokeExact(this_addr, nodeIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public B3Vec3 GetVertex(int vertexIndex) {
+        long addr = internal_native_GetVertex_addr(native_address, vertexIndex);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_0 == null)
+            B3Vec3_TEMP_GEN_0 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_0;
+    }
+
+    public static long internal_native_GetVertex_addr(long this_addr, int vertexIndex) {
+        try {
+            return (long) FFMHandles.internal_native_GetVertex_addr__JI.invokeExact(this_addr, vertexIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public B3MeshTriangle GetTriangle(int triangleIndex) {
+        long addr = internal_native_GetTriangle_addr(native_address, triangleIndex);
+        if (addr == 0)
+            return B3MeshTriangle.NULL;
+        if (B3MeshTriangle_TEMP_GEN_0 == null)
+            B3MeshTriangle_TEMP_GEN_0 = B3MeshTriangle.native_new();
+        B3MeshTriangle_TEMP_GEN_0.internal_reset(addr, false);
+        return B3MeshTriangle_TEMP_GEN_0;
+    }
+
+    public static long internal_native_GetTriangle_addr(long this_addr, int triangleIndex) {
+        try {
+            return (long) FFMHandles.internal_native_GetTriangle_addr__JI.invokeExact(this_addr, triangleIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
     public int GetTriangleMaterialIndex(int triangleIndex) {
         return internal_native_GetTriangleMaterialIndex(native_address, triangleIndex);
     }
@@ -280,14 +509,26 @@ public final class B3Mesh extends NativeObject {
         }
     }
 
+    public int GetTriangleFlags(int triangleIndex) {
+        return internal_native_GetTriangleFlags(native_address, triangleIndex);
+    }
+
+    public static int internal_native_GetTriangleFlags(long this_addr, int triangleIndex) {
+        try {
+            return (int) FFMHandles.internal_native_GetTriangleFlags__JI.invokeExact(this_addr, triangleIndex);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
     public B3Vec3 GetScale() {
         long addr = internal_native_GetScale_addr(native_address);
         if (addr == 0)
             return B3Vec3.NULL;
-        if (B3Vec3_TEMP_GEN_0 == null)
-            B3Vec3_TEMP_GEN_0 = B3Vec3.native_new();
-        B3Vec3_TEMP_GEN_0.internal_reset(addr, false);
-        return B3Vec3_TEMP_GEN_0;
+        if (B3Vec3_TEMP_GEN_1 == null)
+            B3Vec3_TEMP_GEN_1 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_1.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_1;
     }
 
     public static long internal_native_GetScale_addr(long this_addr) {
@@ -327,6 +568,18 @@ public final class B3Mesh extends NativeObject {
         }
     }
 
+    public void QueryWithCallback(B3AABB bounds, B3MeshQueryCallbackEm callback) {
+        internal_native_QueryWithCallback(native_address, bounds.native_address, callback.native_address);
+    }
+
+    public static void internal_native_QueryWithCallback(long this_addr, long bounds_addr, long callback_addr) {
+        try {
+            FFMHandles.internal_native_QueryWithCallback__JJJ.invokeExact(this_addr, bounds_addr, callback_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
     private static final class FFMHandles {
 
         static final java.lang.invoke.MethodHandle internal_native_create_addr__ = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_create_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG));
@@ -334,6 +587,8 @@ public final class B3Mesh extends NativeObject {
         static final java.lang.invoke.MethodHandle internal_native_deleteNative__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_deletenative", FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG));
 
         static final java.lang.invoke.MethodHandle internal_native_CreateFromDef_addr__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_createfromdef_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_CreateFromDefWithDiagnostics_addr__JJ = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_createfromdefwithdiagnostics_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
 
         static final java.lang.invoke.MethodHandle internal_native_CreateFromObj_addr__Ljava_lang_String_2FZZZZF = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_createfromobj_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_BOOLEAN, ValueLayout.JAVA_BOOLEAN, ValueLayout.JAVA_BOOLEAN, ValueLayout.JAVA_BOOLEAN, ValueLayout.JAVA_FLOAT));
 
@@ -353,20 +608,54 @@ public final class B3Mesh extends NativeObject {
 
         static final java.lang.invoke.MethodHandle internal_native_Destroy__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_destroy", FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG));
 
+        static final java.lang.invoke.MethodHandle internal_native_GetVersion__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getversion", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetHash__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_gethash", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetByteCount__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getbytecount", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetBounds_addr__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_getbounds_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetSurfaceArea__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getsurfacearea", FunctionDescriptor.of(ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetDegenerateCount__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getdegeneratecount", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetNodeCount__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getnodecount", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
+
         static final java.lang.invoke.MethodHandle internal_native_GetVertexCount__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getvertexcount", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
 
         static final java.lang.invoke.MethodHandle internal_native_GetTriangleCount__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_gettrianglecount", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
 
         static final java.lang.invoke.MethodHandle internal_native_GetMaterialCount__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getmaterialcount", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
 
+        static final java.lang.invoke.MethodHandle internal_native_GetNodeBounds_addr__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_getnodebounds_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_IsNodeLeaf__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_isnodeleaf", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetNodeAxis__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getnodeaxis", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetNodeChildOffset__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getnodechildoffset", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetNodeTriangleCount__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getnodetrianglecount", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetNodeTriangleOffset__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_getnodetriangleoffset", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetVertex_addr__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_getvertex_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetTriangle_addr__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_gettriangle_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
         static final java.lang.invoke.MethodHandle internal_native_GetTriangleMaterialIndex__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_gettrianglematerialindex", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
 
         static final java.lang.invoke.MethodHandle internal_native_SetTriangleMaterialIndex__JII = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_settrianglematerialindex", FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_GetTriangleFlags__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_gettriangleflags", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
 
         static final java.lang.invoke.MethodHandle internal_native_GetScale_addr__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_getscale_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
 
         static final java.lang.invoke.MethodHandle internal_native_GetTreeHeight__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_gettreeheight", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
 
         static final java.lang.invoke.MethodHandle internal_native_Query_addr__JJ = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3mesh_query_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_QueryWithCallback__JJJ = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3mesh_querywithcallback", FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
     }
 }

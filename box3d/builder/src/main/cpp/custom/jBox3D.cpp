@@ -1,5 +1,5 @@
 // Included by jBox3D.h. Do not compile this file directly.
-#if defined(_MSC_VER)
+#if defined(_WIN32)
 #include <malloc.h>
 #endif
 
@@ -116,6 +116,49 @@ static float castResultCallback(b3ShapeId shapeId, b3Pos point, b3Vec3 normal, f
     return callback->ReportHit(result);
 }
 
+static bool overlapResultCallback(b3ShapeId shapeId, void* context) {
+    B3OverlapResultCallbackEm* callback = static_cast<B3OverlapResultCallbackEm*>(context);
+    return callback != nullptr && callback->ReportShape(static_cast<long long>(b3StoreShapeId(shapeId)));
+}
+
+static bool moverFilterCallback(b3ShapeId shapeId, void* context) {
+    B3MoverFilterCallbackEm* callback = static_cast<B3MoverFilterCallbackEm*>(context);
+    return callback == nullptr || callback->Filter(static_cast<long long>(b3StoreShapeId(shapeId)));
+}
+
+static bool planeResultCallback(b3ShapeId shapeId, const b3PlaneResult* results, int count, void* context) {
+    B3PlaneResultCallbackEm* callback = static_cast<B3PlaneResultCallbackEm*>(context);
+    if(callback == nullptr) return false;
+    long long storedShapeId = static_cast<long long>(b3StoreShapeId(shapeId));
+    B3MoverCollision collision(storedShapeId, results, count);
+    return callback->ReportPlanes(storedShapeId, collision);
+}
+
+static void* enqueueTaskCallback(b3TaskCallback* task, void* taskContext, void* userContext, const char* taskName) {
+    B3TaskSchedulerEm* scheduler = static_cast<B3TaskSchedulerEm*>(userContext);
+    B3Task* wrappedTask = new B3Task(task, taskContext);
+    if(scheduler != nullptr) {
+        scheduler->Enqueue(wrappedTask, taskName != nullptr ? taskName : "");
+    }
+    else {
+        wrappedTask->Execute();
+    }
+    return wrappedTask;
+}
+
+static void finishTaskCallback(void* userTask, void* userContext) {
+    B3Task* task = static_cast<B3Task*>(userTask);
+    B3TaskSchedulerEm* scheduler = static_cast<B3TaskSchedulerEm*>(userContext);
+    if(task == nullptr) return;
+    if(scheduler != nullptr) {
+        scheduler->Finish(task);
+    }
+    if(!task->IsExecuted()) {
+        task->Execute();
+    }
+    delete task;
+}
+
 static B3AllocatorEm* g_allocatorCallback = nullptr;
 static B3AssertCallbackEm* g_assertCallback = nullptr;
 static B3LogCallbackEm* g_logCallback = nullptr;
@@ -204,6 +247,17 @@ static bool meshQueryCallback(b3Vec3 a, b3Vec3 b, b3Vec3 c, int triangleIndex, v
     return true;
 }
 
+static bool meshQueryUserCallback(b3Vec3 a, b3Vec3 b, b3Vec3 c, int triangleIndex, void* context) {
+    B3MeshQueryCallbackEm* callback = static_cast<B3MeshQueryCallbackEm*>(context);
+    if(callback == nullptr) return false;
+    return callback->ReportTriangle(B3MeshTriangle(a, b, c, triangleIndex));
+}
+
+static bool compoundQueryCallback(const b3CompoundData*, int childIndex, void* context) {
+    B3CompoundQueryCallbackEm* callback = static_cast<B3CompoundQueryCallbackEm*>(context);
+    return callback != nullptr && callback->ReportChild(childIndex);
+}
+
 static bool dynamicTreeQueryCallback(int proxyId, uint64_t userData, void* context) {
     B3TreeQueryCallbackEm* callback = static_cast<B3TreeQueryCallbackEm*>(context);
     return callback == nullptr || callback->Query(proxyId, static_cast<long long>(userData));
@@ -268,6 +322,20 @@ const uint8_t* B3ByteArray::GetData() const {
 uint8_t* B3ByteArray::GetMutableData() {
     return m_values.empty() ? nullptr : m_values.data();
 }
+
+B3IntArray::B3IntArray() = default;
+B3IntArray::B3IntArray(int size) : m_values(static_cast<size_t>(size > 0 ? size : 0), 0) {
+}
+int B3IntArray::GetSize() const { return static_cast<int>(m_values.size()); }
+int B3IntArray::GetValue(int index) const {
+    return index >= 0 && index < static_cast<int>(m_values.size()) ? m_values[static_cast<size_t>(index)] : 0;
+}
+void B3IntArray::SetValue(int index, int value) {
+    if(index >= 0 && index < static_cast<int>(m_values.size())) m_values[static_cast<size_t>(index)] = value;
+}
+void B3IntArray::Resize(int size) { m_values.resize(static_cast<size_t>(size > 0 ? size : 0), 0); }
+int* B3IntArray::GetData() { return m_values.empty() ? nullptr : m_values.data(); }
+const int* B3IntArray::GetData() const { return m_values.empty() ? nullptr : m_values.data(); }
 
 B3Vec3::B3Vec3() : value(b3Vec3_zero) {
 }
@@ -443,6 +511,26 @@ B3Vec3 B3SegmentDistanceResult::GetPoint1() const { return B3Vec3(m_value.point1
 float B3SegmentDistanceResult::GetFraction1() const { return m_value.fraction1; }
 B3Vec3 B3SegmentDistanceResult::GetPoint2() const { return B3Vec3(m_value.point2); }
 float B3SegmentDistanceResult::GetFraction2() const { return m_value.fraction2; }
+
+B3LengthAndNormalizeResult::B3LengthAndNormalizeResult()
+    : m_length(0.0f), m_normalized(b3Vec3_zero) {
+}
+
+B3LengthAndNormalizeResult::B3LengthAndNormalizeResult(float length, b3Vec3 normalized)
+    : m_length(length), m_normalized(normalized) {
+}
+
+float B3LengthAndNormalizeResult::GetLength() const { return m_length; }
+B3Vec3 B3LengthAndNormalizeResult::GetNormalized() const { return B3Vec3(m_normalized); }
+
+B3AxisAngleResult::B3AxisAngleResult() : m_axis(b3Vec3_axisX), m_angle(0.0f) {
+}
+
+B3AxisAngleResult::B3AxisAngleResult(b3Vec3 axis, float angle) : m_axis(axis), m_angle(angle) {
+}
+
+B3Vec3 B3AxisAngleResult::GetAxis() const { return B3Vec3(m_axis); }
+float B3AxisAngleResult::GetAngle() const { return m_angle; }
 
 B3Timer::B3Timer() : m_ticks(b3GetTicks()) {
 }
@@ -2230,6 +2318,27 @@ int B3Counters::GetDistanceIterations() const { return m_value.distanceIteration
 int B3Counters::GetPushBackIterations() const { return m_value.pushBackIterations; }
 int B3Counters::GetRootIterations() const { return m_value.rootIterations; }
 
+B3Task::B3Task(b3TaskCallback* task, void* taskContext)
+    : m_task(task), m_taskContext(taskContext), m_executed(false) {
+}
+
+void B3Task::Execute() {
+    bool expected = false;
+    if(m_executed.compare_exchange_strong(expected, true) && m_task != nullptr) {
+        m_task(m_taskContext);
+    }
+}
+
+bool B3Task::IsExecuted() const { return m_executed.load(); }
+
+B3TaskSchedulerEm::B3TaskSchedulerEm() = default;
+B3TaskSchedulerEm::~B3TaskSchedulerEm() = default;
+void B3TaskSchedulerEm::Enqueue(B3Task* task, const char*) {
+    if(task != nullptr) task->Execute();
+}
+void B3TaskSchedulerEm::Finish(B3Task*) {
+}
+
 B3ExplosionDef::B3ExplosionDef() : value(b3DefaultExplosionDef()) {
 }
 
@@ -2356,7 +2465,19 @@ long B3WorldDef::GetWorkerCount() const {
 }
 
 void B3WorldDef::SetWorkerCount(long workerCount) {
-    value.workerCount = static_cast<uint32_t>(workerCount);
+    value.workerCount = static_cast<uint32_t>(b3ClampInt(static_cast<int>(workerCount), 1, B3_MAX_WORKERS));
+}
+
+void B3WorldDef::SetTaskScheduler(B3TaskSchedulerEm* scheduler) {
+    value.enqueueTask = scheduler != nullptr ? enqueueTaskCallback : nullptr;
+    value.finishTask = scheduler != nullptr ? finishTaskCallback : nullptr;
+    value.userTaskContext = scheduler;
+}
+
+void B3WorldDef::ClearTaskScheduler() {
+    value.enqueueTask = nullptr;
+    value.finishTask = nullptr;
+    value.userTaskContext = nullptr;
 }
 
 B3Capacity B3WorldDef::GetCapacity() const {
@@ -3132,7 +3253,7 @@ B3RecPlayer::B3RecPlayer() : m_player(nullptr) {
 }
 
 B3RecPlayer::B3RecPlayer(const B3ByteArray& data, int workerCount)
-    : m_player(b3RecPlayer_Create(data.GetData(), data.GetSize(), workerCount)) {
+    : m_player(b3CreatePlayer(data.GetData(), data.GetSize(), workerCount)) {
 }
 
 B3RecPlayer::~B3RecPlayer() {
@@ -3143,7 +3264,7 @@ bool B3RecPlayer::IsValid() const { return m_player != nullptr; }
 
 void B3RecPlayer::Destroy() {
     if(m_player != nullptr) {
-        b3RecPlayer_Destroy(m_player);
+        b3DestroyPlayer(m_player);
         m_player = nullptr;
     }
 }
@@ -3314,12 +3435,46 @@ void B3Hull::Destroy() {
     m_ownsHull = false;
 }
 
+long long B3Hull::GetVersion() const {
+    return m_hull != nullptr ? static_cast<long long>(m_hull->version) : 0;
+}
+
+long long B3Hull::GetHash() const {
+    return m_hull != nullptr ? static_cast<long long>(m_hull->hash) : 0;
+}
+
+B3AABB B3Hull::GetBounds() const {
+    return B3AABB(m_hull != nullptr ? m_hull->aabb : b3AABB{b3Vec3_zero, b3Vec3_zero});
+}
+
+float B3Hull::GetSurfaceArea() const { return m_hull != nullptr ? m_hull->surfaceArea : 0.0f; }
+float B3Hull::GetVolume() const { return m_hull != nullptr ? m_hull->volume : 0.0f; }
+float B3Hull::GetInnerRadius() const { return m_hull != nullptr ? m_hull->innerRadius : 0.0f; }
+B3Vec3 B3Hull::GetCenter() const { return B3Vec3(m_hull != nullptr ? m_hull->center : b3Vec3_zero); }
+B3Matrix3 B3Hull::GetCentralInertia() const {
+    return B3Matrix3(m_hull != nullptr ? m_hull->centralInertia : b3Mat3_zero);
+}
+
 int B3Hull::GetVertexCount() const {
     return m_hull != nullptr ? m_hull->vertexCount : 0;
 }
 
+int B3Hull::GetEdgeCount() const {
+    return m_hull != nullptr ? m_hull->edgeCount : 0;
+}
+
 int B3Hull::GetFaceCount() const {
     return m_hull != nullptr ? m_hull->faceCount : 0;
+}
+
+int B3Hull::GetByteCount() const {
+    return m_hull != nullptr ? m_hull->byteCount : 0;
+}
+
+int B3Hull::GetVertexEdge(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->vertexCount) return -1;
+    const b3HullVertex* vertices = b3GetHullVertices(m_hull);
+    return vertices != nullptr ? static_cast<int>(vertices[index].edge) : -1;
 }
 
 B3Vec3 B3Hull::GetPoint(int index) const {
@@ -3327,6 +3482,58 @@ B3Vec3 B3Hull::GetPoint(int index) const {
         return B3Vec3(b3Vec3_zero);
     }
     return B3Vec3(b3GetHullPoints(m_hull)[index]);
+}
+
+int B3Hull::GetEdgeNext(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->edgeCount) return -1;
+    const b3HullHalfEdge* edges = b3GetHullEdges(m_hull);
+    return edges != nullptr ? static_cast<int>(edges[index].next) : -1;
+}
+
+int B3Hull::GetEdgeTwin(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->edgeCount) return -1;
+    const b3HullHalfEdge* edges = b3GetHullEdges(m_hull);
+    return edges != nullptr ? static_cast<int>(edges[index].twin) : -1;
+}
+
+int B3Hull::GetEdgeOrigin(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->edgeCount) return -1;
+    const b3HullHalfEdge* edges = b3GetHullEdges(m_hull);
+    return edges != nullptr ? static_cast<int>(edges[index].origin) : -1;
+}
+
+int B3Hull::GetEdgeFace(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->edgeCount) return -1;
+    const b3HullHalfEdge* edges = b3GetHullEdges(m_hull);
+    return edges != nullptr ? static_cast<int>(edges[index].face) : -1;
+}
+
+B3Plane B3Hull::GetPlane(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->faceCount) return B3Plane();
+    const b3Plane* planes = b3GetHullPlanes(m_hull);
+    return planes != nullptr ? B3Plane(planes[index]) : B3Plane();
+}
+
+int B3Hull::GetFaceEdge(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->faceCount) return -1;
+    const b3HullFace* faces = b3GetHullFaces(m_hull);
+    return faces != nullptr ? static_cast<int>(faces[index].edge) : -1;
+}
+
+B3Vec3 B3Hull::GetSoaVertex(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->vertexCount) return B3Vec3();
+    const float* values = b3GetHullSoaVertices(m_hull);
+    if(values == nullptr) return B3Vec3();
+    int paddedCount = (m_hull->vertexCount + 3) & ~3;
+    return B3Vec3(values[index], values[paddedCount + index], values[2 * paddedCount + index]);
+}
+
+B3Vec3 B3Hull::GetSoaNormal(int index) const {
+    if(m_hull == nullptr || index < 0 || index >= m_hull->faceCount) return B3Vec3();
+    const float* values = b3GetHullSoaNormals(m_hull);
+    if(values == nullptr) return B3Vec3();
+    int paddedCount = (m_hull->faceCount + 3) & ~3;
+    return B3Vec3(values[index], values[paddedCount + index], values[2 * paddedCount + index]);
 }
 
 const b3HullData* B3Hull::GetHandle() const {
@@ -3462,6 +3669,72 @@ B3Vec3 B3DistanceOutput::GetNormal() const { return B3Vec3(m_output.normal); }
 float B3DistanceOutput::GetDistance() const { return m_output.distance; }
 int B3DistanceOutput::GetIterations() const { return m_output.iterations; }
 int B3DistanceOutput::GetSimplexCount() const { return m_output.simplexCount; }
+
+B3SimplexCache::B3SimplexCache() : value(b3_emptyDistanceCache) {
+}
+void B3SimplexCache::Reset() { value = b3_emptyDistanceCache; }
+float B3SimplexCache::GetMetric() const { return value.metric; }
+void B3SimplexCache::SetMetric(float metric) { value.metric = metric; }
+int B3SimplexCache::GetCount() const { return static_cast<int>(value.count); }
+void B3SimplexCache::SetCount(int count) { value.count = static_cast<uint16_t>(b3ClampInt(count, 0, 4)); }
+int B3SimplexCache::GetIndexA(int index) const {
+    return index >= 0 && index < 4 ? static_cast<int>(value.indexA[index]) : 0;
+}
+void B3SimplexCache::SetIndexA(int index, int entry) {
+    if(index >= 0 && index < 4) value.indexA[index] = static_cast<uint8_t>(entry);
+}
+int B3SimplexCache::GetIndexB(int index) const {
+    return index >= 0 && index < 4 ? static_cast<int>(value.indexB[index]) : 0;
+}
+void B3SimplexCache::SetIndexB(int index, int entry) {
+    if(index >= 0 && index < 4) value.indexB[index] = static_cast<uint8_t>(entry);
+}
+
+B3SATCache::B3SATCache() : value{} {
+}
+void B3SATCache::Reset() { value = b3SATCache{}; }
+float B3SATCache::GetSeparation() const { return value.separation; }
+void B3SATCache::SetSeparation(float separation) { value.separation = separation; }
+int B3SATCache::GetType() const { return static_cast<int>(value.type); }
+void B3SATCache::SetType(int type) { value.type = static_cast<uint8_t>(type); }
+int B3SATCache::GetIndexA() const { return static_cast<int>(value.indexA); }
+void B3SATCache::SetIndexA(int index) { value.indexA = static_cast<uint8_t>(index); }
+int B3SATCache::GetIndexB() const { return static_cast<int>(value.indexB); }
+void B3SATCache::SetIndexB(int index) { value.indexB = static_cast<uint8_t>(index); }
+bool B3SATCache::GetHit() const { return value.hit != 0; }
+void B3SATCache::SetHit(bool hit) { value.hit = hit ? 1 : 0; }
+
+B3SimplexVertex::B3SimplexVertex() : m_value{} {
+}
+B3SimplexVertex::B3SimplexVertex(const b3SimplexVertex& value) : m_value(value) {
+}
+B3Vec3 B3SimplexVertex::GetPointA() const { return B3Vec3(m_value.wA); }
+B3Vec3 B3SimplexVertex::GetPointB() const { return B3Vec3(m_value.wB); }
+B3Vec3 B3SimplexVertex::GetDifference() const { return B3Vec3(m_value.w); }
+float B3SimplexVertex::GetWeight() const { return m_value.a; }
+int B3SimplexVertex::GetIndexA() const { return m_value.indexA; }
+int B3SimplexVertex::GetIndexB() const { return m_value.indexB; }
+
+B3SimplexArray::B3SimplexArray(int capacity)
+    : m_values(static_cast<size_t>(capacity > 0 ? capacity : 0)), m_count(0) {
+}
+int B3SimplexArray::GetCapacity() const { return static_cast<int>(m_values.size()); }
+int B3SimplexArray::GetCount() const { return m_count; }
+int B3SimplexArray::GetVertexCount(int simplexIndex) const {
+    return simplexIndex >= 0 && simplexIndex < m_count ? m_values[static_cast<size_t>(simplexIndex)].count : 0;
+}
+B3SimplexVertex B3SimplexArray::GetVertex(int simplexIndex, int vertexIndex) const {
+    if(simplexIndex < 0 || simplexIndex >= m_count) return B3SimplexVertex();
+    const b3Simplex& simplex = m_values[static_cast<size_t>(simplexIndex)];
+    if(vertexIndex < 0 || vertexIndex >= simplex.count) return B3SimplexVertex();
+    return B3SimplexVertex(simplex.vertices[vertexIndex]);
+}
+void B3SimplexArray::Reset() {
+    std::fill(m_values.begin(), m_values.end(), b3Simplex{});
+    m_count = 0;
+}
+b3Simplex* B3SimplexArray::GetData() { return m_values.empty() ? nullptr : m_values.data(); }
+void B3SimplexArray::SetCount(int count) { m_count = b3ClampInt(count, 0, GetCapacity()); }
 
 B3CastOutput::B3CastOutput() : m_output{} {
 }
@@ -3697,6 +3970,15 @@ B3Vec3 B3MoverPlaneResult::GetPoint() const {
 B3MoverCollision::B3MoverCollision() {
 }
 
+B3MoverCollision::B3MoverCollision(long long shapeId, const b3PlaneResult* results, int count) {
+    if(results == nullptr || count <= 0) return;
+    b3ShapeId nativeShapeId = loadShapeId(shapeId);
+    m_results.reserve(static_cast<size_t>(count));
+    for(int i = 0; i < count; ++i) {
+        m_results.push_back(b3BodyPlaneResult{nativeShapeId, results[i]});
+    }
+}
+
 int B3MoverCollision::GetCount() const {
     return static_cast<int>(m_results.size());
 }
@@ -3706,6 +3988,52 @@ B3MoverPlaneResult B3MoverCollision::GetResult(int index) const {
         return B3MoverPlaneResult();
     }
     return B3MoverPlaneResult(m_results[static_cast<size_t>(index)]);
+}
+
+B3CollisionPlane::B3CollisionPlane()
+    : value{b3Plane{b3Vec3_axisY, 0.0f}, std::numeric_limits<float>::max(), 0.0f, true} {
+}
+
+B3CollisionPlane::B3CollisionPlane(const b3CollisionPlane& value) : value(value) {
+}
+
+B3Plane B3CollisionPlane::GetPlane() const { return B3Plane(value.plane); }
+void B3CollisionPlane::SetPlane(const B3Plane& plane) { value.plane = plane.value; }
+float B3CollisionPlane::GetPushLimit() const { return value.pushLimit; }
+void B3CollisionPlane::SetPushLimit(float pushLimit) { value.pushLimit = pushLimit; }
+float B3CollisionPlane::GetPush() const { return value.push; }
+void B3CollisionPlane::SetPush(float push) { value.push = push; }
+bool B3CollisionPlane::GetClipVelocity() const { return value.clipVelocity; }
+void B3CollisionPlane::SetClipVelocity(bool clipVelocity) { value.clipVelocity = clipVelocity; }
+
+B3CollisionPlaneArray::B3CollisionPlaneArray(int size)
+    : m_values(static_cast<size_t>(size > 0 ? size : 0)) {
+    const b3CollisionPlane defaultPlane{
+        b3Plane{b3Vec3_axisY, 0.0f}, std::numeric_limits<float>::max(), 0.0f, true};
+    std::fill(m_values.begin(), m_values.end(), defaultPlane);
+}
+
+int B3CollisionPlaneArray::GetSize() const { return static_cast<int>(m_values.size()); }
+
+B3CollisionPlane B3CollisionPlaneArray::GetValue(int index) const {
+    if(index < 0 || index >= static_cast<int>(m_values.size())) {
+        return B3CollisionPlane();
+    }
+    return B3CollisionPlane(m_values[static_cast<size_t>(index)]);
+}
+
+void B3CollisionPlaneArray::SetValue(int index, const B3CollisionPlane& value) {
+    if(index >= 0 && index < static_cast<int>(m_values.size())) {
+        m_values[static_cast<size_t>(index)] = value.value;
+    }
+}
+
+b3CollisionPlane* B3CollisionPlaneArray::GetData() {
+    return m_values.empty() ? nullptr : m_values.data();
+}
+
+const b3CollisionPlane* B3CollisionPlaneArray::GetData() const {
+    return m_values.empty() ? nullptr : m_values.data();
 }
 
 B3PlaneSolverResult::B3PlaneSolverResult() : m_result{} {
@@ -3966,12 +4294,19 @@ B3LocalManifold* B3Collision::CollideCapsuleAndSphere(int capacity, const B3Caps
 
 B3LocalManifold* B3Collision::CollideHullAndSphere(int capacity, const B3Hull& hullA, const B3Sphere& sphereB,
                                                     const B3Transform& transformBtoA) {
+    B3SimplexCache cache;
+    return CollideHullAndSphereWithCache(capacity, hullA, sphereB, transformBtoA, cache);
+}
+
+B3LocalManifold* B3Collision::CollideHullAndSphereWithCache(int capacity, const B3Hull& hullA,
+                                                             const B3Sphere& sphereB,
+                                                             const B3Transform& transformBtoA,
+                                                             B3SimplexCache& cache) {
     B3LocalManifold* manifold = new B3LocalManifold(capacity);
-    b3SimplexCache cache{};
     const b3HullData* hull = hullA.GetHandle();
     if(hull != nullptr) {
         b3CollideHullAndSphere(manifold->GetHandle(), manifold->GetCapacity(), hull, &sphereB.value,
-                               transformBtoA.value, &cache);
+                               transformBtoA.value, &cache.value);
     }
     return manifold;
 }
@@ -3986,24 +4321,36 @@ B3LocalManifold* B3Collision::CollideCapsules(int capacity, const B3Capsule& cap
 
 B3LocalManifold* B3Collision::CollideHullAndCapsule(int capacity, const B3Hull& hullA,
                                                      const B3Capsule& capsuleB, const B3Transform& transformBtoA) {
+    B3SimplexCache cache;
+    return CollideHullAndCapsuleWithCache(capacity, hullA, capsuleB, transformBtoA, cache);
+}
+
+B3LocalManifold* B3Collision::CollideHullAndCapsuleWithCache(int capacity, const B3Hull& hullA,
+                                                              const B3Capsule& capsuleB,
+                                                              const B3Transform& transformBtoA,
+                                                              B3SimplexCache& cache) {
     B3LocalManifold* manifold = new B3LocalManifold(capacity);
-    b3SimplexCache cache{};
     const b3HullData* hull = hullA.GetHandle();
     if(hull != nullptr) {
         b3CollideHullAndCapsule(manifold->GetHandle(), manifold->GetCapacity(), hull, &capsuleB.value,
-                                transformBtoA.value, &cache);
+                                transformBtoA.value, &cache.value);
     }
     return manifold;
 }
 
 B3LocalManifold* B3Collision::CollideHulls(int capacity, const B3Hull& hullA, const B3Hull& hullB,
                                             const B3Transform& transformBtoA) {
+    B3SATCache cache;
+    return CollideHullsWithCache(capacity, hullA, hullB, transformBtoA, cache);
+}
+
+B3LocalManifold* B3Collision::CollideHullsWithCache(int capacity, const B3Hull& hullA, const B3Hull& hullB,
+                                                     const B3Transform& transformBtoA, B3SATCache& cache) {
     B3LocalManifold* manifold = new B3LocalManifold(capacity);
-    b3SATCache cache{};
     const b3HullData* a = hullA.GetHandle();
     const b3HullData* b = hullB.GetHandle();
     if(a != nullptr && b != nullptr) {
-        b3CollideHulls(manifold->GetHandle(), manifold->GetCapacity(), a, b, transformBtoA.value, &cache);
+        b3CollideHulls(manifold->GetHandle(), manifold->GetCapacity(), a, b, transformBtoA.value, &cache.value);
     }
     return manifold;
 }
@@ -4020,11 +4367,19 @@ B3LocalManifold* B3Collision::CollideTriangleAndSphere(int capacity, const B3Vec
 
 B3LocalManifold* B3Collision::CollideTriangleAndCapsule(int capacity, const B3Vec3Array& triangleA,
                                                          const B3Capsule& capsuleB) {
+    B3SimplexCache cache;
+    return CollideTriangleAndCapsuleWithCache(capacity, triangleA, capsuleB, cache);
+}
+
+B3LocalManifold* B3Collision::CollideTriangleAndCapsuleWithCache(int capacity,
+                                                                  const B3Vec3Array& triangleA,
+                                                                  const B3Capsule& capsuleB,
+                                                                  B3SimplexCache& cache) {
     B3LocalManifold* manifold = new B3LocalManifold(capacity);
     const b3Vec3* triangle = getTriangle(triangleA);
     if(triangle != nullptr) {
-        b3SimplexCache cache{};
-        b3CollideTriangleAndCapsule(manifold->GetHandle(), manifold->GetCapacity(), triangle, &capsuleB.value, &cache);
+        b3CollideTriangleAndCapsule(manifold->GetHandle(), manifold->GetCapacity(), triangle, &capsuleB.value,
+                                    &cache.value);
     }
     return manifold;
 }
@@ -4032,26 +4387,43 @@ B3LocalManifold* B3Collision::CollideTriangleAndCapsule(int capacity, const B3Ve
 B3LocalManifold* B3Collision::CollideTriangleAndHull(int capacity, const B3Vec3Array& triangleA,
                                                       int triangleFlags, const B3Hull& hullB,
                                                       bool enableSpeculative) {
+    B3SATCache cache;
+    return CollideTriangleAndHullWithCache(capacity, triangleA, triangleFlags, hullB, cache, enableSpeculative);
+}
+
+B3LocalManifold* B3Collision::CollideTriangleAndHullWithCache(int capacity,
+                                                               const B3Vec3Array& triangleA,
+                                                               int triangleFlags, const B3Hull& hullB,
+                                                               B3SATCache& cache, bool enableSpeculative) {
     B3LocalManifold* manifold = new B3LocalManifold(capacity);
     const b3Vec3* triangle = getTriangle(triangleA);
     const b3HullData* hull = hullB.GetHandle();
     if(triangle != nullptr && hull != nullptr) {
-        b3SATCache cache{};
         b3CollideTriangleAndHull(manifold->GetHandle(), manifold->GetCapacity(), triangle[0], triangle[1], triangle[2],
-                                 triangleFlags, hull, &cache, enableSpeculative);
+                                 triangleFlags, hull, &cache.value, enableSpeculative);
     }
     return manifold;
 }
 
 B3DistanceOutput B3Collision::ShapeDistance(const B3ShapeProxy& proxyA, const B3ShapeProxy& proxyB,
                                               const B3Transform& transformBtoA, bool useRadii) {
+    B3SimplexCache cache;
+    B3SimplexArray simplexes(0);
+    return ShapeDistanceWithCache(proxyA, proxyB, transformBtoA, useRadii, cache, simplexes);
+}
+
+B3DistanceOutput B3Collision::ShapeDistanceWithCache(const B3ShapeProxy& proxyA,
+                                                       const B3ShapeProxy& proxyB,
+                                                       const B3Transform& transformBtoA, bool useRadii,
+                                                       B3SimplexCache& cache, B3SimplexArray& simplexes) {
     b3DistanceInput input{};
     input.proxyA = proxyA.GetHandle();
     input.proxyB = proxyB.GetHandle();
     input.transform = transformBtoA.value;
     input.useRadii = useRadii;
-    b3SimplexCache cache{};
-    return B3DistanceOutput(b3ShapeDistance(&input, &cache, nullptr, 0));
+    b3DistanceOutput output = b3ShapeDistance(&input, &cache.value, simplexes.GetData(), simplexes.GetCapacity());
+    simplexes.SetCount(output.simplexCount);
+    return B3DistanceOutput(output);
 }
 
 B3CastOutput B3Collision::ShapeCast(const B3ShapeProxy& proxyA, const B3ShapeProxy& proxyB,
@@ -4095,6 +4467,14 @@ B3Vec3 B3Collision::ClipVectorToMoverPlanes(const B3Vec3& vector, const B3MoverC
         planes.push_back(b3CollisionPlane{result.result.plane, std::numeric_limits<float>::max(), 0.0f, true});
     }
     return B3Vec3(b3ClipVector(vector.value, planes.data(), static_cast<int>(planes.size())));
+}
+
+B3PlaneSolverResult B3Collision::SolvePlanes(const B3Vec3& targetDelta, B3CollisionPlaneArray& planes) {
+    return B3PlaneSolverResult(b3SolvePlanes(targetDelta.value, planes.GetData(), planes.GetSize()));
+}
+
+B3Vec3 B3Collision::ClipVector(const B3Vec3& vector, const B3CollisionPlaneArray& planes) {
+    return B3Vec3(b3ClipVector(vector.value, planes.GetData(), planes.GetSize()));
 }
 
 B3MeshDef::B3MeshDef(int vertexCapacity, int triangleCapacity)
@@ -4147,6 +4527,23 @@ b3MeshData* B3MeshDef::CreateMeshData() const {
     return b3CreateMesh(&def, nullptr, 0);
 }
 
+b3MeshData* B3MeshDef::CreateMeshData(B3IntArray& degenerateTriangleIndices) const {
+    if(m_vertices.size() < 3 || m_indices.size() < 3 || m_indices.size() % 3 != 0) {
+        return nullptr;
+    }
+    b3MeshDef def{};
+    def.vertices = const_cast<b3Vec3*>(m_vertices.data());
+    def.indices = const_cast<int32_t*>(m_indices.data());
+    def.materialIndices = m_materialIndices.empty() ? nullptr : const_cast<uint8_t*>(m_materialIndices.data());
+    def.weldTolerance = m_weldTolerance;
+    def.vertexCount = static_cast<int>(m_vertices.size());
+    def.triangleCount = static_cast<int>(m_indices.size() / 3);
+    def.weldVertices = m_weldVertices;
+    def.useMedianSplit = m_useMedianSplit;
+    def.identifyEdges = m_identifyEdges;
+    return b3CreateMesh(&def, degenerateTriangleIndices.GetData(), degenerateTriangleIndices.GetSize());
+}
+
 B3MeshTriangle::B3MeshTriangle() : m_a{}, m_b{}, m_c{}, m_triangleIndex(-1) {
 }
 
@@ -4172,6 +4569,10 @@ void B3MeshQueryResult::Add(b3Vec3 a, b3Vec3 b, b3Vec3 c, int triangleIndex) {
     m_values.emplace_back(a, b, c, triangleIndex);
 }
 
+B3MeshQueryCallbackEm::B3MeshQueryCallbackEm() = default;
+B3MeshQueryCallbackEm::~B3MeshQueryCallbackEm() = default;
+bool B3MeshQueryCallbackEm::ReportTriangle(const B3MeshTriangle&) { return true; }
+
 B3Mesh::B3Mesh() : m_mesh(nullptr), m_scale(b3Vec3_one), m_ownsMesh(false) {
 }
 
@@ -4188,6 +4589,11 @@ B3Mesh::~B3Mesh() {
 
 B3Mesh* B3Mesh::CreateFromDef(const B3MeshDef& def) {
     return new B3Mesh(def.CreateMeshData());
+}
+
+B3Mesh* B3Mesh::CreateFromDefWithDiagnostics(const B3MeshDef& def,
+                                              B3IntArray& degenerateTriangleIndices) {
+    return new B3Mesh(def.CreateMeshData(degenerateTriangleIndices));
 }
 
 B3Mesh* B3Mesh::CreateBox(const B3Vec3& center, const B3Vec3& extents, bool identifyEdges) {
@@ -4273,9 +4679,71 @@ void B3Mesh::Destroy() {
     m_ownsMesh = false;
 }
 
+long long B3Mesh::GetVersion() const {
+    return m_mesh != nullptr ? static_cast<long long>(m_mesh->version) : 0;
+}
+long long B3Mesh::GetHash() const {
+    return m_mesh != nullptr ? static_cast<long long>(m_mesh->hash) : 0;
+}
+int B3Mesh::GetByteCount() const { return m_mesh != nullptr ? m_mesh->byteCount : 0; }
+B3AABB B3Mesh::GetBounds() const {
+    return B3AABB(m_mesh != nullptr ? m_mesh->bounds : b3AABB{b3Vec3_zero, b3Vec3_zero});
+}
+float B3Mesh::GetSurfaceArea() const { return m_mesh != nullptr ? m_mesh->surfaceArea : 0.0f; }
+int B3Mesh::GetDegenerateCount() const { return m_mesh != nullptr ? m_mesh->degenerateCount : 0; }
+int B3Mesh::GetNodeCount() const { return m_mesh != nullptr ? m_mesh->nodeCount : 0; }
 int B3Mesh::GetVertexCount() const { return m_mesh != nullptr ? m_mesh->vertexCount : 0; }
 int B3Mesh::GetTriangleCount() const { return m_mesh != nullptr ? m_mesh->triangleCount : 0; }
 int B3Mesh::GetMaterialCount() const { return m_mesh != nullptr ? m_mesh->materialCount : 0; }
+B3AABB B3Mesh::GetNodeBounds(int nodeIndex) const {
+    if(m_mesh == nullptr || nodeIndex < 0 || nodeIndex >= m_mesh->nodeCount) return B3AABB();
+    const b3MeshNode* nodes = b3GetMeshNodes(m_mesh);
+    if(nodes == nullptr) return B3AABB();
+    return B3AABB(b3AABB{nodes[nodeIndex].lowerBound, nodes[nodeIndex].upperBound});
+}
+bool B3Mesh::IsNodeLeaf(int nodeIndex) const {
+    if(m_mesh == nullptr || nodeIndex < 0 || nodeIndex >= m_mesh->nodeCount) return false;
+    const b3MeshNode* nodes = b3GetMeshNodes(m_mesh);
+    return nodes != nullptr && nodes[nodeIndex].data.asLeaf.type == 3;
+}
+int B3Mesh::GetNodeAxis(int nodeIndex) const {
+    if(m_mesh == nullptr || nodeIndex < 0 || nodeIndex >= m_mesh->nodeCount) return -1;
+    const b3MeshNode* nodes = b3GetMeshNodes(m_mesh);
+    return nodes != nullptr && nodes[nodeIndex].data.asLeaf.type != 3
+        ? static_cast<int>(nodes[nodeIndex].data.asNode.axis) : -1;
+}
+int B3Mesh::GetNodeChildOffset(int nodeIndex) const {
+    if(m_mesh == nullptr || nodeIndex < 0 || nodeIndex >= m_mesh->nodeCount) return -1;
+    const b3MeshNode* nodes = b3GetMeshNodes(m_mesh);
+    return nodes != nullptr && nodes[nodeIndex].data.asLeaf.type != 3
+        ? static_cast<int>(nodes[nodeIndex].data.asNode.childOffset) : -1;
+}
+int B3Mesh::GetNodeTriangleCount(int nodeIndex) const {
+    if(m_mesh == nullptr || nodeIndex < 0 || nodeIndex >= m_mesh->nodeCount) return 0;
+    const b3MeshNode* nodes = b3GetMeshNodes(m_mesh);
+    return nodes != nullptr && nodes[nodeIndex].data.asLeaf.type == 3
+        ? static_cast<int>(nodes[nodeIndex].data.asLeaf.triangleCount) : 0;
+}
+int B3Mesh::GetNodeTriangleOffset(int nodeIndex) const {
+    if(m_mesh == nullptr || nodeIndex < 0 || nodeIndex >= m_mesh->nodeCount) return -1;
+    const b3MeshNode* nodes = b3GetMeshNodes(m_mesh);
+    return nodes != nullptr && nodes[nodeIndex].data.asLeaf.type == 3
+        ? static_cast<int>(nodes[nodeIndex].triangleOffset) : -1;
+}
+B3Vec3 B3Mesh::GetVertex(int vertexIndex) const {
+    if(m_mesh == nullptr || vertexIndex < 0 || vertexIndex >= m_mesh->vertexCount) return B3Vec3();
+    const b3Vec3* vertices = b3GetMeshVertices(m_mesh);
+    return vertices != nullptr ? B3Vec3(b3Mul(vertices[vertexIndex], m_scale)) : B3Vec3();
+}
+B3MeshTriangle B3Mesh::GetTriangle(int triangleIndex) const {
+    if(m_mesh == nullptr || triangleIndex < 0 || triangleIndex >= m_mesh->triangleCount) return B3MeshTriangle();
+    const b3MeshTriangle* triangles = b3GetMeshTriangles(m_mesh);
+    const b3Vec3* vertices = b3GetMeshVertices(m_mesh);
+    if(triangles == nullptr || vertices == nullptr) return B3MeshTriangle();
+    const b3MeshTriangle& triangle = triangles[triangleIndex];
+    return B3MeshTriangle(b3Mul(vertices[triangle.index1], m_scale), b3Mul(vertices[triangle.index2], m_scale),
+                          b3Mul(vertices[triangle.index3], m_scale), triangleIndex);
+}
 int B3Mesh::GetTriangleMaterialIndex(int triangleIndex) const {
     if(m_mesh == nullptr || triangleIndex < 0 || triangleIndex >= m_mesh->triangleCount) {
         return 0;
@@ -4291,6 +4759,11 @@ void B3Mesh::SetTriangleMaterialIndex(int triangleIndex, int materialIndex) {
     materialIndices[triangleIndex] = static_cast<uint8_t>(materialIndex);
     m_mesh->materialCount = b3MaxInt(m_mesh->materialCount, materialIndex + 1);
 }
+int B3Mesh::GetTriangleFlags(int triangleIndex) const {
+    if(m_mesh == nullptr || triangleIndex < 0 || triangleIndex >= m_mesh->triangleCount) return 0;
+    const uint8_t* flags = b3GetMeshFlags(m_mesh);
+    return flags != nullptr ? static_cast<int>(flags[triangleIndex]) : 0;
+}
 B3Vec3 B3Mesh::GetScale() const { return B3Vec3(m_scale); }
 int B3Mesh::GetTreeHeight() const { return m_mesh != nullptr ? b3GetHeight(m_mesh) : 0; }
 B3MeshQueryResult* B3Mesh::Query(const B3AABB& bounds) const {
@@ -4300,6 +4773,11 @@ B3MeshQueryResult* B3Mesh::Query(const B3AABB& bounds) const {
         b3QueryMesh(&mesh, bounds.value, meshQueryCallback, result);
     }
     return result;
+}
+void B3Mesh::QueryWithCallback(const B3AABB& bounds, B3MeshQueryCallbackEm* callback) const {
+    if(m_mesh == nullptr || callback == nullptr) return;
+    b3Mesh mesh{m_mesh, m_scale};
+    b3QueryMesh(&mesh, bounds.value, meshQueryUserCallback, callback);
 }
 const b3MeshData* B3Mesh::GetHandle() const { return m_mesh; }
 
@@ -4400,9 +4878,54 @@ void B3HeightField::Destroy() {
     m_ownsHeightField = false;
 }
 
+long long B3HeightField::GetVersion() const {
+    return m_heightField != nullptr ? static_cast<long long>(m_heightField->version) : 0;
+}
+long long B3HeightField::GetHash() const {
+    return m_heightField != nullptr ? static_cast<long long>(m_heightField->hash) : 0;
+}
+int B3HeightField::GetByteCount() const { return m_heightField != nullptr ? m_heightField->byteCount : 0; }
+B3AABB B3HeightField::GetBounds() const {
+    return B3AABB(m_heightField != nullptr ? m_heightField->aabb : b3AABB{b3Vec3_zero, b3Vec3_zero});
+}
+float B3HeightField::GetMinimumHeight() const {
+    return m_heightField != nullptr ? m_heightField->minHeight : 0.0f;
+}
+float B3HeightField::GetMaximumHeight() const {
+    return m_heightField != nullptr ? m_heightField->maxHeight : 0.0f;
+}
+float B3HeightField::GetHeightScale() const {
+    return m_heightField != nullptr ? m_heightField->heightScale : 0.0f;
+}
 int B3HeightField::GetRowCount() const { return m_heightField != nullptr ? m_heightField->rowCount : 0; }
 int B3HeightField::GetColumnCount() const { return m_heightField != nullptr ? m_heightField->columnCount : 0; }
 B3Vec3 B3HeightField::GetScale() const { return B3Vec3(m_heightField != nullptr ? m_heightField->scale : b3Vec3_zero); }
+bool B3HeightField::IsClockwise() const { return m_heightField != nullptr && m_heightField->clockwise != 0; }
+int B3HeightField::GetCompressedHeight(int row, int column) const {
+    if(m_heightField == nullptr || row < 0 || row >= m_heightField->rowCount ||
+       column < 0 || column >= m_heightField->columnCount) return 0;
+    const uint16_t* heights = b3GetHeightFieldCompressedHeights(m_heightField);
+    int index = row * m_heightField->columnCount + column;
+    return heights != nullptr ? static_cast<int>(heights[index]) : 0;
+}
+int B3HeightField::GetMaterialIndex(int row, int column) const {
+    if(m_heightField == nullptr || row < 0 || row >= m_heightField->rowCount - 1 ||
+       column < 0 || column >= m_heightField->columnCount - 1) return 0;
+    const uint8_t* materials = b3GetHeightFieldMaterialIndices(m_heightField);
+    int index = row * (m_heightField->columnCount - 1) + column;
+    return materials != nullptr ? static_cast<int>(materials[index]) : 0;
+}
+int B3HeightField::GetTriangleFlags(int row, int column, int triangleIndex) const {
+    if(m_heightField == nullptr || row < 0 || row >= m_heightField->rowCount - 1 ||
+       column < 0 || column >= m_heightField->columnCount - 1 || triangleIndex < 0 || triangleIndex > 1) return 0;
+    const uint8_t* flags = b3GetHeightFieldFlags(m_heightField);
+    int cellIndex = row * (m_heightField->columnCount - 1) + column;
+    return flags != nullptr ? static_cast<int>(flags[2 * cellIndex + triangleIndex]) : 0;
+}
+void B3HeightField::QueryWithCallback(const B3AABB& bounds, B3MeshQueryCallbackEm* callback) const {
+    if(m_heightField == nullptr || callback == nullptr) return;
+    b3QueryHeightField(m_heightField, bounds.value, meshQueryUserCallback, callback);
+}
 const b3HeightFieldData* B3HeightField::GetHandle() const { return m_heightField; }
 
 B3SurfaceMaterialArray::B3SurfaceMaterialArray(int size)
@@ -4427,6 +4950,10 @@ void B3SurfaceMaterialArray::SetValue(int index, const B3SurfaceMaterial& materi
 const b3SurfaceMaterial* B3SurfaceMaterialArray::GetData() const {
     return m_values.empty() ? nullptr : m_values.data();
 }
+
+B3CompoundQueryCallbackEm::B3CompoundQueryCallbackEm() = default;
+B3CompoundQueryCallbackEm::~B3CompoundQueryCallbackEm() = default;
+bool B3CompoundQueryCallbackEm::ReportChild(int) { return true; }
 
 B3CompoundDef::B3CompoundDef(int capsuleCapacity, int hullCapacity, int meshCapacity, int sphereCapacity) {
     if(capsuleCapacity > 0) m_capsules.reserve(static_cast<size_t>(capsuleCapacity));
@@ -4582,6 +5109,10 @@ B3Sphere B3Compound::GetSphere(int index) const {
 int B3Compound::GetSphereMaterialIndex(int index) const {
     if(m_compound == nullptr || index < 0 || index >= m_compound->sphereCount) return -1;
     return b3GetCompoundSphere(m_compound, index).materialIndex;
+}
+void B3Compound::QueryWithCallback(const B3AABB& bounds, B3CompoundQueryCallbackEm* callback) const {
+    if(m_compound == nullptr || callback == nullptr) return;
+    b3QueryCompound(m_compound, bounds.value, compoundQueryCallback, callback);
 }
 B3ByteArray* B3Compound::ToBytes() {
     if(m_compound == nullptr) return new B3ByteArray();
@@ -6374,6 +6905,18 @@ float B3CastResultCallbackEm::ReportHit(const B3CastResult& result) {
     return result.GetFraction();
 }
 
+B3OverlapResultCallbackEm::B3OverlapResultCallbackEm() = default;
+B3OverlapResultCallbackEm::~B3OverlapResultCallbackEm() = default;
+bool B3OverlapResultCallbackEm::ReportShape(long long) { return true; }
+
+B3MoverFilterCallbackEm::B3MoverFilterCallbackEm() = default;
+B3MoverFilterCallbackEm::~B3MoverFilterCallbackEm() = default;
+bool B3MoverFilterCallbackEm::Filter(long long) { return true; }
+
+B3PlaneResultCallbackEm::B3PlaneResultCallbackEm() = default;
+B3PlaneResultCallbackEm::~B3PlaneResultCallbackEm() = default;
+bool B3PlaneResultCallbackEm::ReportPlanes(long long, const B3MoverCollision&) { return true; }
+
 B3AllocatorEm::B3AllocatorEm() = default;
 B3AllocatorEm::~B3AllocatorEm() = default;
 long long B3AllocatorEm::Allocate(int size, int alignment) { return B3::AllocateMemory(size, alignment); }
@@ -6741,6 +7284,13 @@ B3TreeStats B3World::CastRay(const B3Vec3& origin, const B3Vec3& translation, co
                                        castResultCallback, callback));
 }
 
+B3TreeStats B3World::OverlapAABB(const B3AABB& bounds, const B3QueryFilter& filter,
+                                  B3OverlapResultCallbackEm* callback) const {
+    if(callback == nullptr) return B3TreeStats();
+    return B3TreeStats(b3World_OverlapAABB(m_worldId, bounds.value, filter.value,
+                                           overlapResultCallback, callback));
+}
+
 int B3World::CountOverlapsAABB(const B3AABB& bounds, const B3QueryFilter& filter) const {
     struct Context {
         int count;
@@ -6809,6 +7359,24 @@ B3RayResult B3World::CastShapeClosest(const B3Vec3& origin, const B3ShapeProxy& 
     return B3RayResult(context.result);
 }
 
+B3TreeStats B3World::CastShape(const B3Vec3& origin, const B3ShapeProxy& proxy,
+                                const B3Vec3& translation, const B3QueryFilter& filter,
+                                B3CastResultCallbackEm* callback) const {
+    if(callback == nullptr) return B3TreeStats();
+    b3ShapeProxy nativeProxy = proxy.GetHandle();
+    return B3TreeStats(b3World_CastShape(m_worldId, b3ToPos(origin.value), &nativeProxy, translation.value,
+                                          filter.value, castResultCallback, callback));
+}
+
+B3TreeStats B3World::CastSphere(const B3Vec3& origin, float radius, const B3Vec3& translation,
+                                 const B3QueryFilter& filter, B3CastResultCallbackEm* callback) const {
+    if(callback == nullptr) return B3TreeStats();
+    b3Vec3 point = b3Vec3_zero;
+    b3ShapeProxy proxy = {&point, 1, radius};
+    return B3TreeStats(b3World_CastShape(m_worldId, b3ToPos(origin.value), &proxy, translation.value,
+                                          filter.value, castResultCallback, callback));
+}
+
 bool B3World::OverlapShape(const B3Vec3& origin, const B3ShapeProxy& proxy, const B3QueryFilter& filter) const {
     bool overlap = false;
     auto callback = [](b3ShapeId, void* context) -> bool {
@@ -6818,6 +7386,15 @@ bool B3World::OverlapShape(const B3Vec3& origin, const B3ShapeProxy& proxy, cons
     b3ShapeProxy nativeProxy = proxy.GetHandle();
     b3World_OverlapShape(m_worldId, origin.value, &nativeProxy, filter.value, callback, &overlap);
     return overlap;
+}
+
+B3TreeStats B3World::OverlapShapeWithCallback(const B3Vec3& origin, const B3ShapeProxy& proxy,
+                                               const B3QueryFilter& filter,
+                                               B3OverlapResultCallbackEm* callback) const {
+    if(callback == nullptr) return B3TreeStats();
+    b3ShapeProxy nativeProxy = proxy.GetHandle();
+    return B3TreeStats(b3World_OverlapShape(m_worldId, b3ToPos(origin.value), &nativeProxy, filter.value,
+                                             overlapResultCallback, callback));
 }
 
 B3MoverCollision* B3World::CollideMover(const B3Vec3& origin, const B3Capsule& mover,
@@ -6845,9 +7422,22 @@ B3MoverCollision* B3World::CollideMover(const B3Vec3& origin, const B3Capsule& m
     return collision;
 }
 
+void B3World::CollideMoverWithCallback(const B3Vec3& origin, const B3Capsule& mover,
+                                        const B3QueryFilter& filter, B3PlaneResultCallbackEm* callback) const {
+    if(callback == nullptr) return;
+    b3World_CollideMover(m_worldId, b3ToPos(origin.value), &mover.value, filter.value,
+                         planeResultCallback, callback);
+}
+
 float B3World::CastMover(const B3Vec3& origin, const B3Capsule& mover, const B3Vec3& translation,
                          const B3QueryFilter& filter) const {
     return b3World_CastMover(m_worldId, origin.value, &mover.value, translation.value, filter.value, nullptr, nullptr);
+}
+
+float B3World::CastMoverWithFilter(const B3Vec3& origin, const B3Capsule& mover, const B3Vec3& translation,
+                                   const B3QueryFilter& filter, B3MoverFilterCallbackEm* callback) const {
+    return b3World_CastMover(m_worldId, b3ToPos(origin.value), &mover.value, translation.value, filter.value,
+                             callback != nullptr ? moverFilterCallback : nullptr, callback);
 }
 
 float B3World::CastSphereClosestFraction(const B3Vec3& origin, float radius, const B3Vec3& translation,
@@ -6867,9 +7457,303 @@ b3WorldId B3World::GetHandle() const {
     return m_worldId;
 }
 
+bool B3Constants::ValidationEnabled() { return B3_ENABLE_VALIDATION != 0; }
+float B3Constants::Pi() { return B3_PI; }
+float B3Constants::DegreesToRadians() { return B3_DEG_TO_RAD; }
+float B3Constants::RadiansToDegrees() { return B3_RAD_TO_DEG; }
+float B3Constants::MinimumScale() { return B3_MIN_SCALE; }
+float B3Constants::Huge() { return B3_HUGE; }
+int B3Constants::MaximumWorkers() { return B3_MAX_WORKERS; }
+int B3Constants::MaximumTasks() { return B3_MAX_TASKS; }
+int B3Constants::GraphColorCount() { return B3_GRAPH_COLOR_COUNT; }
+int B3Constants::ContactManifoldCountBuckets() { return B3_CONTACT_MANIFOLD_COUNT_BUCKETS; }
+float B3Constants::LinearSlop() { return B3_LINEAR_SLOP; }
+float B3Constants::MinimumCapsuleLength() { return B3_MIN_CAPSULE_LENGTH; }
+float B3Constants::MinimumFrictionWeight() { return B3_MIN_FRICTION_WEIGHT; }
+float B3Constants::OverlapSlop() { return B3_OVERLAP_SLOP; }
+int B3Constants::MaximumWorlds() { return B3_MAX_WORLDS; }
+float B3Constants::MaximumRotation() { return B3_MAX_ROTATION; }
+float B3Constants::SpeculativeDistance() { return B3_SPECULATIVE_DISTANCE; }
+float B3Constants::MeshRestOffset() { return B3_MESH_REST_OFFSET; }
+float B3Constants::ContactRecycleDistance() { return B3_CONTACT_RECYCLE_DISTANCE; }
+float B3Constants::ContactRecycleAngularDistance() { return B3_CONTACT_RECYCLE_ANGULAR_DISTANCE; }
+float B3Constants::MaximumAABBMargin() { return B3_MAX_AABB_MARGIN; }
+float B3Constants::AABBMarginFraction() { return B3_AABB_MARGIN_FRACTION; }
+float B3Constants::TimeToSleep() { return B3_TIME_TO_SLEEP; }
+int B3Constants::MaximumManifoldPoints() { return B3_MAX_MANIFOLD_POINTS; }
+int B3Constants::GyroscopicIterations() { return B3_GYROSCOPIC_ITERATIONS; }
+int B3Constants::MaximumHullVertices() { return B3_MAX_HULL_VERTICES; }
+int B3Constants::MaximumHullFaces() { return B3_MAX_HULL_FACES; }
+int B3Constants::MaximumHullEdges() { return B3_MAX_HULL_EDGES; }
+float B3Constants::ParallelEdgeTolerance() { return B3_PARALLEL_EDGE_TOL; }
+int B3Constants::MaximumShapeCastPoints() { return B3_MAX_SHAPE_CAST_POINTS; }
+int B3Constants::ShapePower() { return B3_SHAPE_POWER; }
+int B3Constants::ChildPower() { return B3_CHILD_POWER; }
+int B3Constants::MaximumShapes() { return B3_MAX_SHAPES; }
+int B3Constants::MaximumChildShapes() { return B3_MAX_CHILD_SHAPES; }
+int B3Constants::RestitutionIterations() { return B3_RESTITUTION_ITERATIONS; }
+int B3Constants::HeightFieldHole() { return B3_HEIGHT_FIELD_HOLE; }
+int B3Constants::MaximumCompoundMeshMaterials() { return B3_MAX_COMPOUND_MESH_MATERIALS; }
+int B3Constants::NullIndex() { return B3_NULL_INDEX; }
+int B3Constants::HashInitialValue() { return B3_HASH_INIT; }
+long long B3Constants::DefaultCategoryBits() { return static_cast<long long>(B3_DEFAULT_CATEGORY_BITS); }
+long long B3Constants::DefaultMaskBits() { return static_cast<long long>(B3_DEFAULT_MASK_BITS); }
+long long B3Constants::DynamicTreeVersion() { return static_cast<long long>(B3_DYNAMIC_TREE_VERSION); }
+long long B3Constants::HullVersion() { return static_cast<long long>(B3_HULL_VERSION); }
+long long B3Constants::MeshVersion() { return static_cast<long long>(B3_MESH_VERSION); }
+long long B3Constants::HeightFieldVersion() { return static_cast<long long>(B3_HEIGHT_FIELD_VERSION); }
+long long B3Constants::CompoundVersion() { return static_cast<long long>(B3_COMPOUND_VERSION); }
+long long B3Constants::NullWorldId() { return static_cast<long long>(b3StoreWorldId(b3_nullWorldId)); }
+long long B3Constants::NullBodyId() { return static_cast<long long>(b3StoreBodyId(b3_nullBodyId)); }
+long long B3Constants::NullShapeId() { return static_cast<long long>(b3StoreShapeId(b3_nullShapeId)); }
+long long B3Constants::NullJointId() { return static_cast<long long>(b3StoreJointId(b3_nullJointId)); }
+B3ContactId B3Constants::NullContactId() { return B3ContactId(b3_nullContactId); }
+B3SimplexCache B3Constants::EmptyDistanceCache() { return B3SimplexCache(); }
+B3Vec3 B3Constants::Vec3Zero() { return B3Vec3(b3Vec3_zero); }
+B3Vec3 B3Constants::Vec3One() { return B3Vec3(b3Vec3_one); }
+B3Vec3 B3Constants::Vec3AxisX() { return B3Vec3(b3Vec3_axisX); }
+B3Vec3 B3Constants::Vec3AxisY() { return B3Vec3(b3Vec3_axisY); }
+B3Vec3 B3Constants::Vec3AxisZ() { return B3Vec3(b3Vec3_axisZ); }
+B3Quat B3Constants::QuatIdentity() { return B3Quat(b3Quat_identity); }
+B3Transform B3Constants::TransformIdentity() { return B3Transform(b3Transform_identity); }
+B3Matrix3 B3Constants::Matrix3Zero() { return B3Matrix3(b3Mat3_zero); }
+B3Matrix3 B3Constants::Matrix3Identity() { return B3Matrix3(b3Mat3_identity); }
+B3Vec3 B3Constants::PositionZero() { return B3Vec3(b3ToVec3(b3Pos_zero)); }
+B3Transform B3Constants::WorldTransformIdentity() { return toTransform(b3WorldTransform_identity); }
+
+#define B3_ENUM_ACCESSOR(methodName, nativeValue) \
+    int B3Enums::methodName() { return static_cast<int>(nativeValue); }
+
+B3_ENUM_ACCESSOR(RecQueryOverlapAABB, b3_recQueryOverlapAABB)
+B3_ENUM_ACCESSOR(RecQueryOverlapShape, b3_recQueryOverlapShape)
+B3_ENUM_ACCESSOR(RecQueryCastRay, b3_recQueryCastRay)
+B3_ENUM_ACCESSOR(RecQueryCastShape, b3_recQueryCastShape)
+B3_ENUM_ACCESSOR(RecQueryCastRayClosest, b3_recQueryCastRayClosest)
+B3_ENUM_ACCESSOR(RecQueryCastMover, b3_recQueryCastMover)
+B3_ENUM_ACCESSOR(RecQueryCollideMover, b3_recQueryCollideMover)
+B3_ENUM_ACCESSOR(StaticBody, b3_staticBody)
+B3_ENUM_ACCESSOR(KinematicBody, b3_kinematicBody)
+B3_ENUM_ACCESSOR(DynamicBody, b3_dynamicBody)
+B3_ENUM_ACCESSOR(BodyTypeCount, b3_bodyTypeCount)
+B3_ENUM_ACCESSOR(CapsuleShape, b3_capsuleShape)
+B3_ENUM_ACCESSOR(CompoundShape, b3_compoundShape)
+B3_ENUM_ACCESSOR(HeightShape, b3_heightShape)
+B3_ENUM_ACCESSOR(HullShape, b3_hullShape)
+B3_ENUM_ACCESSOR(MeshShape, b3_meshShape)
+B3_ENUM_ACCESSOR(SphereShape, b3_sphereShape)
+B3_ENUM_ACCESSOR(ShapeTypeCount, b3_shapeTypeCount)
+B3_ENUM_ACCESSOR(ParallelJoint, b3_parallelJoint)
+B3_ENUM_ACCESSOR(DistanceJoint, b3_distanceJoint)
+B3_ENUM_ACCESSOR(FilterJoint, b3_filterJoint)
+B3_ENUM_ACCESSOR(MotorJoint, b3_motorJoint)
+B3_ENUM_ACCESSOR(PrismaticJoint, b3_prismaticJoint)
+B3_ENUM_ACCESSOR(RevoluteJoint, b3_revoluteJoint)
+B3_ENUM_ACCESSOR(SphericalJoint, b3_sphericalJoint)
+B3_ENUM_ACCESSOR(WeldJoint, b3_weldJoint)
+B3_ENUM_ACCESSOR(WheelJoint, b3_wheelJoint)
+B3_ENUM_ACCESSOR(ToiStateUnknown, b3_toiStateUnknown)
+B3_ENUM_ACCESSOR(ToiStateFailed, b3_toiStateFailed)
+B3_ENUM_ACCESSOR(ToiStateOverlapped, b3_toiStateOverlapped)
+B3_ENUM_ACCESSOR(ToiStateHit, b3_toiStateHit)
+B3_ENUM_ACCESSOR(ToiStateSeparated, b3_toiStateSeparated)
+B3_ENUM_ACCESSOR(AllocatedNode, b3_allocatedNode)
+B3_ENUM_ACCESSOR(EnlargedNode, b3_enlargedNode)
+B3_ENUM_ACCESSOR(LeafNode, b3_leafNode)
+B3_ENUM_ACCESSOR(ConcaveEdge1, b3_concaveEdge1)
+B3_ENUM_ACCESSOR(ConcaveEdge2, b3_concaveEdge2)
+B3_ENUM_ACCESSOR(ConcaveEdge3, b3_concaveEdge3)
+B3_ENUM_ACCESSOR(InverseConcaveEdge1, b3_inverseConcaveEdge1)
+B3_ENUM_ACCESSOR(InverseConcaveEdge2, b3_inverseConcaveEdge2)
+B3_ENUM_ACCESSOR(InverseConcaveEdge3, b3_inverseConcaveEdge3)
+B3_ENUM_ACCESSOR(AllConcaveEdges, b3_allConcaveEdges)
+B3_ENUM_ACCESSOR(FlatEdge1, b3_flatEdge1)
+B3_ENUM_ACCESSOR(FlatEdge2, b3_flatEdge2)
+B3_ENUM_ACCESSOR(FlatEdge3, b3_flatEdge3)
+B3_ENUM_ACCESSOR(AllFlatEdges, b3_allFlatEdges)
+B3_ENUM_ACCESSOR(InvalidAxis, b3_invalidAxis)
+B3_ENUM_ACCESSOR(BacksideAxis, b3_backsideAxis)
+B3_ENUM_ACCESSOR(FaceAxisA, b3_faceAxisA)
+B3_ENUM_ACCESSOR(FaceAxisB, b3_faceAxisB)
+B3_ENUM_ACCESSOR(EdgePairAxis, b3_edgePairAxis)
+B3_ENUM_ACCESSOR(ClosestPointsAxis, b3_closestPointsAxis)
+B3_ENUM_ACCESSOR(ManualFaceAxisA, b3_manualFaceAxisA)
+B3_ENUM_ACCESSOR(ManualFaceAxisB, b3_manualFaceAxisB)
+B3_ENUM_ACCESSOR(ManualEdgePairAxis, b3_manualEdgePairAxis)
+B3_ENUM_ACCESSOR(FeatureNone, b3_featureNone)
+B3_ENUM_ACCESSOR(FeatureTriangleFace, b3_featureTriangleFace)
+B3_ENUM_ACCESSOR(FeatureHullFace, b3_featureHullFace)
+B3_ENUM_ACCESSOR(FeatureEdge1, b3_featureEdge1)
+B3_ENUM_ACCESSOR(FeatureEdge2, b3_featureEdge2)
+B3_ENUM_ACCESSOR(FeatureEdge3, b3_featureEdge3)
+B3_ENUM_ACCESSOR(FeatureVertex1, b3_featureVertex1)
+B3_ENUM_ACCESSOR(FeatureVertex2, b3_featureVertex2)
+B3_ENUM_ACCESSOR(FeatureVertex3, b3_featureVertex3)
+B3_ENUM_ACCESSOR(ColorAliceBlue, b3_colorAliceBlue)
+B3_ENUM_ACCESSOR(ColorAntiqueWhite, b3_colorAntiqueWhite)
+B3_ENUM_ACCESSOR(ColorAqua, b3_colorAqua)
+B3_ENUM_ACCESSOR(ColorAquamarine, b3_colorAquamarine)
+B3_ENUM_ACCESSOR(ColorAzure, b3_colorAzure)
+B3_ENUM_ACCESSOR(ColorBeige, b3_colorBeige)
+B3_ENUM_ACCESSOR(ColorBisque, b3_colorBisque)
+B3_ENUM_ACCESSOR(ColorBlack, b3_colorBlack)
+B3_ENUM_ACCESSOR(ColorBlanchedAlmond, b3_colorBlanchedAlmond)
+B3_ENUM_ACCESSOR(ColorBlue, b3_colorBlue)
+B3_ENUM_ACCESSOR(ColorBlueViolet, b3_colorBlueViolet)
+B3_ENUM_ACCESSOR(ColorBrown, b3_colorBrown)
+B3_ENUM_ACCESSOR(ColorBurlywood, b3_colorBurlywood)
+B3_ENUM_ACCESSOR(ColorCadetBlue, b3_colorCadetBlue)
+B3_ENUM_ACCESSOR(ColorChartreuse, b3_colorChartreuse)
+B3_ENUM_ACCESSOR(ColorChocolate, b3_colorChocolate)
+B3_ENUM_ACCESSOR(ColorCoral, b3_colorCoral)
+B3_ENUM_ACCESSOR(ColorCornflowerBlue, b3_colorCornflowerBlue)
+B3_ENUM_ACCESSOR(ColorCornsilk, b3_colorCornsilk)
+B3_ENUM_ACCESSOR(ColorCrimson, b3_colorCrimson)
+B3_ENUM_ACCESSOR(ColorCyan, b3_colorCyan)
+B3_ENUM_ACCESSOR(ColorDarkBlue, b3_colorDarkBlue)
+B3_ENUM_ACCESSOR(ColorDarkCyan, b3_colorDarkCyan)
+B3_ENUM_ACCESSOR(ColorDarkGoldenRod, b3_colorDarkGoldenRod)
+B3_ENUM_ACCESSOR(ColorDarkGray, b3_colorDarkGray)
+B3_ENUM_ACCESSOR(ColorDarkGreen, b3_colorDarkGreen)
+B3_ENUM_ACCESSOR(ColorDarkKhaki, b3_colorDarkKhaki)
+B3_ENUM_ACCESSOR(ColorDarkMagenta, b3_colorDarkMagenta)
+B3_ENUM_ACCESSOR(ColorDarkOliveGreen, b3_colorDarkOliveGreen)
+B3_ENUM_ACCESSOR(ColorDarkOrange, b3_colorDarkOrange)
+B3_ENUM_ACCESSOR(ColorDarkOrchid, b3_colorDarkOrchid)
+B3_ENUM_ACCESSOR(ColorDarkRed, b3_colorDarkRed)
+B3_ENUM_ACCESSOR(ColorDarkSalmon, b3_colorDarkSalmon)
+B3_ENUM_ACCESSOR(ColorDarkSeaGreen, b3_colorDarkSeaGreen)
+B3_ENUM_ACCESSOR(ColorDarkSlateBlue, b3_colorDarkSlateBlue)
+B3_ENUM_ACCESSOR(ColorDarkSlateGray, b3_colorDarkSlateGray)
+B3_ENUM_ACCESSOR(ColorDarkTurquoise, b3_colorDarkTurquoise)
+B3_ENUM_ACCESSOR(ColorDarkViolet, b3_colorDarkViolet)
+B3_ENUM_ACCESSOR(ColorDeepPink, b3_colorDeepPink)
+B3_ENUM_ACCESSOR(ColorDeepSkyBlue, b3_colorDeepSkyBlue)
+B3_ENUM_ACCESSOR(ColorDimGray, b3_colorDimGray)
+B3_ENUM_ACCESSOR(ColorDodgerBlue, b3_colorDodgerBlue)
+B3_ENUM_ACCESSOR(ColorFireBrick, b3_colorFireBrick)
+B3_ENUM_ACCESSOR(ColorFloralWhite, b3_colorFloralWhite)
+B3_ENUM_ACCESSOR(ColorForestGreen, b3_colorForestGreen)
+B3_ENUM_ACCESSOR(ColorFuchsia, b3_colorFuchsia)
+B3_ENUM_ACCESSOR(ColorGainsboro, b3_colorGainsboro)
+B3_ENUM_ACCESSOR(ColorGhostWhite, b3_colorGhostWhite)
+B3_ENUM_ACCESSOR(ColorGold, b3_colorGold)
+B3_ENUM_ACCESSOR(ColorGoldenRod, b3_colorGoldenRod)
+B3_ENUM_ACCESSOR(ColorGray, b3_colorGray)
+B3_ENUM_ACCESSOR(ColorGreen, b3_colorGreen)
+B3_ENUM_ACCESSOR(ColorGreenYellow, b3_colorGreenYellow)
+B3_ENUM_ACCESSOR(ColorHoneyDew, b3_colorHoneyDew)
+B3_ENUM_ACCESSOR(ColorHotPink, b3_colorHotPink)
+B3_ENUM_ACCESSOR(ColorIndianRed, b3_colorIndianRed)
+B3_ENUM_ACCESSOR(ColorIndigo, b3_colorIndigo)
+B3_ENUM_ACCESSOR(ColorIvory, b3_colorIvory)
+B3_ENUM_ACCESSOR(ColorKhaki, b3_colorKhaki)
+B3_ENUM_ACCESSOR(ColorLavender, b3_colorLavender)
+B3_ENUM_ACCESSOR(ColorLavenderBlush, b3_colorLavenderBlush)
+B3_ENUM_ACCESSOR(ColorLawnGreen, b3_colorLawnGreen)
+B3_ENUM_ACCESSOR(ColorLemonChiffon, b3_colorLemonChiffon)
+B3_ENUM_ACCESSOR(ColorLightBlue, b3_colorLightBlue)
+B3_ENUM_ACCESSOR(ColorLightCoral, b3_colorLightCoral)
+B3_ENUM_ACCESSOR(ColorLightCyan, b3_colorLightCyan)
+B3_ENUM_ACCESSOR(ColorLightGoldenRodYellow, b3_colorLightGoldenRodYellow)
+B3_ENUM_ACCESSOR(ColorLightGray, b3_colorLightGray)
+B3_ENUM_ACCESSOR(ColorLightGreen, b3_colorLightGreen)
+B3_ENUM_ACCESSOR(ColorLightPink, b3_colorLightPink)
+B3_ENUM_ACCESSOR(ColorLightSalmon, b3_colorLightSalmon)
+B3_ENUM_ACCESSOR(ColorLightSeaGreen, b3_colorLightSeaGreen)
+B3_ENUM_ACCESSOR(ColorLightSkyBlue, b3_colorLightSkyBlue)
+B3_ENUM_ACCESSOR(ColorLightSlateGray, b3_colorLightSlateGray)
+B3_ENUM_ACCESSOR(ColorLightSteelBlue, b3_colorLightSteelBlue)
+B3_ENUM_ACCESSOR(ColorLightYellow, b3_colorLightYellow)
+B3_ENUM_ACCESSOR(ColorLime, b3_colorLime)
+B3_ENUM_ACCESSOR(ColorLimeGreen, b3_colorLimeGreen)
+B3_ENUM_ACCESSOR(ColorLinen, b3_colorLinen)
+B3_ENUM_ACCESSOR(ColorMagenta, b3_colorMagenta)
+B3_ENUM_ACCESSOR(ColorMaroon, b3_colorMaroon)
+B3_ENUM_ACCESSOR(ColorMediumAquaMarine, b3_colorMediumAquaMarine)
+B3_ENUM_ACCESSOR(ColorMediumBlue, b3_colorMediumBlue)
+B3_ENUM_ACCESSOR(ColorMediumOrchid, b3_colorMediumOrchid)
+B3_ENUM_ACCESSOR(ColorMediumPurple, b3_colorMediumPurple)
+B3_ENUM_ACCESSOR(ColorMediumSeaGreen, b3_colorMediumSeaGreen)
+B3_ENUM_ACCESSOR(ColorMediumSlateBlue, b3_colorMediumSlateBlue)
+B3_ENUM_ACCESSOR(ColorMediumSpringGreen, b3_colorMediumSpringGreen)
+B3_ENUM_ACCESSOR(ColorMediumTurquoise, b3_colorMediumTurquoise)
+B3_ENUM_ACCESSOR(ColorMediumVioletRed, b3_colorMediumVioletRed)
+B3_ENUM_ACCESSOR(ColorMidnightBlue, b3_colorMidnightBlue)
+B3_ENUM_ACCESSOR(ColorMintCream, b3_colorMintCream)
+B3_ENUM_ACCESSOR(ColorMistyRose, b3_colorMistyRose)
+B3_ENUM_ACCESSOR(ColorMoccasin, b3_colorMoccasin)
+B3_ENUM_ACCESSOR(ColorNavajoWhite, b3_colorNavajoWhite)
+B3_ENUM_ACCESSOR(ColorNavy, b3_colorNavy)
+B3_ENUM_ACCESSOR(ColorOldLace, b3_colorOldLace)
+B3_ENUM_ACCESSOR(ColorOlive, b3_colorOlive)
+B3_ENUM_ACCESSOR(ColorOliveDrab, b3_colorOliveDrab)
+B3_ENUM_ACCESSOR(ColorOrange, b3_colorOrange)
+B3_ENUM_ACCESSOR(ColorOrangeRed, b3_colorOrangeRed)
+B3_ENUM_ACCESSOR(ColorOrchid, b3_colorOrchid)
+B3_ENUM_ACCESSOR(ColorPaleGoldenRod, b3_colorPaleGoldenRod)
+B3_ENUM_ACCESSOR(ColorPaleGreen, b3_colorPaleGreen)
+B3_ENUM_ACCESSOR(ColorPaleTurquoise, b3_colorPaleTurquoise)
+B3_ENUM_ACCESSOR(ColorPaleVioletRed, b3_colorPaleVioletRed)
+B3_ENUM_ACCESSOR(ColorPapayaWhip, b3_colorPapayaWhip)
+B3_ENUM_ACCESSOR(ColorPeachPuff, b3_colorPeachPuff)
+B3_ENUM_ACCESSOR(ColorPeru, b3_colorPeru)
+B3_ENUM_ACCESSOR(ColorPink, b3_colorPink)
+B3_ENUM_ACCESSOR(ColorPlum, b3_colorPlum)
+B3_ENUM_ACCESSOR(ColorPowderBlue, b3_colorPowderBlue)
+B3_ENUM_ACCESSOR(ColorPurple, b3_colorPurple)
+B3_ENUM_ACCESSOR(ColorRebeccaPurple, b3_colorRebeccaPurple)
+B3_ENUM_ACCESSOR(ColorRed, b3_colorRed)
+B3_ENUM_ACCESSOR(ColorRosyBrown, b3_colorRosyBrown)
+B3_ENUM_ACCESSOR(ColorRoyalBlue, b3_colorRoyalBlue)
+B3_ENUM_ACCESSOR(ColorSaddleBrown, b3_colorSaddleBrown)
+B3_ENUM_ACCESSOR(ColorSalmon, b3_colorSalmon)
+B3_ENUM_ACCESSOR(ColorSandyBrown, b3_colorSandyBrown)
+B3_ENUM_ACCESSOR(ColorSeaGreen, b3_colorSeaGreen)
+B3_ENUM_ACCESSOR(ColorSeaShell, b3_colorSeaShell)
+B3_ENUM_ACCESSOR(ColorSienna, b3_colorSienna)
+B3_ENUM_ACCESSOR(ColorSilver, b3_colorSilver)
+B3_ENUM_ACCESSOR(ColorSkyBlue, b3_colorSkyBlue)
+B3_ENUM_ACCESSOR(ColorSlateBlue, b3_colorSlateBlue)
+B3_ENUM_ACCESSOR(ColorSlateGray, b3_colorSlateGray)
+B3_ENUM_ACCESSOR(ColorSnow, b3_colorSnow)
+B3_ENUM_ACCESSOR(ColorSpringGreen, b3_colorSpringGreen)
+B3_ENUM_ACCESSOR(ColorSteelBlue, b3_colorSteelBlue)
+B3_ENUM_ACCESSOR(ColorTan, b3_colorTan)
+B3_ENUM_ACCESSOR(ColorTeal, b3_colorTeal)
+B3_ENUM_ACCESSOR(ColorThistle, b3_colorThistle)
+B3_ENUM_ACCESSOR(ColorTomato, b3_colorTomato)
+B3_ENUM_ACCESSOR(ColorTurquoise, b3_colorTurquoise)
+B3_ENUM_ACCESSOR(ColorViolet, b3_colorViolet)
+B3_ENUM_ACCESSOR(ColorWheat, b3_colorWheat)
+B3_ENUM_ACCESSOR(ColorWhite, b3_colorWhite)
+B3_ENUM_ACCESSOR(ColorWhiteSmoke, b3_colorWhiteSmoke)
+B3_ENUM_ACCESSOR(ColorYellow, b3_colorYellow)
+B3_ENUM_ACCESSOR(ColorYellowGreen, b3_colorYellowGreen)
+B3_ENUM_ACCESSOR(ColorBox2DRed, b3_colorBox2DRed)
+B3_ENUM_ACCESSOR(ColorBox2DBlue, b3_colorBox2DBlue)
+B3_ENUM_ACCESSOR(ColorBox2DGreen, b3_colorBox2DGreen)
+B3_ENUM_ACCESSOR(ColorBox2DYellow, b3_colorBox2DYellow)
+B3_ENUM_ACCESSOR(DebugMaterialDefault, b3_debugMaterialDefault)
+B3_ENUM_ACCESSOR(DebugMaterialMatte, b3_debugMaterialMatte)
+B3_ENUM_ACCESSOR(DebugMaterialSoft, b3_debugMaterialSoft)
+B3_ENUM_ACCESSOR(DebugMaterialDead, b3_debugMaterialDead)
+B3_ENUM_ACCESSOR(DebugMaterialGlossy, b3_debugMaterialGlossy)
+B3_ENUM_ACCESSOR(DebugMaterialMetallic, b3_debugMaterialMetallic)
+
+#undef B3_ENUM_ACCESSOR
+
 bool B3::IsDoublePrecision() {
     return b3IsDoublePrecision();
 }
+
+int B3::MinInt(int a, int b) { return b3MinInt(a, b); }
+int B3::MaxInt(int a, int b) { return b3MaxInt(a, b); }
+int B3::ClampInt(int value, int lower, int upper) { return b3ClampInt(value, lower, upper); }
+float B3::AbsFloat(float value) { return b3AbsFloat(value); }
+float B3::MinFloat(float a, float b) { return b3MinFloat(a, b); }
+float B3::MaxFloat(float a, float b) { return b3MaxFloat(a, b); }
+float B3::ClampFloat(float value, float lower, float upper) { return b3ClampFloat(value, lower, upper); }
+float B3::LerpFloat(float a, float b, float alpha) { return b3LerpFloat(a, b, alpha); }
 
 float B3::Atan2(float y, float x) {
     return b3Atan2(y, x);
@@ -6877,6 +7761,174 @@ float B3::Atan2(float y, float x) {
 
 B3CosSin B3::ComputeCosSin(float radians) {
     return B3CosSin(b3ComputeCosSin(radians));
+}
+
+float B3::Sin(float radians) { return b3Sin(radians); }
+float B3::Cos(float radians) { return b3Cos(radians); }
+float B3::UnwindAngle(float radians) { return b3UnwindAngle(radians); }
+B3Vec3 B3::Add(const B3Vec3& a, const B3Vec3& b) { return B3Vec3(b3Add(a.value, b.value)); }
+B3Vec3 B3::Sub(const B3Vec3& a, const B3Vec3& b) { return B3Vec3(b3Sub(a.value, b.value)); }
+B3Vec3 B3::Mul(const B3Vec3& a, const B3Vec3& b) { return B3Vec3(b3Mul(a.value, b.value)); }
+B3Vec3 B3::Neg(const B3Vec3& value) { return B3Vec3(b3Neg(value.value)); }
+float B3::Dot(const B3Vec3& a, const B3Vec3& b) { return b3Dot(a.value, b.value); }
+float B3::Length(const B3Vec3& value) { return b3Length(value.value); }
+float B3::LengthSquared(const B3Vec3& value) { return b3LengthSquared(value.value); }
+float B3::Distance(const B3Vec3& a, const B3Vec3& b) { return b3Distance(a.value, b.value); }
+float B3::DistanceSquared(const B3Vec3& a, const B3Vec3& b) { return b3DistanceSquared(a.value, b.value); }
+B3Vec3 B3::Normalize(const B3Vec3& value) { return B3Vec3(b3Normalize(value.value)); }
+B3LengthAndNormalizeResult B3::GetLengthAndNormalize(const B3Vec3& value) {
+    float length = 0.0f;
+    b3Vec3 normalized = b3GetLengthAndNormalize(&length, value.value);
+    return B3LengthAndNormalizeResult(length, normalized);
+}
+B3Vec3 B3::Perp(const B3Vec3& value) { return B3Vec3(b3Perp(value.value)); }
+bool B3::IsNormalized(const B3Vec3& value) { return b3IsNormalized(value.value); }
+B3Vec3 B3::MulAdd(const B3Vec3& a, float scalar, const B3Vec3& b) {
+    return B3Vec3(b3MulAdd(a.value, scalar, b.value));
+}
+B3Vec3 B3::MulSub(const B3Vec3& a, float scalar, const B3Vec3& b) {
+    return B3Vec3(b3MulSub(a.value, scalar, b.value));
+}
+B3Vec3 B3::MulSV(float scalar, const B3Vec3& value) { return B3Vec3(b3MulSV(scalar, value.value)); }
+B3Vec3 B3::Cross(const B3Vec3& a, const B3Vec3& b) { return B3Vec3(b3Cross(a.value, b.value)); }
+B3Vec3 B3::Lerp(const B3Vec3& a, const B3Vec3& b, float alpha) {
+    return B3Vec3(b3Lerp(a.value, b.value, alpha));
+}
+B3Vec3 B3::Blend2(float scalarA, const B3Vec3& a, float scalarB, const B3Vec3& b) {
+    return B3Vec3(b3Blend2(scalarA, a.value, scalarB, b.value));
+}
+B3Vec3 B3::Abs(const B3Vec3& value) { return B3Vec3(b3Abs(value.value)); }
+B3Vec3 B3::Sign(const B3Vec3& value) { return B3Vec3(b3Sign(value.value)); }
+B3Vec3 B3::Min(const B3Vec3& a, const B3Vec3& b) { return B3Vec3(b3Min(a.value, b.value)); }
+B3Vec3 B3::Max(const B3Vec3& a, const B3Vec3& b) { return B3Vec3(b3Max(a.value, b.value)); }
+B3Vec3 B3::Clamp(const B3Vec3& value, const B3Vec3& lower, const B3Vec3& upper) {
+    return B3Vec3(b3Clamp(value.value, lower.value, upper.value));
+}
+B3Vec3 B3::SafeScale(const B3Vec3& value) { return B3Vec3(b3SafeScale(value.value)); }
+bool B3::IsNormalizedQuat(const B3Quat& value) { return b3IsNormalizedQuat(value.value); }
+B3Vec3 B3::RotateVector(const B3Quat& rotation, const B3Vec3& value) {
+    return B3Vec3(b3RotateVector(rotation.value, value.value));
+}
+B3Vec3 B3::InvRotateVector(const B3Quat& rotation, const B3Vec3& value) {
+    return B3Vec3(b3InvRotateVector(rotation.value, value.value));
+}
+float B3::DotQuat(const B3Quat& a, const B3Quat& b) { return b3DotQuat(a.value, b.value); }
+B3Quat B3::MulQuat(const B3Quat& a, const B3Quat& b) { return B3Quat(b3MulQuat(a.value, b.value)); }
+B3Quat B3::InvMulQuat(const B3Quat& a, const B3Quat& b) { return B3Quat(b3InvMulQuat(a.value, b.value)); }
+B3Quat B3::Conjugate(const B3Quat& value) { return B3Quat(b3Conjugate(value.value)); }
+B3Quat B3::NegateQuat(const B3Quat& value) { return B3Quat(b3NegateQuat(value.value)); }
+B3Quat B3::NormalizeQuat(const B3Quat& value) { return B3Quat(b3NormalizeQuat(value.value)); }
+B3Quat B3::MakeQuatFromAxisAngle(const B3Vec3& axis, float radians) {
+    return B3Quat(b3MakeQuatFromAxisAngle(axis.value, radians));
+}
+B3AxisAngleResult B3::GetAxisAngle(const B3Quat& value) {
+    float angle = 0.0f;
+    b3Vec3 axis = b3GetAxisAngle(&angle, value.value);
+    return B3AxisAngleResult(axis, angle);
+}
+float B3::GetQuatAngle(const B3Quat& value) { return b3GetQuatAngle(value.value); }
+float B3::GetTwistAngle(const B3Quat& value) { return b3GetTwistAngle(value.value); }
+float B3::GetSwingAngle(const B3Quat& value) { return b3GetSwingAngle(value.value); }
+B3Quat B3::NLerp(const B3Quat& a, const B3Quat& b, float alpha) {
+    return B3Quat(b3NLerp(a.value, b.value, alpha));
+}
+B3Transform B3::MulTransforms(const B3Transform& a, const B3Transform& b) {
+    return B3Transform(b3MulTransforms(a.value, b.value));
+}
+B3Transform B3::InvMulTransforms(const B3Transform& a, const B3Transform& b) {
+    return B3Transform(b3InvMulTransforms(a.value, b.value));
+}
+B3Transform B3::InvertTransform(const B3Transform& value) {
+    return B3Transform(b3InvertTransform(value.value));
+}
+B3Vec3 B3::TransformPoint(const B3Transform& transform, const B3Vec3& point) {
+    return B3Vec3(b3TransformPoint(transform.value, point.value));
+}
+B3Vec3 B3::InvTransformPoint(const B3Transform& transform, const B3Vec3& point) {
+    return B3Vec3(b3InvTransformPoint(transform.value, point.value));
+}
+B3Vec3 B3::ToPosition(const B3Vec3& value) { return B3Vec3(b3ToVec3(b3ToPos(value.value))); }
+B3Vec3 B3::ToVector(const B3Vec3& value) { return B3Vec3(b3ToVec3(b3ToPos(value.value))); }
+float B3::RoundDownFloat(float value) { return b3RoundDownFloat(value); }
+float B3::RoundUpFloat(float value) { return b3RoundUpFloat(value); }
+B3Vec3 B3::SubPosition(const B3Vec3& a, const B3Vec3& b) {
+    return B3Vec3(b3SubPos(b3ToPos(a.value), b3ToPos(b.value)));
+}
+B3Vec3 B3::OffsetPosition(const B3Vec3& position, const B3Vec3& offset) {
+    return B3Vec3(b3ToVec3(b3OffsetPos(b3ToPos(position.value), offset.value)));
+}
+B3Vec3 B3::LerpPosition(const B3Vec3& a, const B3Vec3& b, float alpha) {
+    return B3Vec3(b3ToVec3(b3LerpPosition(b3ToPos(a.value), b3ToPos(b.value), alpha)));
+}
+B3Vec3 B3::TransformWorldPoint(const B3Transform& transform, const B3Vec3& point) {
+    return B3Vec3(b3ToVec3(b3TransformWorldPoint(b3MakeWorldTransform(transform.value), point.value)));
+}
+B3Vec3 B3::InvTransformWorldPoint(const B3Transform& transform, const B3Vec3& point) {
+    return B3Vec3(b3InvTransformWorldPoint(b3MakeWorldTransform(transform.value), b3ToPos(point.value)));
+}
+B3Transform B3::MulWorldTransforms(const B3Transform& a, const B3Transform& b) {
+    return toTransform(b3MulWorldTransforms(b3MakeWorldTransform(a.value), b.value));
+}
+B3Transform B3::InvMulWorldTransforms(const B3Transform& a, const B3Transform& b) {
+    return B3Transform(b3InvMulWorldTransforms(b3MakeWorldTransform(a.value), b3MakeWorldTransform(b.value)));
+}
+B3Transform B3::ToRelativeTransform(const B3Transform& transform, const B3Vec3& base) {
+    return B3Transform(b3ToRelativeTransform(b3MakeWorldTransform(transform.value), b3ToPos(base.value)));
+}
+B3Transform B3::MakeWorldTransform(const B3Transform& transform) {
+    return toTransform(b3MakeWorldTransform(transform.value));
+}
+B3AABB B3::OffsetAABB(const B3AABB& bounds, const B3Vec3& origin) {
+    return B3AABB(b3OffsetAABB(bounds.value, b3ToPos(origin.value)));
+}
+float B3::Determinant(const B3Matrix3& matrix) { return b3Det(matrix.value); }
+B3Vec3 B3::MulMatrixVector(const B3Matrix3& matrix, const B3Vec3& value) {
+    return B3Vec3(b3MulMV(matrix.value, value.value));
+}
+B3Matrix3 B3::NegateMatrix3(const B3Matrix3& value) { return B3Matrix3(b3NegateMat3(value.value)); }
+B3Matrix3 B3::AddMatrix3(const B3Matrix3& a, const B3Matrix3& b) {
+    return B3Matrix3(b3AddMM(a.value, b.value));
+}
+B3Matrix3 B3::SubMatrix3(const B3Matrix3& a, const B3Matrix3& b) {
+    return B3Matrix3(b3SubMM(a.value, b.value));
+}
+B3Matrix3 B3::MulScalarMatrix3(float scalar, const B3Matrix3& value) {
+    return B3Matrix3(b3MulSM(scalar, value.value));
+}
+B3Matrix3 B3::MulMatrix3(const B3Matrix3& a, const B3Matrix3& b) {
+    return B3Matrix3(b3MulMM(a.value, b.value));
+}
+B3Matrix3 B3::Transpose(const B3Matrix3& value) { return B3Matrix3(b3Transpose(value.value)); }
+B3Matrix3 B3::InvertMatrix(const B3Matrix3& value) { return B3Matrix3(b3InvertMatrix(value.value)); }
+B3Vec3 B3::Solve3(const B3Matrix3& matrix, const B3Vec3& value) {
+    return B3Vec3(b3Solve3(matrix.value, value.value));
+}
+B3Matrix3 B3::InvertTranspose(const B3Matrix3& value) { return B3Matrix3(b3InvertT(value.value)); }
+B3Matrix3 B3::AbsMatrix3(const B3Matrix3& value) { return B3Matrix3(b3AbsMatrix3(value.value)); }
+B3Matrix3 B3::MakeMatrixFromQuatInline(const B3Quat& value) {
+    return B3Matrix3(b3MakeMatrixFromQuat(value.value));
+}
+B3AABB B3::MakeAABB(const B3Vec3Array& points, int count, float radius) {
+    int safeCount = b3ClampInt(count, 0, points.GetSize());
+    return B3AABB(b3MakeAABB(points.GetData(), safeCount, radius));
+}
+bool B3::AABBContains(const B3AABB& a, const B3AABB& b) { return b3AABB_Contains(a.value, b.value); }
+float B3::AABBArea(const B3AABB& value) { return b3AABB_Area(value.value); }
+B3Vec3 B3::AABBCenter(const B3AABB& value) { return B3Vec3(b3AABB_Center(value.value)); }
+B3Vec3 B3::AABBExtents(const B3AABB& value) { return B3Vec3(b3AABB_Extents(value.value)); }
+B3AABB B3::AABBUnion(const B3AABB& a, const B3AABB& b) { return B3AABB(b3AABB_Union(a.value, b.value)); }
+B3AABB B3::AABBInflate(const B3AABB& value, float extension) {
+    return B3AABB(b3AABB_Inflate(value.value, extension));
+}
+bool B3::AABBOverlaps(const B3AABB& a, const B3AABB& b) { return b3AABB_Overlaps(a.value, b.value); }
+B3AABB B3::AABBTransform(const B3Transform& transform, const B3AABB& value) {
+    return B3AABB(b3AABB_Transform(transform.value, value.value));
+}
+B3Vec3 B3::ClosestPointToAABB(const B3Vec3& point, const B3AABB& value) {
+    return B3Vec3(b3ClosestPointToAABB(point.value, value.value));
+}
+long B3::MakeDebugColor(int rgb, int material) {
+    return static_cast<long>(b3MakeDebugColor(static_cast<b3HexColor>(rgb), static_cast<b3DebugMaterial>(material)));
 }
 
 B3Quat B3::MakeQuatFromMatrix(const B3Matrix3& matrix) {
@@ -7071,7 +8123,7 @@ long long B3::AllocateMemory(int size, int alignment) {
     if(size <= 0) return 0;
     size_t nativeAlignment = static_cast<size_t>(alignment > 0 ? alignment : 16);
     if(nativeAlignment < sizeof(void*)) nativeAlignment = sizeof(void*);
-#if defined(_MSC_VER)
+#if defined(_WIN32)
     return static_cast<long long>(reinterpret_cast<uintptr_t>(_aligned_malloc(static_cast<size_t>(size), nativeAlignment)));
 #else
     void* memory = nullptr;
@@ -7083,7 +8135,7 @@ long long B3::AllocateMemory(int size, int alignment) {
 void B3::FreeMemory(long long address) {
     void* memory = reinterpret_cast<void*>(static_cast<uintptr_t>(address));
     if(memory == nullptr) return;
-#if defined(_MSC_VER)
+#if defined(_WIN32)
     _aligned_free(memory);
 #else
     std::free(memory);

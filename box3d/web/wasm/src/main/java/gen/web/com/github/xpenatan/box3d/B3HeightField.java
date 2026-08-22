@@ -10,6 +10,8 @@ import gen.web.com.github.xpenatan.jParser.api.NativeObject;
 
 public final class B3HeightField extends NativeObject {
 
+    private B3AABB B3AABB_TEMP_GEN_0;
+
     private B3Vec3 B3Vec3_TEMP_GEN_0;
 
     static public final B3HeightField NULL = B3HeightField.native_new();
@@ -105,6 +107,61 @@ public final class B3HeightField extends NativeObject {
     @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);jsObj.Destroy();")
     public static native void internal_native_Destroy(int this_addr);
 
+    public long GetVersion() {
+        return internal_native_GetVersion(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetVersion();return returnedJSObj;")
+    public static native long internal_native_GetVersion(int this_addr);
+
+    public long GetHash() {
+        return internal_native_GetHash(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetHash();return returnedJSObj;")
+    public static native long internal_native_GetHash(int this_addr);
+
+    public int GetByteCount() {
+        return internal_native_GetByteCount(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetByteCount();return returnedJSObj;")
+    public static native int internal_native_GetByteCount(int this_addr);
+
+    public B3AABB GetBounds() {
+        int addr = internal_native_GetBounds_addr(native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_0 == null)
+            B3AABB_TEMP_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetBounds();if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetBounds_addr(int this_addr);
+
+    public float GetMinimumHeight() {
+        return internal_native_GetMinimumHeight(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetMinimumHeight();return returnedJSObj;")
+    public static native float internal_native_GetMinimumHeight(int this_addr);
+
+    public float GetMaximumHeight() {
+        return internal_native_GetMaximumHeight(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetMaximumHeight();return returnedJSObj;")
+    public static native float internal_native_GetMaximumHeight(int this_addr);
+
+    public float GetHeightScale() {
+        return internal_native_GetHeightScale(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetHeightScale();return returnedJSObj;")
+    public static native float internal_native_GetHeightScale(int this_addr);
+
     public int GetRowCount() {
         return internal_native_GetRowCount(native_address);
     }
@@ -131,4 +188,39 @@ public final class B3HeightField extends NativeObject {
 
     @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetScale();if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_GetScale_addr(int this_addr);
+
+    public boolean IsClockwise() {
+        return internal_native_IsClockwise(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.IsClockwise();return returnedJSObj;")
+    public static native boolean internal_native_IsClockwise(int this_addr);
+
+    public int GetCompressedHeight(int row, int column) {
+        return internal_native_GetCompressedHeight(native_address, row, column);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "row", "column"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetCompressedHeight(row, column);return returnedJSObj;")
+    public static native int internal_native_GetCompressedHeight(int this_addr, int row, int column);
+
+    public int GetMaterialIndex(int row, int column) {
+        return internal_native_GetMaterialIndex(native_address, row, column);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "row", "column"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetMaterialIndex(row, column);return returnedJSObj;")
+    public static native int internal_native_GetMaterialIndex(int this_addr, int row, int column);
+
+    public int GetTriangleFlags(int row, int column, int triangleIndex) {
+        return internal_native_GetTriangleFlags(native_address, row, column, triangleIndex);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "row", "column", "triangleIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);var returnedJSObj = jsObj.GetTriangleFlags(row, column, triangleIndex);return returnedJSObj;")
+    public static native int internal_native_GetTriangleFlags(int this_addr, int row, int column, int triangleIndex);
+
+    public void QueryWithCallback(B3AABB bounds, B3MeshQueryCallbackEm callback) {
+        internal_native_QueryWithCallback(native_address, bounds.native_address, callback.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "bounds_addr", "callback_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3HeightField);jsObj.QueryWithCallback(bounds_addr, callback_addr);")
+    public static native void internal_native_QueryWithCallback(int this_addr, int bounds_addr, int callback_addr);
 }

@@ -24,6 +24,7 @@ import io.github.libfdx.core.Logger;
 import io.github.libfdx.display.Display;
 import io.github.libfdx.graphics.GraphicsContext;
 import io.github.libfdx.graphics.FrameBuffer;
+import io.github.libfdx.graphics.ImmediateModeRenderer;
 import io.github.libfdx.graphics.camera.Camera;
 import io.github.libfdx.graphics.camera.CameraProjection;
 import io.github.libfdx.graphics.camera.controller.FreeCameraController3D;
@@ -57,6 +58,7 @@ public final class Box3DFdxSampleApplication extends ApplicationAdapter implemen
     private static final int SELECTOR_HIT_WIDTH = 310;
     private static final float FPS_UPDATE_INTERVAL = 0.25f;
     private static final float SAMPLE_DRAW_DISTANCE_MARGIN = 100.0f;
+    private static final float FALLBACK_WIRE_DRAW_DISTANCE = 30.0f;
     private static final long PLAYER_VALIDATION_STEPS = 60L;
     private static final float PLAYER_VALIDATION_MIN_HORIZONTAL_DISTANCE = 0.05f;
     private static final int THROW_CLICK_MAX_DRAG_PIXELS = 12;
@@ -64,6 +66,7 @@ public final class Box3DFdxSampleApplication extends ApplicationAdapter implemen
             THROW_CLICK_MAX_DRAG_PIXELS * THROW_CLICK_MAX_DRAG_PIXELS;
 
     private final Box3DSampleController controller;
+    private final boolean allowWireRendererFallback;
     private final Box3DBodyDragController bodyDrag = new Box3DBodyDragController();
     private final UiState<String> activeSampleName = Ui.state("Loading");
     private final UiState<String> fpsText = Ui.state("FPS: 0");
@@ -93,6 +96,8 @@ public final class Box3DFdxSampleApplication extends ApplicationAdapter implemen
     private Camera camera;
     private FreeCameraController3D flyCamera;
     private FdxDebugRenderer debugRenderer;
+    private ImmediateModeRenderer fallbackLineRenderer;
+    private boolean wireRendererFallbackActive;
     private UiRoot uiRoot;
     private boolean resetTestKeyDown;
     private boolean resetCameraKeyDown;
@@ -120,7 +125,12 @@ public final class Box3DFdxSampleApplication extends ApplicationAdapter implemen
     private float playerCameraRadius;
 
     public Box3DFdxSampleApplication(long exitAfterFrames, int workerCount) {
+        this(exitAfterFrames, workerCount, false);
+    }
+
+    public Box3DFdxSampleApplication(long exitAfterFrames, int workerCount, boolean allowWireRendererFallback) {
         controller = new Box3DSampleController(this, exitAfterFrames, workerCount);
+        this.allowWireRendererFallback = allowWireRendererFallback;
         controller.setStepListener(bodyDrag::step);
     }
 
@@ -195,14 +205,17 @@ public final class Box3DFdxSampleApplication extends ApplicationAdapter implemen
             visualProbe = new Box3DVisualProbe();
         }
         if(debugRenderer == null) {
-            debugRenderer = new FdxDebugRenderer(graphics);
+            debugRenderer = createDebugRenderer();
             debugRenderer.setShadowBias(shadowBiasState.get());
             applyDebugVisualization();
         }
         else {
             debugRenderer.clearShapeCache();
         }
-        debugRenderer.setDrawDistance(entry.camera().radius + SAMPLE_DRAW_DISTANCE_MARGIN);
+        float drawDistance = entry.camera().radius + SAMPLE_DRAW_DISTANCE_MARGIN;
+        debugRenderer.setDrawDistance(wireRendererFallbackActive
+                ? Math.min(drawDistance, FALLBACK_WIRE_DRAW_DISTANCE)
+                : drawDistance);
         bodyDrag.end();
         if(!preserveCameraOnSampleChange) {
             configureCamera(entry.camera());
@@ -256,6 +269,10 @@ public final class Box3DFdxSampleApplication extends ApplicationAdapter implemen
             debugRenderer.dispose();
             debugRenderer = null;
         }
+        if(fallbackLineRenderer != null) {
+            fallbackLineRenderer.dispose();
+            fallbackLineRenderer = null;
+        }
         bodyDrag.end();
         if(flyCamera != null) {
             flyCamera.dispose();
@@ -269,6 +286,24 @@ public final class Box3DFdxSampleApplication extends ApplicationAdapter implemen
         }
         if(logger != null) {
             logger.info("jBox3D libfdx sample disposed after " + controller.renderedFrames() + " frames");
+        }
+    }
+
+    private FdxDebugRenderer createDebugRenderer() {
+        try {
+            return new FdxDebugRenderer(graphics);
+        }
+        catch(FdxException error) {
+            if(!allowWireRendererFallback) {
+                throw error;
+            }
+            if(logger != null) {
+                logger.warn("The solid Box3D debug renderer is unavailable; using the wire renderer: "
+                        + error.getMessage());
+            }
+            fallbackLineRenderer = new ImmediateModeRenderer(graphics);
+            wireRendererFallbackActive = true;
+            return new FdxDebugRenderer(fallbackLineRenderer);
         }
     }
 
@@ -537,9 +572,9 @@ public final class Box3DFdxSampleApplication extends ApplicationAdapter implemen
         }
         Box3DDebugVisualization visualization = Box3DDebugVisualization.byIndex(debugVisualizationIndex.get());
         debugRenderer.setEnabled(visualization.rendererEnabled());
-        debugRenderer.setDrawSolidShapes(visualization.drawSolidShapes());
-        debugRenderer.setDrawWireframe(visualization.drawWireframe());
-        debugRenderer.setShadowsEnabled(visualization.shadowsEnabled());
+        debugRenderer.setDrawSolidShapes(!wireRendererFallbackActive && visualization.drawSolidShapes());
+        debugRenderer.setDrawWireframe(wireRendererFallbackActive || visualization.drawWireframe());
+        debugRenderer.setShadowsEnabled(!wireRendererFallbackActive && visualization.shadowsEnabled());
         visualization.apply(debugRenderer);
     }
 

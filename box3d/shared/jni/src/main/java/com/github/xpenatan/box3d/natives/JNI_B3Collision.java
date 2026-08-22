@@ -76,19 +76,31 @@ final public class JNI_B3Collision {
 
     public static native long internal_native_CollideHullAndSphere_addr(int capacity, long hullA_addr, long sphereB_addr, long transformBtoA_addr);
 
+    public static native long internal_native_CollideHullAndSphereWithCache_addr(int capacity, long hullA_addr, long sphereB_addr, long transformBtoA_addr, long cache_addr);
+
     public static native long internal_native_CollideCapsules_addr(int capacity, long capsuleA_addr, long capsuleB_addr, long transformBtoA_addr);
 
     public static native long internal_native_CollideHullAndCapsule_addr(int capacity, long hullA_addr, long capsuleB_addr, long transformBtoA_addr);
 
+    public static native long internal_native_CollideHullAndCapsuleWithCache_addr(int capacity, long hullA_addr, long capsuleB_addr, long transformBtoA_addr, long cache_addr);
+
     public static native long internal_native_CollideHulls_addr(int capacity, long hullA_addr, long hullB_addr, long transformBtoA_addr);
+
+    public static native long internal_native_CollideHullsWithCache_addr(int capacity, long hullA_addr, long hullB_addr, long transformBtoA_addr, long cache_addr);
 
     public static native long internal_native_CollideTriangleAndSphere_addr(int capacity, long triangleA_addr, long sphereB_addr);
 
     public static native long internal_native_CollideTriangleAndCapsule_addr(int capacity, long triangleA_addr, long capsuleB_addr);
 
+    public static native long internal_native_CollideTriangleAndCapsuleWithCache_addr(int capacity, long triangleA_addr, long capsuleB_addr, long cache_addr);
+
     public static native long internal_native_CollideTriangleAndHull_addr(int capacity, long triangleA_addr, int triangleFlags, long hullB_addr, boolean enableSpeculative);
 
+    public static native long internal_native_CollideTriangleAndHullWithCache_addr(int capacity, long triangleA_addr, int triangleFlags, long hullB_addr, long cache_addr, boolean enableSpeculative);
+
     public static native long internal_native_ShapeDistance_addr(long proxyA_addr, long proxyB_addr, long transformBtoA_addr, boolean useRadii);
+
+    public static native long internal_native_ShapeDistanceWithCache_addr(long proxyA_addr, long proxyB_addr, long transformBtoA_addr, boolean useRadii, long cache_addr, long simplexes_addr);
 
     public static native long internal_native_ShapeCast_addr(long proxyA_addr, long proxyB_addr, long transformBtoA_addr, long translationB_addr, float maxFraction, boolean canEncroach);
 
@@ -97,4 +109,8 @@ final public class JNI_B3Collision {
     public static native long internal_native_SolveMoverPlanes_addr(long targetDelta_addr, long collision_addr);
 
     public static native long internal_native_ClipVectorToMoverPlanes_addr(long vector_addr, long collision_addr);
+
+    public static native long internal_native_SolvePlanes_addr(long targetDelta_addr, long planes_addr);
+
+    public static native long internal_native_ClipVector_addr(long vector_addr, long planes_addr);
 }

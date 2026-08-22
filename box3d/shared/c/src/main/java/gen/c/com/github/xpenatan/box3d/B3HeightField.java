@@ -10,6 +10,8 @@ import com.github.xpenatan.jParser.api.NativeObject;
 
 public final class B3HeightField extends NativeObject {
 
+    private B3AABB B3AABB_TEMP_GEN_0;
+
     private B3Vec3 B3Vec3_TEMP_GEN_0;
 
     static public final B3HeightField NULL = B3HeightField.native_new();
@@ -105,6 +107,61 @@ public final class B3HeightField extends NativeObject {
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_destroy")
     public static native void internal_native_Destroy(long this_addr);
 
+    public long GetVersion() {
+        return internal_native_GetVersion(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getversion")
+    public static native long internal_native_GetVersion(long this_addr);
+
+    public long GetHash() {
+        return internal_native_GetHash(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_gethash")
+    public static native long internal_native_GetHash(long this_addr);
+
+    public int GetByteCount() {
+        return internal_native_GetByteCount(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getbytecount")
+    public static native int internal_native_GetByteCount(long this_addr);
+
+    public B3AABB GetBounds() {
+        long addr = internal_native_GetBounds_addr(native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_0 == null)
+            B3AABB_TEMP_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_0;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getbounds_addr")
+    public static native long internal_native_GetBounds_addr(long this_addr);
+
+    public float GetMinimumHeight() {
+        return internal_native_GetMinimumHeight(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getminimumheight")
+    public static native float internal_native_GetMinimumHeight(long this_addr);
+
+    public float GetMaximumHeight() {
+        return internal_native_GetMaximumHeight(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getmaximumheight")
+    public static native float internal_native_GetMaximumHeight(long this_addr);
+
+    public float GetHeightScale() {
+        return internal_native_GetHeightScale(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getheightscale")
+    public static native float internal_native_GetHeightScale(long this_addr);
+
     public int GetRowCount() {
         return internal_native_GetRowCount(native_address);
     }
@@ -131,4 +188,39 @@ public final class B3HeightField extends NativeObject {
 
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getscale_addr")
     public static native long internal_native_GetScale_addr(long this_addr);
+
+    public boolean IsClockwise() {
+        return internal_native_IsClockwise(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_isclockwise")
+    public static native boolean internal_native_IsClockwise(long this_addr);
+
+    public int GetCompressedHeight(int row, int column) {
+        return internal_native_GetCompressedHeight(native_address, row, column);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getcompressedheight")
+    public static native int internal_native_GetCompressedHeight(long this_addr, int row, int column);
+
+    public int GetMaterialIndex(int row, int column) {
+        return internal_native_GetMaterialIndex(native_address, row, column);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_getmaterialindex")
+    public static native int internal_native_GetMaterialIndex(long this_addr, int row, int column);
+
+    public int GetTriangleFlags(int row, int column, int triangleIndex) {
+        return internal_native_GetTriangleFlags(native_address, row, column, triangleIndex);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_gettriangleflags")
+    public static native int internal_native_GetTriangleFlags(long this_addr, int row, int column, int triangleIndex);
+
+    public void QueryWithCallback(B3AABB bounds, B3MeshQueryCallbackEm callback) {
+        internal_native_QueryWithCallback(native_address, bounds.native_address, callback.native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3heightfield_querywithcallback")
+    public static native void internal_native_QueryWithCallback(long this_addr, long bounds_addr, long callback_addr);
 }

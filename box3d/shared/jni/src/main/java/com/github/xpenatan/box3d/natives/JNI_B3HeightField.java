@@ -26,9 +26,33 @@ final public class JNI_B3HeightField {
 
     public static native void internal_native_Destroy(long this_addr);
 
+    public static native long internal_native_GetVersion(long this_addr);
+
+    public static native long internal_native_GetHash(long this_addr);
+
+    public static native int internal_native_GetByteCount(long this_addr);
+
+    public static native long internal_native_GetBounds_addr(long this_addr);
+
+    public static native float internal_native_GetMinimumHeight(long this_addr);
+
+    public static native float internal_native_GetMaximumHeight(long this_addr);
+
+    public static native float internal_native_GetHeightScale(long this_addr);
+
     public static native int internal_native_GetRowCount(long this_addr);
 
     public static native int internal_native_GetColumnCount(long this_addr);
 
     public static native long internal_native_GetScale_addr(long this_addr);
+
+    public static native boolean internal_native_IsClockwise(long this_addr);
+
+    public static native int internal_native_GetCompressedHeight(long this_addr, int row, int column);
+
+    public static native int internal_native_GetMaterialIndex(long this_addr, int row, int column);
+
+    public static native int internal_native_GetTriangleFlags(long this_addr, int row, int column, int triangleIndex);
+
+    public static native void internal_native_QueryWithCallback(long this_addr, long bounds_addr, long callback_addr);
 }

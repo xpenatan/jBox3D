@@ -47,6 +47,11 @@ tasks.named<Jar>("jar") {
 
 tasks.named<Test>("test") {
     currentPlatformJniBuildTask?.let { dependsOn(it) }
+    val isolatedNativeTemp = layout.buildDirectory.dir("tmp/jparser-native")
+    doFirst {
+        isolatedNativeTemp.get().asFile.mkdirs()
+    }
+    systemProperty("java.io.tmpdir", isolatedNativeTemp.get().asFile.absolutePath)
 }
 
 dependencies {

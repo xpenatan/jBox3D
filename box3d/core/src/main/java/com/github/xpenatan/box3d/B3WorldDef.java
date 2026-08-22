@@ -99,6 +99,12 @@ public final class B3WorldDef extends NativeObject {
     public void SetWorkerCount(int workerCount) {
     }
 
+    public void SetTaskScheduler(B3TaskSchedulerEm scheduler) {
+    }
+
+    public void ClearTaskScheduler() {
+    }
+
     public B3Capacity GetCapacity() {
         return null;
     }

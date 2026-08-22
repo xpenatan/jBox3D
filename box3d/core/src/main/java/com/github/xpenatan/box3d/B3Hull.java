@@ -76,7 +76,43 @@ public final class B3Hull extends NativeObject {
     public void Destroy() {
     }
 
+    public long GetVersion() {
+        return 0;
+    }
+
+    public long GetHash() {
+        return 0;
+    }
+
+    public B3AABB GetBounds() {
+        return null;
+    }
+
+    public float GetSurfaceArea() {
+        return 0;
+    }
+
+    public float GetVolume() {
+        return 0;
+    }
+
+    public float GetInnerRadius() {
+        return 0;
+    }
+
+    public B3Vec3 GetCenter() {
+        return null;
+    }
+
+    public B3Matrix3 GetCentralInertia() {
+        return null;
+    }
+
     public int GetVertexCount() {
+        return 0;
+    }
+
+    public int GetEdgeCount() {
         return 0;
     }
 
@@ -84,7 +120,47 @@ public final class B3Hull extends NativeObject {
         return 0;
     }
 
+    public int GetByteCount() {
+        return 0;
+    }
+
+    public int GetVertexEdge(int index) {
+        return 0;
+    }
+
     public B3Vec3 GetPoint(int index) {
+        return null;
+    }
+
+    public int GetEdgeNext(int index) {
+        return 0;
+    }
+
+    public int GetEdgeTwin(int index) {
+        return 0;
+    }
+
+    public int GetEdgeOrigin(int index) {
+        return 0;
+    }
+
+    public int GetEdgeFace(int index) {
+        return 0;
+    }
+
+    public B3Plane GetPlane(int index) {
+        return null;
+    }
+
+    public int GetFaceEdge(int index) {
+        return 0;
+    }
+
+    public B3Vec3 GetSoaVertex(int index) {
+        return null;
+    }
+
+    public B3Vec3 GetSoaNormal(int index) {
         return null;
     }
 }

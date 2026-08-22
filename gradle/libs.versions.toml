@@ -6,7 +6,7 @@ jbox3dSnapshot = "-SNAPSHOT"
 jbox3dUseMavenArtifacts = "false"
 jbox3dMavenVersion = "-SNAPSHOT"
 # Accepts a released version (for example, "0.1.0") or a Git commit hash.
-box3dSource = "3fc20f5b453ba9e14cdf54ecafa87a2a4bcdf53c"
+box3dSource = "30c67b5e6d0a3a66f0f506c69ce9e9e0587e3b7c"
 
 javaMain = "1.8"
 javaWeb = "17"

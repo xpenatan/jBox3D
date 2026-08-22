@@ -148,17 +148,29 @@ final public class JNI_B3World {
 
     public static native long internal_native_CastRay_addr(long this_addr, long origin_addr, long translation_addr, long filter_addr, long callback_addr);
 
+    public static native long internal_native_OverlapAABB_addr(long this_addr, long bounds_addr, long filter_addr, long callback_addr);
+
     public static native int internal_native_CountOverlapsAABB(long this_addr, long bounds_addr, long filter_addr);
 
     public static native long internal_native_CastSphereClosest_addr(long this_addr, long origin_addr, float radius, long translation_addr, long filter_addr);
 
     public static native long internal_native_CastShapeClosest_addr(long this_addr, long origin_addr, long proxy_addr, long translation_addr, long filter_addr, boolean initialOverlap);
 
+    public static native long internal_native_CastShape_addr(long this_addr, long origin_addr, long proxy_addr, long translation_addr, long filter_addr, long callback_addr);
+
+    public static native long internal_native_CastSphere_addr(long this_addr, long origin_addr, float radius, long translation_addr, long filter_addr, long callback_addr);
+
     public static native boolean internal_native_OverlapShape(long this_addr, long origin_addr, long proxy_addr, long filter_addr);
+
+    public static native long internal_native_OverlapShapeWithCallback_addr(long this_addr, long origin_addr, long proxy_addr, long filter_addr, long callback_addr);
 
     public static native long internal_native_CollideMover_addr(long this_addr, long origin_addr, long mover_addr, long filter_addr, int capacity);
 
+    public static native void internal_native_CollideMoverWithCallback(long this_addr, long origin_addr, long mover_addr, long filter_addr, long callback_addr);
+
     public static native float internal_native_CastMover(long this_addr, long origin_addr, long mover_addr, long translation_addr, long filter_addr);
+
+    public static native float internal_native_CastMoverWithFilter(long this_addr, long origin_addr, long mover_addr, long translation_addr, long filter_addr, long callback_addr);
 
     public static native float internal_native_CastSphereClosestFraction(long this_addr, long origin_addr, float radius, long translation_addr, long filter_addr);
 }

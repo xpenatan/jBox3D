@@ -271,6 +271,14 @@ public final class B3Compound extends NativeObject {
         return com.github.xpenatan.box3d.natives.JNI_B3Compound.internal_native_GetSphereMaterialIndex(this_addr, index);
     }
 
+    public void QueryWithCallback(B3AABB bounds, B3CompoundQueryCallbackEm callback) {
+        internal_native_QueryWithCallback(native_address, bounds.native_address, callback.native_address);
+    }
+
+    public static void internal_native_QueryWithCallback(long this_addr, long bounds_addr, long callback_addr) {
+        com.github.xpenatan.box3d.natives.JNI_B3Compound.internal_native_QueryWithCallback(this_addr, bounds_addr, callback_addr);
+    }
+
     public B3ByteArray ToBytes() {
         long addr = internal_native_ToBytes_addr(native_address);
         if (addr == 0)

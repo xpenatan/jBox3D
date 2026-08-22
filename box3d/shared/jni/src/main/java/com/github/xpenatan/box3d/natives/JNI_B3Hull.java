@@ -38,9 +38,47 @@ final public class JNI_B3Hull {
 
     public static native void internal_native_Destroy(long this_addr);
 
+    public static native long internal_native_GetVersion(long this_addr);
+
+    public static native long internal_native_GetHash(long this_addr);
+
+    public static native long internal_native_GetBounds_addr(long this_addr);
+
+    public static native float internal_native_GetSurfaceArea(long this_addr);
+
+    public static native float internal_native_GetVolume(long this_addr);
+
+    public static native float internal_native_GetInnerRadius(long this_addr);
+
+    public static native long internal_native_GetCenter_addr(long this_addr);
+
+    public static native long internal_native_GetCentralInertia_addr(long this_addr);
+
     public static native int internal_native_GetVertexCount(long this_addr);
+
+    public static native int internal_native_GetEdgeCount(long this_addr);
 
     public static native int internal_native_GetFaceCount(long this_addr);
 
+    public static native int internal_native_GetByteCount(long this_addr);
+
+    public static native int internal_native_GetVertexEdge(long this_addr, int index);
+
     public static native long internal_native_GetPoint_addr(long this_addr, int index);
+
+    public static native int internal_native_GetEdgeNext(long this_addr, int index);
+
+    public static native int internal_native_GetEdgeTwin(long this_addr, int index);
+
+    public static native int internal_native_GetEdgeOrigin(long this_addr, int index);
+
+    public static native int internal_native_GetEdgeFace(long this_addr, int index);
+
+    public static native long internal_native_GetPlane_addr(long this_addr, int index);
+
+    public static native int internal_native_GetFaceEdge(long this_addr, int index);
+
+    public static native long internal_native_GetSoaVertex_addr(long this_addr, int index);
+
+    public static native long internal_native_GetSoaNormal_addr(long this_addr, int index);
 }

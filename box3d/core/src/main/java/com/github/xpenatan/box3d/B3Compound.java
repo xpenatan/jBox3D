@@ -108,6 +108,9 @@ public final class B3Compound extends NativeObject {
         return 0;
     }
 
+    public void QueryWithCallback(B3AABB bounds, B3CompoundQueryCallbackEm callback) {
+    }
+
     public B3ByteArray ToBytes() {
         return null;
     }

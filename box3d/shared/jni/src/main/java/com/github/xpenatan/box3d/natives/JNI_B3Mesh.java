@@ -16,6 +16,8 @@ final public class JNI_B3Mesh {
 
     public static native long internal_native_CreateFromDef_addr(long def_addr);
 
+    public static native long internal_native_CreateFromDefWithDiagnostics_addr(long def_addr, long degenerateTriangleIndices_addr);
+
     public static native long internal_native_CreateFromObj_addr(String objText, float scale, boolean zUp, boolean useMedianSplit, boolean identifyEdges, boolean weldVertices, float weldTolerance);
 
     public static native long internal_native_CreateBox_addr(long center_addr, long extents_addr, boolean identifyEdges);
@@ -34,19 +36,53 @@ final public class JNI_B3Mesh {
 
     public static native void internal_native_Destroy(long this_addr);
 
+    public static native long internal_native_GetVersion(long this_addr);
+
+    public static native long internal_native_GetHash(long this_addr);
+
+    public static native int internal_native_GetByteCount(long this_addr);
+
+    public static native long internal_native_GetBounds_addr(long this_addr);
+
+    public static native float internal_native_GetSurfaceArea(long this_addr);
+
+    public static native int internal_native_GetDegenerateCount(long this_addr);
+
+    public static native int internal_native_GetNodeCount(long this_addr);
+
     public static native int internal_native_GetVertexCount(long this_addr);
 
     public static native int internal_native_GetTriangleCount(long this_addr);
 
     public static native int internal_native_GetMaterialCount(long this_addr);
 
+    public static native long internal_native_GetNodeBounds_addr(long this_addr, int nodeIndex);
+
+    public static native boolean internal_native_IsNodeLeaf(long this_addr, int nodeIndex);
+
+    public static native int internal_native_GetNodeAxis(long this_addr, int nodeIndex);
+
+    public static native int internal_native_GetNodeChildOffset(long this_addr, int nodeIndex);
+
+    public static native int internal_native_GetNodeTriangleCount(long this_addr, int nodeIndex);
+
+    public static native int internal_native_GetNodeTriangleOffset(long this_addr, int nodeIndex);
+
+    public static native long internal_native_GetVertex_addr(long this_addr, int vertexIndex);
+
+    public static native long internal_native_GetTriangle_addr(long this_addr, int triangleIndex);
+
     public static native int internal_native_GetTriangleMaterialIndex(long this_addr, int triangleIndex);
 
     public static native void internal_native_SetTriangleMaterialIndex(long this_addr, int triangleIndex, int materialIndex);
+
+    public static native int internal_native_GetTriangleFlags(long this_addr, int triangleIndex);
 
     public static native long internal_native_GetScale_addr(long this_addr);
 
     public static native int internal_native_GetTreeHeight(long this_addr);
 
     public static native long internal_native_Query_addr(long this_addr, long bounds_addr);
+
+    public static native void internal_native_QueryWithCallback(long this_addr, long bounds_addr, long callback_addr);
 }

@@ -56,6 +56,8 @@ public final class B3Collision extends NativeObject {
 
     static private B3DistanceOutput B3DistanceOutput_TEMP_STATIC_GEN_0;
 
+    static private B3DistanceOutput B3DistanceOutput_TEMP_STATIC_GEN_1;
+
     static private B3CastOutput B3CastOutput_TEMP_STATIC_GEN_13;
 
     static private B3TOIOutput B3TOIOutput_TEMP_STATIC_GEN_0;
@@ -63,6 +65,10 @@ public final class B3Collision extends NativeObject {
     static private B3PlaneSolverResult B3PlaneSolverResult_TEMP_STATIC_GEN_0;
 
     static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_0;
+
+    static private B3PlaneSolverResult B3PlaneSolverResult_TEMP_STATIC_GEN_1;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_1;
 
     static public final B3Collision NULL = B3Collision.native_new();
 
@@ -491,6 +497,19 @@ public final class B3Collision extends NativeObject {
         return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideHullAndSphere_addr(capacity, hullA_addr, sphereB_addr, transformBtoA_addr);
     }
 
+    public static B3LocalManifold CollideHullAndSphereWithCache(int capacity, B3Hull hullA, B3Sphere sphereB, B3Transform transformBtoA, B3SimplexCache cache) {
+        long addr = internal_native_CollideHullAndSphereWithCache_addr(capacity, hullA.native_address, sphereB.native_address, transformBtoA.native_address, cache.native_address);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    public static long internal_native_CollideHullAndSphereWithCache_addr(int capacity, long hullA_addr, long sphereB_addr, long transformBtoA_addr, long cache_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideHullAndSphereWithCache_addr(capacity, hullA_addr, sphereB_addr, transformBtoA_addr, cache_addr);
+    }
+
     public static B3LocalManifold CollideCapsules(int capacity, B3Capsule capsuleA, B3Capsule capsuleB, B3Transform transformBtoA) {
         long addr = internal_native_CollideCapsules_addr(capacity, capsuleA.native_address, capsuleB.native_address, transformBtoA.native_address);
         if (addr == 0)
@@ -517,6 +536,19 @@ public final class B3Collision extends NativeObject {
         return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideHullAndCapsule_addr(capacity, hullA_addr, capsuleB_addr, transformBtoA_addr);
     }
 
+    public static B3LocalManifold CollideHullAndCapsuleWithCache(int capacity, B3Hull hullA, B3Capsule capsuleB, B3Transform transformBtoA, B3SimplexCache cache) {
+        long addr = internal_native_CollideHullAndCapsuleWithCache_addr(capacity, hullA.native_address, capsuleB.native_address, transformBtoA.native_address, cache.native_address);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    public static long internal_native_CollideHullAndCapsuleWithCache_addr(int capacity, long hullA_addr, long capsuleB_addr, long transformBtoA_addr, long cache_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideHullAndCapsuleWithCache_addr(capacity, hullA_addr, capsuleB_addr, transformBtoA_addr, cache_addr);
+    }
+
     public static B3LocalManifold CollideHulls(int capacity, B3Hull hullA, B3Hull hullB, B3Transform transformBtoA) {
         long addr = internal_native_CollideHulls_addr(capacity, hullA.native_address, hullB.native_address, transformBtoA.native_address);
         if (addr == 0)
@@ -528,6 +560,19 @@ public final class B3Collision extends NativeObject {
 
     public static long internal_native_CollideHulls_addr(int capacity, long hullA_addr, long hullB_addr, long transformBtoA_addr) {
         return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideHulls_addr(capacity, hullA_addr, hullB_addr, transformBtoA_addr);
+    }
+
+    public static B3LocalManifold CollideHullsWithCache(int capacity, B3Hull hullA, B3Hull hullB, B3Transform transformBtoA, B3SATCache cache) {
+        long addr = internal_native_CollideHullsWithCache_addr(capacity, hullA.native_address, hullB.native_address, transformBtoA.native_address, cache.native_address);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    public static long internal_native_CollideHullsWithCache_addr(int capacity, long hullA_addr, long hullB_addr, long transformBtoA_addr, long cache_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideHullsWithCache_addr(capacity, hullA_addr, hullB_addr, transformBtoA_addr, cache_addr);
     }
 
     public static B3LocalManifold CollideTriangleAndSphere(int capacity, B3Vec3Array triangleA, B3Sphere sphereB) {
@@ -556,6 +601,19 @@ public final class B3Collision extends NativeObject {
         return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideTriangleAndCapsule_addr(capacity, triangleA_addr, capsuleB_addr);
     }
 
+    public static B3LocalManifold CollideTriangleAndCapsuleWithCache(int capacity, B3Vec3Array triangleA, B3Capsule capsuleB, B3SimplexCache cache) {
+        long addr = internal_native_CollideTriangleAndCapsuleWithCache_addr(capacity, triangleA.native_address, capsuleB.native_address, cache.native_address);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    public static long internal_native_CollideTriangleAndCapsuleWithCache_addr(int capacity, long triangleA_addr, long capsuleB_addr, long cache_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideTriangleAndCapsuleWithCache_addr(capacity, triangleA_addr, capsuleB_addr, cache_addr);
+    }
+
     public static B3LocalManifold CollideTriangleAndHull(int capacity, B3Vec3Array triangleA, int triangleFlags, B3Hull hullB, boolean enableSpeculative) {
         long addr = internal_native_CollideTriangleAndHull_addr(capacity, triangleA.native_address, triangleFlags, hullB.native_address, enableSpeculative);
         if (addr == 0)
@@ -567,6 +625,19 @@ public final class B3Collision extends NativeObject {
 
     public static long internal_native_CollideTriangleAndHull_addr(int capacity, long triangleA_addr, int triangleFlags, long hullB_addr, boolean enableSpeculative) {
         return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideTriangleAndHull_addr(capacity, triangleA_addr, triangleFlags, hullB_addr, enableSpeculative);
+    }
+
+    public static B3LocalManifold CollideTriangleAndHullWithCache(int capacity, B3Vec3Array triangleA, int triangleFlags, B3Hull hullB, B3SATCache cache, boolean enableSpeculative) {
+        long addr = internal_native_CollideTriangleAndHullWithCache_addr(capacity, triangleA.native_address, triangleFlags, hullB.native_address, cache.native_address, enableSpeculative);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    public static long internal_native_CollideTriangleAndHullWithCache_addr(int capacity, long triangleA_addr, int triangleFlags, long hullB_addr, long cache_addr, boolean enableSpeculative) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_CollideTriangleAndHullWithCache_addr(capacity, triangleA_addr, triangleFlags, hullB_addr, cache_addr, enableSpeculative);
     }
 
     public static B3DistanceOutput ShapeDistance(B3ShapeProxy proxyA, B3ShapeProxy proxyB, B3Transform transformBtoA, boolean useRadii) {
@@ -581,6 +652,20 @@ public final class B3Collision extends NativeObject {
 
     public static long internal_native_ShapeDistance_addr(long proxyA_addr, long proxyB_addr, long transformBtoA_addr, boolean useRadii) {
         return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_ShapeDistance_addr(proxyA_addr, proxyB_addr, transformBtoA_addr, useRadii);
+    }
+
+    public static B3DistanceOutput ShapeDistanceWithCache(B3ShapeProxy proxyA, B3ShapeProxy proxyB, B3Transform transformBtoA, boolean useRadii, B3SimplexCache cache, B3SimplexArray simplexes) {
+        long addr = internal_native_ShapeDistanceWithCache_addr(proxyA.native_address, proxyB.native_address, transformBtoA.native_address, useRadii, cache.native_address, simplexes.native_address);
+        if (addr == 0)
+            return B3DistanceOutput.NULL;
+        if (B3DistanceOutput_TEMP_STATIC_GEN_1 == null)
+            B3DistanceOutput_TEMP_STATIC_GEN_1 = B3DistanceOutput.native_new();
+        B3DistanceOutput_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3DistanceOutput_TEMP_STATIC_GEN_1;
+    }
+
+    public static long internal_native_ShapeDistanceWithCache_addr(long proxyA_addr, long proxyB_addr, long transformBtoA_addr, boolean useRadii, long cache_addr, long simplexes_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_ShapeDistanceWithCache_addr(proxyA_addr, proxyB_addr, transformBtoA_addr, useRadii, cache_addr, simplexes_addr);
     }
 
     public static B3CastOutput ShapeCast(B3ShapeProxy proxyA, B3ShapeProxy proxyB, B3Transform transformBtoA, B3Vec3 translationB, float maxFraction, boolean canEncroach) {
@@ -637,5 +722,33 @@ public final class B3Collision extends NativeObject {
 
     public static long internal_native_ClipVectorToMoverPlanes_addr(long vector_addr, long collision_addr) {
         return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_ClipVectorToMoverPlanes_addr(vector_addr, collision_addr);
+    }
+
+    public static B3PlaneSolverResult SolvePlanes(B3Vec3 targetDelta, B3CollisionPlaneArray planes) {
+        long addr = internal_native_SolvePlanes_addr(targetDelta.native_address, planes.native_address);
+        if (addr == 0)
+            return B3PlaneSolverResult.NULL;
+        if (B3PlaneSolverResult_TEMP_STATIC_GEN_1 == null)
+            B3PlaneSolverResult_TEMP_STATIC_GEN_1 = B3PlaneSolverResult.native_new();
+        B3PlaneSolverResult_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3PlaneSolverResult_TEMP_STATIC_GEN_1;
+    }
+
+    public static long internal_native_SolvePlanes_addr(long targetDelta_addr, long planes_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_SolvePlanes_addr(targetDelta_addr, planes_addr);
+    }
+
+    public static B3Vec3 ClipVector(B3Vec3 vector, B3CollisionPlaneArray planes) {
+        long addr = internal_native_ClipVector_addr(vector.native_address, planes.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_1 == null)
+            B3Vec3_TEMP_STATIC_GEN_1 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_1;
+    }
+
+    public static long internal_native_ClipVector_addr(long vector_addr, long planes_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Collision.internal_native_ClipVector_addr(vector_addr, planes_addr);
     }
 }

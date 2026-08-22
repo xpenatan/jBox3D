@@ -10,7 +10,19 @@ import com.github.xpenatan.jParser.api.NativeObject;
 
 public final class B3Hull extends NativeObject {
 
+    private B3AABB B3AABB_TEMP_GEN_0;
+
     private B3Vec3 B3Vec3_TEMP_GEN_0;
+
+    private B3Matrix3 B3Matrix3_TEMP_GEN_0;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_1;
+
+    private B3Plane B3Plane_TEMP_GEN_0;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_2;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_3;
 
     static public final B3Hull NULL = B3Hull.native_new();
 
@@ -177,22 +189,56 @@ public final class B3Hull extends NativeObject {
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_destroy")
     public static native void internal_native_Destroy(long this_addr);
 
-    public int GetVertexCount() {
-        return internal_native_GetVertexCount(native_address);
+    public long GetVersion() {
+        return internal_native_GetVersion(native_address);
     }
 
-    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getvertexcount")
-    public static native int internal_native_GetVertexCount(long this_addr);
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getversion")
+    public static native long internal_native_GetVersion(long this_addr);
 
-    public int GetFaceCount() {
-        return internal_native_GetFaceCount(native_address);
+    public long GetHash() {
+        return internal_native_GetHash(native_address);
     }
 
-    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getfacecount")
-    public static native int internal_native_GetFaceCount(long this_addr);
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_gethash")
+    public static native long internal_native_GetHash(long this_addr);
 
-    public B3Vec3 GetPoint(int index) {
-        long addr = internal_native_GetPoint_addr(native_address, index);
+    public B3AABB GetBounds() {
+        long addr = internal_native_GetBounds_addr(native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_0 == null)
+            B3AABB_TEMP_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_0;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getbounds_addr")
+    public static native long internal_native_GetBounds_addr(long this_addr);
+
+    public float GetSurfaceArea() {
+        return internal_native_GetSurfaceArea(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getsurfacearea")
+    public static native float internal_native_GetSurfaceArea(long this_addr);
+
+    public float GetVolume() {
+        return internal_native_GetVolume(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getvolume")
+    public static native float internal_native_GetVolume(long this_addr);
+
+    public float GetInnerRadius() {
+        return internal_native_GetInnerRadius(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getinnerradius")
+    public static native float internal_native_GetInnerRadius(long this_addr);
+
+    public B3Vec3 GetCenter() {
+        long addr = internal_native_GetCenter_addr(native_address);
         if (addr == 0)
             return B3Vec3.NULL;
         if (B3Vec3_TEMP_GEN_0 == null)
@@ -201,6 +247,141 @@ public final class B3Hull extends NativeObject {
         return B3Vec3_TEMP_GEN_0;
     }
 
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getcenter_addr")
+    public static native long internal_native_GetCenter_addr(long this_addr);
+
+    public B3Matrix3 GetCentralInertia() {
+        long addr = internal_native_GetCentralInertia_addr(native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_GEN_0 == null)
+            B3Matrix3_TEMP_GEN_0 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Matrix3_TEMP_GEN_0;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getcentralinertia_addr")
+    public static native long internal_native_GetCentralInertia_addr(long this_addr);
+
+    public int GetVertexCount() {
+        return internal_native_GetVertexCount(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getvertexcount")
+    public static native int internal_native_GetVertexCount(long this_addr);
+
+    public int GetEdgeCount() {
+        return internal_native_GetEdgeCount(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getedgecount")
+    public static native int internal_native_GetEdgeCount(long this_addr);
+
+    public int GetFaceCount() {
+        return internal_native_GetFaceCount(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getfacecount")
+    public static native int internal_native_GetFaceCount(long this_addr);
+
+    public int GetByteCount() {
+        return internal_native_GetByteCount(native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getbytecount")
+    public static native int internal_native_GetByteCount(long this_addr);
+
+    public int GetVertexEdge(int index) {
+        return internal_native_GetVertexEdge(native_address, index);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getvertexedge")
+    public static native int internal_native_GetVertexEdge(long this_addr, int index);
+
+    public B3Vec3 GetPoint(int index) {
+        long addr = internal_native_GetPoint_addr(native_address, index);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_1 == null)
+            B3Vec3_TEMP_GEN_1 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_1.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_1;
+    }
+
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getpoint_addr")
     public static native long internal_native_GetPoint_addr(long this_addr, int index);
+
+    public int GetEdgeNext(int index) {
+        return internal_native_GetEdgeNext(native_address, index);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getedgenext")
+    public static native int internal_native_GetEdgeNext(long this_addr, int index);
+
+    public int GetEdgeTwin(int index) {
+        return internal_native_GetEdgeTwin(native_address, index);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getedgetwin")
+    public static native int internal_native_GetEdgeTwin(long this_addr, int index);
+
+    public int GetEdgeOrigin(int index) {
+        return internal_native_GetEdgeOrigin(native_address, index);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getedgeorigin")
+    public static native int internal_native_GetEdgeOrigin(long this_addr, int index);
+
+    public int GetEdgeFace(int index) {
+        return internal_native_GetEdgeFace(native_address, index);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getedgeface")
+    public static native int internal_native_GetEdgeFace(long this_addr, int index);
+
+    public B3Plane GetPlane(int index) {
+        long addr = internal_native_GetPlane_addr(native_address, index);
+        if (addr == 0)
+            return B3Plane.NULL;
+        if (B3Plane_TEMP_GEN_0 == null)
+            B3Plane_TEMP_GEN_0 = B3Plane.native_new();
+        B3Plane_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Plane_TEMP_GEN_0;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getplane_addr")
+    public static native long internal_native_GetPlane_addr(long this_addr, int index);
+
+    public int GetFaceEdge(int index) {
+        return internal_native_GetFaceEdge(native_address, index);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getfaceedge")
+    public static native int internal_native_GetFaceEdge(long this_addr, int index);
+
+    public B3Vec3 GetSoaVertex(int index) {
+        long addr = internal_native_GetSoaVertex_addr(native_address, index);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_2 == null)
+            B3Vec3_TEMP_GEN_2 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_2.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_2;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getsoavertex_addr")
+    public static native long internal_native_GetSoaVertex_addr(long this_addr, int index);
+
+    public B3Vec3 GetSoaNormal(int index) {
+        long addr = internal_native_GetSoaNormal_addr(native_address, index);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_3 == null)
+            B3Vec3_TEMP_GEN_3 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_3.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_3;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3hull_getsoanormal_addr")
+    public static native long internal_native_GetSoaNormal_addr(long this_addr, int index);
 }

@@ -33,6 +33,10 @@ public final class B3Mesh extends NativeObject {
         return null;
     }
 
+    public static B3Mesh CreateFromDefWithDiagnostics(B3MeshDef def, B3IntArray degenerateTriangleIndices) {
+        return null;
+    }
+
     public static B3Mesh CreateFromObj(String objText, float scale, boolean zUp, boolean useMedianSplit, boolean identifyEdges, boolean weldVertices, float weldTolerance) {
         return null;
     }
@@ -68,6 +72,34 @@ public final class B3Mesh extends NativeObject {
     public void Destroy() {
     }
 
+    public long GetVersion() {
+        return 0;
+    }
+
+    public long GetHash() {
+        return 0;
+    }
+
+    public int GetByteCount() {
+        return 0;
+    }
+
+    public B3AABB GetBounds() {
+        return null;
+    }
+
+    public float GetSurfaceArea() {
+        return 0;
+    }
+
+    public int GetDegenerateCount() {
+        return 0;
+    }
+
+    public int GetNodeCount() {
+        return 0;
+    }
+
     public int GetVertexCount() {
         return 0;
     }
@@ -80,11 +112,47 @@ public final class B3Mesh extends NativeObject {
         return 0;
     }
 
+    public B3AABB GetNodeBounds(int nodeIndex) {
+        return null;
+    }
+
+    public boolean IsNodeLeaf(int nodeIndex) {
+        return false;
+    }
+
+    public int GetNodeAxis(int nodeIndex) {
+        return 0;
+    }
+
+    public int GetNodeChildOffset(int nodeIndex) {
+        return 0;
+    }
+
+    public int GetNodeTriangleCount(int nodeIndex) {
+        return 0;
+    }
+
+    public int GetNodeTriangleOffset(int nodeIndex) {
+        return 0;
+    }
+
+    public B3Vec3 GetVertex(int vertexIndex) {
+        return null;
+    }
+
+    public B3MeshTriangle GetTriangle(int triangleIndex) {
+        return null;
+    }
+
     public int GetTriangleMaterialIndex(int triangleIndex) {
         return 0;
     }
 
     public void SetTriangleMaterialIndex(int triangleIndex, int materialIndex) {
+    }
+
+    public int GetTriangleFlags(int triangleIndex) {
+        return 0;
     }
 
     public B3Vec3 GetScale() {
@@ -97,5 +165,8 @@ public final class B3Mesh extends NativeObject {
 
     public B3MeshQueryResult Query(B3AABB bounds) {
         return null;
+    }
+
+    public void QueryWithCallback(B3AABB bounds, B3MeshQueryCallbackEm callback) {
     }
 }

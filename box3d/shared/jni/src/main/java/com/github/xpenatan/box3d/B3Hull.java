@@ -10,7 +10,19 @@ import com.github.xpenatan.jParser.api.NativeObject;
 
 public final class B3Hull extends NativeObject {
 
+    private B3AABB B3AABB_TEMP_GEN_0;
+
     private B3Vec3 B3Vec3_TEMP_GEN_0;
+
+    private B3Matrix3 B3Matrix3_TEMP_GEN_0;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_1;
+
+    private B3Plane B3Plane_TEMP_GEN_0;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_2;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_3;
 
     static public final B3Hull NULL = B3Hull.native_new();
 
@@ -191,12 +203,102 @@ public final class B3Hull extends NativeObject {
         com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_Destroy(this_addr);
     }
 
+    public long GetVersion() {
+        return internal_native_GetVersion(native_address);
+    }
+
+    public static long internal_native_GetVersion(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetVersion(this_addr);
+    }
+
+    public long GetHash() {
+        return internal_native_GetHash(native_address);
+    }
+
+    public static long internal_native_GetHash(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetHash(this_addr);
+    }
+
+    public B3AABB GetBounds() {
+        long addr = internal_native_GetBounds_addr(native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_0 == null)
+            B3AABB_TEMP_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_0;
+    }
+
+    public static long internal_native_GetBounds_addr(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetBounds_addr(this_addr);
+    }
+
+    public float GetSurfaceArea() {
+        return internal_native_GetSurfaceArea(native_address);
+    }
+
+    public static float internal_native_GetSurfaceArea(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetSurfaceArea(this_addr);
+    }
+
+    public float GetVolume() {
+        return internal_native_GetVolume(native_address);
+    }
+
+    public static float internal_native_GetVolume(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetVolume(this_addr);
+    }
+
+    public float GetInnerRadius() {
+        return internal_native_GetInnerRadius(native_address);
+    }
+
+    public static float internal_native_GetInnerRadius(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetInnerRadius(this_addr);
+    }
+
+    public B3Vec3 GetCenter() {
+        long addr = internal_native_GetCenter_addr(native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_0 == null)
+            B3Vec3_TEMP_GEN_0 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_0;
+    }
+
+    public static long internal_native_GetCenter_addr(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetCenter_addr(this_addr);
+    }
+
+    public B3Matrix3 GetCentralInertia() {
+        long addr = internal_native_GetCentralInertia_addr(native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_GEN_0 == null)
+            B3Matrix3_TEMP_GEN_0 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Matrix3_TEMP_GEN_0;
+    }
+
+    public static long internal_native_GetCentralInertia_addr(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetCentralInertia_addr(this_addr);
+    }
+
     public int GetVertexCount() {
         return internal_native_GetVertexCount(native_address);
     }
 
     public static int internal_native_GetVertexCount(long this_addr) {
         return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetVertexCount(this_addr);
+    }
+
+    public int GetEdgeCount() {
+        return internal_native_GetEdgeCount(native_address);
+    }
+
+    public static int internal_native_GetEdgeCount(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetEdgeCount(this_addr);
     }
 
     public int GetFaceCount() {
@@ -207,17 +309,115 @@ public final class B3Hull extends NativeObject {
         return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetFaceCount(this_addr);
     }
 
+    public int GetByteCount() {
+        return internal_native_GetByteCount(native_address);
+    }
+
+    public static int internal_native_GetByteCount(long this_addr) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetByteCount(this_addr);
+    }
+
+    public int GetVertexEdge(int index) {
+        return internal_native_GetVertexEdge(native_address, index);
+    }
+
+    public static int internal_native_GetVertexEdge(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetVertexEdge(this_addr, index);
+    }
+
     public B3Vec3 GetPoint(int index) {
         long addr = internal_native_GetPoint_addr(native_address, index);
         if (addr == 0)
             return B3Vec3.NULL;
-        if (B3Vec3_TEMP_GEN_0 == null)
-            B3Vec3_TEMP_GEN_0 = B3Vec3.native_new();
-        B3Vec3_TEMP_GEN_0.internal_reset(addr, false);
-        return B3Vec3_TEMP_GEN_0;
+        if (B3Vec3_TEMP_GEN_1 == null)
+            B3Vec3_TEMP_GEN_1 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_1.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_1;
     }
 
     public static long internal_native_GetPoint_addr(long this_addr, int index) {
         return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetPoint_addr(this_addr, index);
+    }
+
+    public int GetEdgeNext(int index) {
+        return internal_native_GetEdgeNext(native_address, index);
+    }
+
+    public static int internal_native_GetEdgeNext(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetEdgeNext(this_addr, index);
+    }
+
+    public int GetEdgeTwin(int index) {
+        return internal_native_GetEdgeTwin(native_address, index);
+    }
+
+    public static int internal_native_GetEdgeTwin(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetEdgeTwin(this_addr, index);
+    }
+
+    public int GetEdgeOrigin(int index) {
+        return internal_native_GetEdgeOrigin(native_address, index);
+    }
+
+    public static int internal_native_GetEdgeOrigin(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetEdgeOrigin(this_addr, index);
+    }
+
+    public int GetEdgeFace(int index) {
+        return internal_native_GetEdgeFace(native_address, index);
+    }
+
+    public static int internal_native_GetEdgeFace(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetEdgeFace(this_addr, index);
+    }
+
+    public B3Plane GetPlane(int index) {
+        long addr = internal_native_GetPlane_addr(native_address, index);
+        if (addr == 0)
+            return B3Plane.NULL;
+        if (B3Plane_TEMP_GEN_0 == null)
+            B3Plane_TEMP_GEN_0 = B3Plane.native_new();
+        B3Plane_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Plane_TEMP_GEN_0;
+    }
+
+    public static long internal_native_GetPlane_addr(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetPlane_addr(this_addr, index);
+    }
+
+    public int GetFaceEdge(int index) {
+        return internal_native_GetFaceEdge(native_address, index);
+    }
+
+    public static int internal_native_GetFaceEdge(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetFaceEdge(this_addr, index);
+    }
+
+    public B3Vec3 GetSoaVertex(int index) {
+        long addr = internal_native_GetSoaVertex_addr(native_address, index);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_2 == null)
+            B3Vec3_TEMP_GEN_2 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_2.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_2;
+    }
+
+    public static long internal_native_GetSoaVertex_addr(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetSoaVertex_addr(this_addr, index);
+    }
+
+    public B3Vec3 GetSoaNormal(int index) {
+        long addr = internal_native_GetSoaNormal_addr(native_address, index);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_3 == null)
+            B3Vec3_TEMP_GEN_3 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_3.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_3;
+    }
+
+    public static long internal_native_GetSoaNormal_addr(long this_addr, int index) {
+        return com.github.xpenatan.box3d.natives.JNI_B3Hull.internal_native_GetSoaNormal_addr(this_addr, index);
     }
 }

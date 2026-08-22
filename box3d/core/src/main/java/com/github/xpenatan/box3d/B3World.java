@@ -263,6 +263,10 @@ public final class B3World extends NativeObject {
         return null;
     }
 
+    public B3TreeStats OverlapAABB(B3AABB bounds, B3QueryFilter filter, B3OverlapResultCallbackEm callback) {
+        return null;
+    }
+
     public int CountOverlapsAABB(B3AABB bounds, B3QueryFilter filter) {
         return 0;
     }
@@ -275,15 +279,34 @@ public final class B3World extends NativeObject {
         return null;
     }
 
+    public B3TreeStats CastShape(B3Vec3 origin, B3ShapeProxy proxy, B3Vec3 translation, B3QueryFilter filter, B3CastResultCallbackEm callback) {
+        return null;
+    }
+
+    public B3TreeStats CastSphere(B3Vec3 origin, float radius, B3Vec3 translation, B3QueryFilter filter, B3CastResultCallbackEm callback) {
+        return null;
+    }
+
     public boolean OverlapShape(B3Vec3 origin, B3ShapeProxy proxy, B3QueryFilter filter) {
         return false;
+    }
+
+    public B3TreeStats OverlapShapeWithCallback(B3Vec3 origin, B3ShapeProxy proxy, B3QueryFilter filter, B3OverlapResultCallbackEm callback) {
+        return null;
     }
 
     public B3MoverCollision CollideMover(B3Vec3 origin, B3Capsule mover, B3QueryFilter filter, int capacity) {
         return null;
     }
 
+    public void CollideMoverWithCallback(B3Vec3 origin, B3Capsule mover, B3QueryFilter filter, B3PlaneResultCallbackEm callback) {
+    }
+
     public float CastMover(B3Vec3 origin, B3Capsule mover, B3Vec3 translation, B3QueryFilter filter) {
+        return 0;
+    }
+
+    public float CastMoverWithFilter(B3Vec3 origin, B3Capsule mover, B3Vec3 translation, B3QueryFilter filter, B3MoverFilterCallbackEm callback) {
         return 0;
     }
 

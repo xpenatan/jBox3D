@@ -153,6 +153,10 @@ public final class B3Collision extends NativeObject {
         return null;
     }
 
+    public static B3LocalManifold CollideHullAndSphereWithCache(int capacity, B3Hull hullA, B3Sphere sphereB, B3Transform transformBtoA, B3SimplexCache cache) {
+        return null;
+    }
+
     public static B3LocalManifold CollideCapsules(int capacity, B3Capsule capsuleA, B3Capsule capsuleB, B3Transform transformBtoA) {
         return null;
     }
@@ -161,7 +165,15 @@ public final class B3Collision extends NativeObject {
         return null;
     }
 
+    public static B3LocalManifold CollideHullAndCapsuleWithCache(int capacity, B3Hull hullA, B3Capsule capsuleB, B3Transform transformBtoA, B3SimplexCache cache) {
+        return null;
+    }
+
     public static B3LocalManifold CollideHulls(int capacity, B3Hull hullA, B3Hull hullB, B3Transform transformBtoA) {
+        return null;
+    }
+
+    public static B3LocalManifold CollideHullsWithCache(int capacity, B3Hull hullA, B3Hull hullB, B3Transform transformBtoA, B3SATCache cache) {
         return null;
     }
 
@@ -173,11 +185,23 @@ public final class B3Collision extends NativeObject {
         return null;
     }
 
+    public static B3LocalManifold CollideTriangleAndCapsuleWithCache(int capacity, B3Vec3Array triangleA, B3Capsule capsuleB, B3SimplexCache cache) {
+        return null;
+    }
+
     public static B3LocalManifold CollideTriangleAndHull(int capacity, B3Vec3Array triangleA, int triangleFlags, B3Hull hullB, boolean enableSpeculative) {
         return null;
     }
 
+    public static B3LocalManifold CollideTriangleAndHullWithCache(int capacity, B3Vec3Array triangleA, int triangleFlags, B3Hull hullB, B3SATCache cache, boolean enableSpeculative) {
+        return null;
+    }
+
     public static B3DistanceOutput ShapeDistance(B3ShapeProxy proxyA, B3ShapeProxy proxyB, B3Transform transformBtoA, boolean useRadii) {
+        return null;
+    }
+
+    public static B3DistanceOutput ShapeDistanceWithCache(B3ShapeProxy proxyA, B3ShapeProxy proxyB, B3Transform transformBtoA, boolean useRadii, B3SimplexCache cache, B3SimplexArray simplexes) {
         return null;
     }
 
@@ -194,6 +218,14 @@ public final class B3Collision extends NativeObject {
     }
 
     public static B3Vec3 ClipVectorToMoverPlanes(B3Vec3 vector, B3MoverCollision collision) {
+        return null;
+    }
+
+    public static B3PlaneSolverResult SolvePlanes(B3Vec3 targetDelta, B3CollisionPlaneArray planes) {
+        return null;
+    }
+
+    public static B3Vec3 ClipVector(B3Vec3 vector, B3CollisionPlaneArray planes) {
         return null;
     }
 }

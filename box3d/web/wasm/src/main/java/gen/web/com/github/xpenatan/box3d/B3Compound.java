@@ -249,6 +249,13 @@ public final class B3Compound extends NativeObject {
     @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Compound);var returnedJSObj = jsObj.GetSphereMaterialIndex(index);return returnedJSObj;")
     public static native int internal_native_GetSphereMaterialIndex(int this_addr, int index);
 
+    public void QueryWithCallback(B3AABB bounds, B3CompoundQueryCallbackEm callback) {
+        internal_native_QueryWithCallback(native_address, bounds.native_address, callback.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "bounds_addr", "callback_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Compound);jsObj.QueryWithCallback(bounds_addr, callback_addr);")
+    public static native void internal_native_QueryWithCallback(int this_addr, int bounds_addr, int callback_addr);
+
     public B3ByteArray ToBytes() {
         int addr = internal_native_ToBytes_addr(native_address);
         if (addr == 0)

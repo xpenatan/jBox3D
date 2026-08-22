@@ -52,6 +52,34 @@ public final class B3HeightField extends NativeObject {
     public void Destroy() {
     }
 
+    public long GetVersion() {
+        return 0;
+    }
+
+    public long GetHash() {
+        return 0;
+    }
+
+    public int GetByteCount() {
+        return 0;
+    }
+
+    public B3AABB GetBounds() {
+        return null;
+    }
+
+    public float GetMinimumHeight() {
+        return 0;
+    }
+
+    public float GetMaximumHeight() {
+        return 0;
+    }
+
+    public float GetHeightScale() {
+        return 0;
+    }
+
     public int GetRowCount() {
         return 0;
     }
@@ -62,5 +90,24 @@ public final class B3HeightField extends NativeObject {
 
     public B3Vec3 GetScale() {
         return null;
+    }
+
+    public boolean IsClockwise() {
+        return false;
+    }
+
+    public int GetCompressedHeight(int row, int column) {
+        return 0;
+    }
+
+    public int GetMaterialIndex(int row, int column) {
+        return 0;
+    }
+
+    public int GetTriangleFlags(int row, int column, int triangleIndex) {
+        return 0;
+    }
+
+    public void QueryWithCallback(B3AABB bounds, B3MeshQueryCallbackEm callback) {
     }
 }

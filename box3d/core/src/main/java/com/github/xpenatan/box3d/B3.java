@@ -30,12 +30,388 @@ public final class B3 extends NativeObject {
         return false;
     }
 
+    public static int MinInt(int a, int b) {
+        return 0;
+    }
+
+    public static int MaxInt(int a, int b) {
+        return 0;
+    }
+
+    public static int ClampInt(int value, int lower, int upper) {
+        return 0;
+    }
+
+    public static float AbsFloat(float value) {
+        return 0;
+    }
+
+    public static float MinFloat(float a, float b) {
+        return 0;
+    }
+
+    public static float MaxFloat(float a, float b) {
+        return 0;
+    }
+
+    public static float ClampFloat(float value, float lower, float upper) {
+        return 0;
+    }
+
+    public static float LerpFloat(float a, float b, float alpha) {
+        return 0;
+    }
+
     public static float Atan2(float y, float x) {
         return 0;
     }
 
     public static B3CosSin ComputeCosSin(float radians) {
         return null;
+    }
+
+    public static float Sin(float radians) {
+        return 0;
+    }
+
+    public static float Cos(float radians) {
+        return 0;
+    }
+
+    public static float UnwindAngle(float radians) {
+        return 0;
+    }
+
+    public static B3Vec3 Add(B3Vec3 a, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 Sub(B3Vec3 a, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 Mul(B3Vec3 a, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 Neg(B3Vec3 value) {
+        return null;
+    }
+
+    public static float Dot(B3Vec3 a, B3Vec3 b) {
+        return 0;
+    }
+
+    public static float Length(B3Vec3 value) {
+        return 0;
+    }
+
+    public static float LengthSquared(B3Vec3 value) {
+        return 0;
+    }
+
+    public static float Distance(B3Vec3 a, B3Vec3 b) {
+        return 0;
+    }
+
+    public static float DistanceSquared(B3Vec3 a, B3Vec3 b) {
+        return 0;
+    }
+
+    public static B3Vec3 Normalize(B3Vec3 value) {
+        return null;
+    }
+
+    public static B3LengthAndNormalizeResult GetLengthAndNormalize(B3Vec3 value) {
+        return null;
+    }
+
+    public static B3Vec3 Perp(B3Vec3 value) {
+        return null;
+    }
+
+    public static boolean IsNormalized(B3Vec3 value) {
+        return false;
+    }
+
+    public static B3Vec3 MulAdd(B3Vec3 a, float scalar, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 MulSub(B3Vec3 a, float scalar, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 MulSV(float scalar, B3Vec3 value) {
+        return null;
+    }
+
+    public static B3Vec3 Cross(B3Vec3 a, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 Lerp(B3Vec3 a, B3Vec3 b, float alpha) {
+        return null;
+    }
+
+    public static B3Vec3 Blend2(float scalarA, B3Vec3 a, float scalarB, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 Abs(B3Vec3 value) {
+        return null;
+    }
+
+    public static B3Vec3 Sign(B3Vec3 value) {
+        return null;
+    }
+
+    public static B3Vec3 Min(B3Vec3 a, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 Max(B3Vec3 a, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 Clamp(B3Vec3 value, B3Vec3 lower, B3Vec3 upper) {
+        return null;
+    }
+
+    public static B3Vec3 SafeScale(B3Vec3 value) {
+        return null;
+    }
+
+    public static boolean IsNormalizedQuat(B3Quat value) {
+        return false;
+    }
+
+    public static B3Vec3 RotateVector(B3Quat rotation, B3Vec3 value) {
+        return null;
+    }
+
+    public static B3Vec3 InvRotateVector(B3Quat rotation, B3Vec3 value) {
+        return null;
+    }
+
+    public static float DotQuat(B3Quat a, B3Quat b) {
+        return 0;
+    }
+
+    public static B3Quat MulQuat(B3Quat a, B3Quat b) {
+        return null;
+    }
+
+    public static B3Quat InvMulQuat(B3Quat a, B3Quat b) {
+        return null;
+    }
+
+    public static B3Quat Conjugate(B3Quat value) {
+        return null;
+    }
+
+    public static B3Quat NegateQuat(B3Quat value) {
+        return null;
+    }
+
+    public static B3Quat NormalizeQuat(B3Quat value) {
+        return null;
+    }
+
+    public static B3Quat MakeQuatFromAxisAngle(B3Vec3 axis, float radians) {
+        return null;
+    }
+
+    public static B3AxisAngleResult GetAxisAngle(B3Quat value) {
+        return null;
+    }
+
+    public static float GetQuatAngle(B3Quat value) {
+        return 0;
+    }
+
+    public static float GetTwistAngle(B3Quat value) {
+        return 0;
+    }
+
+    public static float GetSwingAngle(B3Quat value) {
+        return 0;
+    }
+
+    public static B3Quat NLerp(B3Quat a, B3Quat b, float alpha) {
+        return null;
+    }
+
+    public static B3Transform MulTransforms(B3Transform a, B3Transform b) {
+        return null;
+    }
+
+    public static B3Transform InvMulTransforms(B3Transform a, B3Transform b) {
+        return null;
+    }
+
+    public static B3Transform InvertTransform(B3Transform value) {
+        return null;
+    }
+
+    public static B3Vec3 TransformPoint(B3Transform transform, B3Vec3 point) {
+        return null;
+    }
+
+    public static B3Vec3 InvTransformPoint(B3Transform transform, B3Vec3 point) {
+        return null;
+    }
+
+    public static B3Vec3 ToPosition(B3Vec3 value) {
+        return null;
+    }
+
+    public static B3Vec3 ToVector(B3Vec3 value) {
+        return null;
+    }
+
+    public static float RoundDownFloat(float value) {
+        return 0;
+    }
+
+    public static float RoundUpFloat(float value) {
+        return 0;
+    }
+
+    public static B3Vec3 SubPosition(B3Vec3 a, B3Vec3 b) {
+        return null;
+    }
+
+    public static B3Vec3 OffsetPosition(B3Vec3 position, B3Vec3 offset) {
+        return null;
+    }
+
+    public static B3Vec3 LerpPosition(B3Vec3 a, B3Vec3 b, float alpha) {
+        return null;
+    }
+
+    public static B3Vec3 TransformWorldPoint(B3Transform transform, B3Vec3 point) {
+        return null;
+    }
+
+    public static B3Vec3 InvTransformWorldPoint(B3Transform transform, B3Vec3 point) {
+        return null;
+    }
+
+    public static B3Transform MulWorldTransforms(B3Transform a, B3Transform b) {
+        return null;
+    }
+
+    public static B3Transform InvMulWorldTransforms(B3Transform a, B3Transform b) {
+        return null;
+    }
+
+    public static B3Transform ToRelativeTransform(B3Transform transform, B3Vec3 base) {
+        return null;
+    }
+
+    public static B3Transform MakeWorldTransform(B3Transform transform) {
+        return null;
+    }
+
+    public static B3AABB OffsetAABB(B3AABB bounds, B3Vec3 origin) {
+        return null;
+    }
+
+    public static float Determinant(B3Matrix3 matrix) {
+        return 0;
+    }
+
+    public static B3Vec3 MulMatrixVector(B3Matrix3 matrix, B3Vec3 value) {
+        return null;
+    }
+
+    public static B3Matrix3 NegateMatrix3(B3Matrix3 value) {
+        return null;
+    }
+
+    public static B3Matrix3 AddMatrix3(B3Matrix3 a, B3Matrix3 b) {
+        return null;
+    }
+
+    public static B3Matrix3 SubMatrix3(B3Matrix3 a, B3Matrix3 b) {
+        return null;
+    }
+
+    public static B3Matrix3 MulScalarMatrix3(float scalar, B3Matrix3 value) {
+        return null;
+    }
+
+    public static B3Matrix3 MulMatrix3(B3Matrix3 a, B3Matrix3 b) {
+        return null;
+    }
+
+    public static B3Matrix3 Transpose(B3Matrix3 value) {
+        return null;
+    }
+
+    public static B3Matrix3 InvertMatrix(B3Matrix3 value) {
+        return null;
+    }
+
+    public static B3Vec3 Solve3(B3Matrix3 matrix, B3Vec3 value) {
+        return null;
+    }
+
+    public static B3Matrix3 InvertTranspose(B3Matrix3 value) {
+        return null;
+    }
+
+    public static B3Matrix3 AbsMatrix3(B3Matrix3 value) {
+        return null;
+    }
+
+    public static B3Matrix3 MakeMatrixFromQuatInline(B3Quat value) {
+        return null;
+    }
+
+    public static B3AABB MakeAABB(B3Vec3Array points, int count, float radius) {
+        return null;
+    }
+
+    public static boolean AABBContains(B3AABB a, B3AABB b) {
+        return false;
+    }
+
+    public static float AABBArea(B3AABB value) {
+        return 0;
+    }
+
+    public static B3Vec3 AABBCenter(B3AABB value) {
+        return null;
+    }
+
+    public static B3Vec3 AABBExtents(B3AABB value) {
+        return null;
+    }
+
+    public static B3AABB AABBUnion(B3AABB a, B3AABB b) {
+        return null;
+    }
+
+    public static B3AABB AABBInflate(B3AABB value, float extension) {
+        return null;
+    }
+
+    public static boolean AABBOverlaps(B3AABB a, B3AABB b) {
+        return false;
+    }
+
+    public static B3AABB AABBTransform(B3Transform transform, B3AABB value) {
+        return null;
+    }
+
+    public static B3Vec3 ClosestPointToAABB(B3Vec3 point, B3AABB value) {
+        return null;
+    }
+
+    public static int MakeDebugColor(int rgb, int material) {
+        return 0;
     }
 
     public static B3Quat MakeQuatFromMatrix(B3Matrix3 matrix) {

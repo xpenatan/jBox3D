@@ -43,7 +43,7 @@ public class Box3DJniSmokeTest {
 
         try {
             assertEquals(0, B3.GetVersionMajor());
-            assertEquals(1, B3.GetVersionMinor());
+            assertEquals(2, B3.GetVersionMinor());
             assertEquals(0, B3.GetVersionRevision());
             assertEquals((float)(Math.PI * 0.5), B3.Atan2(1.0f, 0.0f), 0.0001f);
             assertTrue(B3.IsValidFloat(1.0f));

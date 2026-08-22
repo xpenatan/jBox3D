@@ -10,7 +10,15 @@ import gen.web.com.github.xpenatan.jParser.api.NativeObject;
 
 public final class B3Mesh extends NativeObject {
 
+    private B3AABB B3AABB_TEMP_GEN_0;
+
+    private B3AABB B3AABB_TEMP_GEN_1;
+
     private B3Vec3 B3Vec3_TEMP_GEN_0;
+
+    private B3MeshTriangle B3MeshTriangle_TEMP_GEN_0;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_1;
 
     static public final B3Mesh NULL = B3Mesh.native_new();
 
@@ -54,6 +62,18 @@ public final class B3Mesh extends NativeObject {
 
     @org.teavm.jso.JSBody(params = {"def_addr"}, script = "var returnedJSObj = box3d.B3Mesh.prototype.CreateFromDef(def_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_CreateFromDef_addr(int def_addr);
+
+    public static B3Mesh CreateFromDefWithDiagnostics(B3MeshDef def, B3IntArray degenerateTriangleIndices) {
+        int addr = internal_native_CreateFromDefWithDiagnostics_addr(def.native_address, degenerateTriangleIndices.native_address);
+        if (addr == 0)
+            return B3Mesh.NULL;
+        B3Mesh B3Mesh_NEW = B3Mesh.native_new();
+        B3Mesh_NEW.internal_reset(addr, true);
+        return B3Mesh_NEW;
+    }
+
+    @org.teavm.jso.JSBody(params = {"def_addr", "degenerateTriangleIndices_addr"}, script = "var returnedJSObj = box3d.B3Mesh.prototype.CreateFromDefWithDiagnostics(def_addr, degenerateTriangleIndices_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_CreateFromDefWithDiagnostics_addr(int def_addr, int degenerateTriangleIndices_addr);
 
     public static B3Mesh CreateFromObj(String objText, float scale, boolean zUp, boolean useMedianSplit, boolean identifyEdges, boolean weldVertices, float weldTolerance) {
         int addr = internal_native_CreateFromObj_addr(objText, scale, zUp, useMedianSplit, identifyEdges, weldVertices, weldTolerance);
@@ -153,6 +173,61 @@ public final class B3Mesh extends NativeObject {
     @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);jsObj.Destroy();")
     public static native void internal_native_Destroy(int this_addr);
 
+    public long GetVersion() {
+        return internal_native_GetVersion(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetVersion();return returnedJSObj;")
+    public static native long internal_native_GetVersion(int this_addr);
+
+    public long GetHash() {
+        return internal_native_GetHash(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetHash();return returnedJSObj;")
+    public static native long internal_native_GetHash(int this_addr);
+
+    public int GetByteCount() {
+        return internal_native_GetByteCount(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetByteCount();return returnedJSObj;")
+    public static native int internal_native_GetByteCount(int this_addr);
+
+    public B3AABB GetBounds() {
+        int addr = internal_native_GetBounds_addr(native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_0 == null)
+            B3AABB_TEMP_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetBounds();if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetBounds_addr(int this_addr);
+
+    public float GetSurfaceArea() {
+        return internal_native_GetSurfaceArea(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetSurfaceArea();return returnedJSObj;")
+    public static native float internal_native_GetSurfaceArea(int this_addr);
+
+    public int GetDegenerateCount() {
+        return internal_native_GetDegenerateCount(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetDegenerateCount();return returnedJSObj;")
+    public static native int internal_native_GetDegenerateCount(int this_addr);
+
+    public int GetNodeCount() {
+        return internal_native_GetNodeCount(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetNodeCount();return returnedJSObj;")
+    public static native int internal_native_GetNodeCount(int this_addr);
+
     public int GetVertexCount() {
         return internal_native_GetVertexCount(native_address);
     }
@@ -174,6 +249,80 @@ public final class B3Mesh extends NativeObject {
     @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetMaterialCount();return returnedJSObj;")
     public static native int internal_native_GetMaterialCount(int this_addr);
 
+    public B3AABB GetNodeBounds(int nodeIndex) {
+        int addr = internal_native_GetNodeBounds_addr(native_address, nodeIndex);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_1 == null)
+            B3AABB_TEMP_GEN_1 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_1.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "nodeIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetNodeBounds(nodeIndex);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetNodeBounds_addr(int this_addr, int nodeIndex);
+
+    public boolean IsNodeLeaf(int nodeIndex) {
+        return internal_native_IsNodeLeaf(native_address, nodeIndex);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "nodeIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.IsNodeLeaf(nodeIndex);return returnedJSObj;")
+    public static native boolean internal_native_IsNodeLeaf(int this_addr, int nodeIndex);
+
+    public int GetNodeAxis(int nodeIndex) {
+        return internal_native_GetNodeAxis(native_address, nodeIndex);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "nodeIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetNodeAxis(nodeIndex);return returnedJSObj;")
+    public static native int internal_native_GetNodeAxis(int this_addr, int nodeIndex);
+
+    public int GetNodeChildOffset(int nodeIndex) {
+        return internal_native_GetNodeChildOffset(native_address, nodeIndex);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "nodeIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetNodeChildOffset(nodeIndex);return returnedJSObj;")
+    public static native int internal_native_GetNodeChildOffset(int this_addr, int nodeIndex);
+
+    public int GetNodeTriangleCount(int nodeIndex) {
+        return internal_native_GetNodeTriangleCount(native_address, nodeIndex);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "nodeIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetNodeTriangleCount(nodeIndex);return returnedJSObj;")
+    public static native int internal_native_GetNodeTriangleCount(int this_addr, int nodeIndex);
+
+    public int GetNodeTriangleOffset(int nodeIndex) {
+        return internal_native_GetNodeTriangleOffset(native_address, nodeIndex);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "nodeIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetNodeTriangleOffset(nodeIndex);return returnedJSObj;")
+    public static native int internal_native_GetNodeTriangleOffset(int this_addr, int nodeIndex);
+
+    public B3Vec3 GetVertex(int vertexIndex) {
+        int addr = internal_native_GetVertex_addr(native_address, vertexIndex);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_0 == null)
+            B3Vec3_TEMP_GEN_0 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "vertexIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetVertex(vertexIndex);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetVertex_addr(int this_addr, int vertexIndex);
+
+    public B3MeshTriangle GetTriangle(int triangleIndex) {
+        int addr = internal_native_GetTriangle_addr(native_address, triangleIndex);
+        if (addr == 0)
+            return B3MeshTriangle.NULL;
+        if (B3MeshTriangle_TEMP_GEN_0 == null)
+            B3MeshTriangle_TEMP_GEN_0 = B3MeshTriangle.native_new();
+        B3MeshTriangle_TEMP_GEN_0.internal_reset(addr, false);
+        return B3MeshTriangle_TEMP_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "triangleIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetTriangle(triangleIndex);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetTriangle_addr(int this_addr, int triangleIndex);
+
     public int GetTriangleMaterialIndex(int triangleIndex) {
         return internal_native_GetTriangleMaterialIndex(native_address, triangleIndex);
     }
@@ -188,14 +337,21 @@ public final class B3Mesh extends NativeObject {
     @org.teavm.jso.JSBody(params = {"this_addr", "triangleIndex", "materialIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);jsObj.SetTriangleMaterialIndex(triangleIndex, materialIndex);")
     public static native void internal_native_SetTriangleMaterialIndex(int this_addr, int triangleIndex, int materialIndex);
 
+    public int GetTriangleFlags(int triangleIndex) {
+        return internal_native_GetTriangleFlags(native_address, triangleIndex);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "triangleIndex"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetTriangleFlags(triangleIndex);return returnedJSObj;")
+    public static native int internal_native_GetTriangleFlags(int this_addr, int triangleIndex);
+
     public B3Vec3 GetScale() {
         int addr = internal_native_GetScale_addr(native_address);
         if (addr == 0)
             return B3Vec3.NULL;
-        if (B3Vec3_TEMP_GEN_0 == null)
-            B3Vec3_TEMP_GEN_0 = B3Vec3.native_new();
-        B3Vec3_TEMP_GEN_0.internal_reset(addr, false);
-        return B3Vec3_TEMP_GEN_0;
+        if (B3Vec3_TEMP_GEN_1 == null)
+            B3Vec3_TEMP_GEN_1 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_1.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_1;
     }
 
     @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.GetScale();if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
@@ -219,4 +375,11 @@ public final class B3Mesh extends NativeObject {
 
     @org.teavm.jso.JSBody(params = {"this_addr", "bounds_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);var returnedJSObj = jsObj.Query(bounds_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_Query_addr(int this_addr, int bounds_addr);
+
+    public void QueryWithCallback(B3AABB bounds, B3MeshQueryCallbackEm callback) {
+        internal_native_QueryWithCallback(native_address, bounds.native_address, callback.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "bounds_addr", "callback_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Mesh);jsObj.QueryWithCallback(bounds_addr, callback_addr);")
+    public static native void internal_native_QueryWithCallback(int this_addr, int bounds_addr, int callback_addr);
 }

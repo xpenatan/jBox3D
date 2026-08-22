@@ -308,6 +308,30 @@ public final class B3WorldDef extends NativeObject {
         }
     }
 
+    public void SetTaskScheduler(B3TaskSchedulerEm scheduler) {
+        internal_native_SetTaskScheduler(native_address, scheduler.native_address);
+    }
+
+    public static void internal_native_SetTaskScheduler(long this_addr, long scheduler_addr) {
+        try {
+            FFMHandles.internal_native_SetTaskScheduler__JJ.invokeExact(this_addr, scheduler_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
+    public void ClearTaskScheduler() {
+        internal_native_ClearTaskScheduler(native_address);
+    }
+
+    public static void internal_native_ClearTaskScheduler(long this_addr) {
+        try {
+            FFMHandles.internal_native_ClearTaskScheduler__J.invokeExact(this_addr);
+        } catch (Throwable e) {
+            throw com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.rethrow(e);
+        }
+    }
+
     public B3Capacity GetCapacity() {
         long addr = internal_native_GetCapacity_addr(native_address);
         if (addr == 0)
@@ -383,6 +407,10 @@ public final class B3WorldDef extends NativeObject {
         static final java.lang.invoke.MethodHandle internal_native_GetWorkerCount__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3worlddef_getworkercount", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
 
         static final java.lang.invoke.MethodHandle internal_native_SetWorkerCount__JI = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3worlddef_setworkercount", FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+
+        static final java.lang.invoke.MethodHandle internal_native_SetTaskScheduler__JJ = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3worlddef_settaskscheduler", FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
+
+        static final java.lang.invoke.MethodHandle internal_native_ClearTaskScheduler__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallDefault("com_github_xpenatan_box3d_b3worlddef_cleartaskscheduler", FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG));
 
         static final java.lang.invoke.MethodHandle internal_native_GetCapacity_addr__J = com.github.xpenatan.jparser.runtime.helper.FFMDowncallHelper.downcallCritical("com_github_xpenatan_box3d_b3worlddef_getcapacity_addr", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
 

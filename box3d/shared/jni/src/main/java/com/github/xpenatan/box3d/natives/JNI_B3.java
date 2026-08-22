@@ -14,9 +14,197 @@ final public class JNI_B3 {
 
     public static native boolean internal_native_IsDoublePrecision();
 
+    public static native int internal_native_MinInt(int a, int b);
+
+    public static native int internal_native_MaxInt(int a, int b);
+
+    public static native int internal_native_ClampInt(int value, int lower, int upper);
+
+    public static native float internal_native_AbsFloat(float value);
+
+    public static native float internal_native_MinFloat(float a, float b);
+
+    public static native float internal_native_MaxFloat(float a, float b);
+
+    public static native float internal_native_ClampFloat(float value, float lower, float upper);
+
+    public static native float internal_native_LerpFloat(float a, float b, float alpha);
+
     public static native float internal_native_Atan2(float y, float x);
 
     public static native long internal_native_ComputeCosSin_addr(float radians);
+
+    public static native float internal_native_Sin(float radians);
+
+    public static native float internal_native_Cos(float radians);
+
+    public static native float internal_native_UnwindAngle(float radians);
+
+    public static native long internal_native_Add_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_Sub_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_Mul_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_Neg_addr(long value_addr);
+
+    public static native float internal_native_Dot(long a_addr, long b_addr);
+
+    public static native float internal_native_Length(long value_addr);
+
+    public static native float internal_native_LengthSquared(long value_addr);
+
+    public static native float internal_native_Distance(long a_addr, long b_addr);
+
+    public static native float internal_native_DistanceSquared(long a_addr, long b_addr);
+
+    public static native long internal_native_Normalize_addr(long value_addr);
+
+    public static native long internal_native_GetLengthAndNormalize_addr(long value_addr);
+
+    public static native long internal_native_Perp_addr(long value_addr);
+
+    public static native boolean internal_native_IsNormalized(long value_addr);
+
+    public static native long internal_native_MulAdd_addr(long a_addr, float scalar, long b_addr);
+
+    public static native long internal_native_MulSub_addr(long a_addr, float scalar, long b_addr);
+
+    public static native long internal_native_MulSV_addr(float scalar, long value_addr);
+
+    public static native long internal_native_Cross_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_Lerp_addr(long a_addr, long b_addr, float alpha);
+
+    public static native long internal_native_Blend2_addr(float scalarA, long a_addr, float scalarB, long b_addr);
+
+    public static native long internal_native_Abs_addr(long value_addr);
+
+    public static native long internal_native_Sign_addr(long value_addr);
+
+    public static native long internal_native_Min_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_Max_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_Clamp_addr(long value_addr, long lower_addr, long upper_addr);
+
+    public static native long internal_native_SafeScale_addr(long value_addr);
+
+    public static native boolean internal_native_IsNormalizedQuat(long value_addr);
+
+    public static native long internal_native_RotateVector_addr(long rotation_addr, long value_addr);
+
+    public static native long internal_native_InvRotateVector_addr(long rotation_addr, long value_addr);
+
+    public static native float internal_native_DotQuat(long a_addr, long b_addr);
+
+    public static native long internal_native_MulQuat_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_InvMulQuat_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_Conjugate_addr(long value_addr);
+
+    public static native long internal_native_NegateQuat_addr(long value_addr);
+
+    public static native long internal_native_NormalizeQuat_addr(long value_addr);
+
+    public static native long internal_native_MakeQuatFromAxisAngle_addr(long axis_addr, float radians);
+
+    public static native long internal_native_GetAxisAngle_addr(long value_addr);
+
+    public static native float internal_native_GetQuatAngle(long value_addr);
+
+    public static native float internal_native_GetTwistAngle(long value_addr);
+
+    public static native float internal_native_GetSwingAngle(long value_addr);
+
+    public static native long internal_native_NLerp_addr(long a_addr, long b_addr, float alpha);
+
+    public static native long internal_native_MulTransforms_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_InvMulTransforms_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_InvertTransform_addr(long value_addr);
+
+    public static native long internal_native_TransformPoint_addr(long transform_addr, long point_addr);
+
+    public static native long internal_native_InvTransformPoint_addr(long transform_addr, long point_addr);
+
+    public static native long internal_native_ToPosition_addr(long value_addr);
+
+    public static native long internal_native_ToVector_addr(long value_addr);
+
+    public static native float internal_native_RoundDownFloat(float value);
+
+    public static native float internal_native_RoundUpFloat(float value);
+
+    public static native long internal_native_SubPosition_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_OffsetPosition_addr(long position_addr, long offset_addr);
+
+    public static native long internal_native_LerpPosition_addr(long a_addr, long b_addr, float alpha);
+
+    public static native long internal_native_TransformWorldPoint_addr(long transform_addr, long point_addr);
+
+    public static native long internal_native_InvTransformWorldPoint_addr(long transform_addr, long point_addr);
+
+    public static native long internal_native_MulWorldTransforms_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_InvMulWorldTransforms_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_ToRelativeTransform_addr(long transform_addr, long base_addr);
+
+    public static native long internal_native_MakeWorldTransform_addr(long transform_addr);
+
+    public static native long internal_native_OffsetAABB_addr(long bounds_addr, long origin_addr);
+
+    public static native float internal_native_Determinant(long matrix_addr);
+
+    public static native long internal_native_MulMatrixVector_addr(long matrix_addr, long value_addr);
+
+    public static native long internal_native_NegateMatrix3_addr(long value_addr);
+
+    public static native long internal_native_AddMatrix3_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_SubMatrix3_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_MulScalarMatrix3_addr(float scalar, long value_addr);
+
+    public static native long internal_native_MulMatrix3_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_Transpose_addr(long value_addr);
+
+    public static native long internal_native_InvertMatrix_addr(long value_addr);
+
+    public static native long internal_native_Solve3_addr(long matrix_addr, long value_addr);
+
+    public static native long internal_native_InvertTranspose_addr(long value_addr);
+
+    public static native long internal_native_AbsMatrix3_addr(long value_addr);
+
+    public static native long internal_native_MakeMatrixFromQuatInline_addr(long value_addr);
+
+    public static native long internal_native_MakeAABB_addr(long points_addr, int count, float radius);
+
+    public static native boolean internal_native_AABBContains(long a_addr, long b_addr);
+
+    public static native float internal_native_AABBArea(long value_addr);
+
+    public static native long internal_native_AABBCenter_addr(long value_addr);
+
+    public static native long internal_native_AABBExtents_addr(long value_addr);
+
+    public static native long internal_native_AABBUnion_addr(long a_addr, long b_addr);
+
+    public static native long internal_native_AABBInflate_addr(long value_addr, float extension);
+
+    public static native boolean internal_native_AABBOverlaps(long a_addr, long b_addr);
+
+    public static native long internal_native_AABBTransform_addr(long transform_addr, long value_addr);
+
+    public static native long internal_native_ClosestPointToAABB_addr(long point_addr, long value_addr);
+
+    public static native int internal_native_MakeDebugColor(int rgb, int material);
 
     public static native long internal_native_MakeQuatFromMatrix_addr(long matrix_addr);
 

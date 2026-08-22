@@ -191,6 +191,20 @@ public final class B3WorldDef extends NativeObject {
     @org.teavm.jso.JSBody(params = {"this_addr", "workerCount"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3WorldDef);jsObj.SetWorkerCount(workerCount);")
     public static native void internal_native_SetWorkerCount(int this_addr, int workerCount);
 
+    public void SetTaskScheduler(B3TaskSchedulerEm scheduler) {
+        internal_native_SetTaskScheduler(native_address, scheduler.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "scheduler_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3WorldDef);jsObj.SetTaskScheduler(scheduler_addr);")
+    public static native void internal_native_SetTaskScheduler(int this_addr, int scheduler_addr);
+
+    public void ClearTaskScheduler() {
+        internal_native_ClearTaskScheduler(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3WorldDef);jsObj.ClearTaskScheduler();")
+    public static native void internal_native_ClearTaskScheduler(int this_addr);
+
     public B3Capacity GetCapacity() {
         int addr = internal_native_GetCapacity_addr(native_address);
         if (addr == 0)

@@ -33,7 +33,7 @@ final class Box3DFdxWebLauncherSupport {
         }
 
         new WebApplicationBackend().start(config,
-                new Box3DFdxSampleApplication(exitAfterFrames, 1));
+                new Box3DFdxSampleApplication(exitAfterFrames, 1, !webgpu));
     }
 
     private static void applySampleOptions(String[] args) {

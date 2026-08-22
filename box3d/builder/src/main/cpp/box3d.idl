@@ -9,6 +9,16 @@ interface B3ByteArray {
 };
 
 [Prefix="JBox3D::"]
+interface B3IntArray {
+    void B3IntArray();
+    void B3IntArray(long size);
+    long GetSize();
+    long GetValue(long index);
+    void SetValue(long index, long value);
+    void Resize(long size);
+};
+
+[Prefix="JBox3D::"]
 interface B3Vec3 {
     void B3Vec3();
     void B3Vec3(float x, float y, float z);
@@ -85,6 +95,20 @@ interface B3SegmentDistanceResult {
     float GetFraction1();
     [Value] B3Vec3 GetPoint2();
     float GetFraction2();
+};
+
+[Prefix="JBox3D::"]
+interface B3LengthAndNormalizeResult {
+    void B3LengthAndNormalizeResult();
+    float GetLength();
+    [Value] B3Vec3 GetNormalized();
+};
+
+[Prefix="JBox3D::"]
+interface B3AxisAngleResult {
+    void B3AxisAngleResult();
+    [Value] B3Vec3 GetAxis();
+    float GetAngle();
 };
 
 [Prefix="JBox3D::"]
@@ -640,6 +664,23 @@ interface B3Counters {
 };
 
 [Prefix="JBox3D::"]
+interface B3Task {
+    void Execute();
+    boolean IsExecuted();
+};
+
+[Prefix="JBox3D::"]
+interface B3TaskSchedulerEm {
+};
+
+[JSImplementation="B3TaskSchedulerEm"]
+interface B3TaskSchedulerImplCustom : B3TaskSchedulerEm {
+    void B3TaskSchedulerImplCustom();
+    void Enqueue(B3Task task, [Const] DOMString taskName);
+    void Finish(B3Task task);
+};
+
+[Prefix="JBox3D::"]
 interface B3ExplosionDef {
     void B3ExplosionDef();
     long long GetMaskBits();
@@ -677,6 +718,8 @@ interface B3WorldDef {
     void SetEnableContinuous(boolean enabled);
     long GetWorkerCount();
     void SetWorkerCount(long workerCount);
+    void SetTaskScheduler(B3TaskSchedulerEm scheduler);
+    void ClearTaskScheduler();
     [Value] B3Capacity GetCapacity();
     void SetCapacity([Const, Ref] B3Capacity capacity);
 };
@@ -1014,9 +1057,28 @@ interface B3Hull {
     static B3Hull CloneAndTransform([Const, Ref] B3Hull hull, [Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 scale); //[-NEW_OBJECT]
     boolean IsValid();
     void Destroy();
+    long long GetVersion();
+    long long GetHash();
+    [Value] B3AABB GetBounds();
+    float GetSurfaceArea();
+    float GetVolume();
+    float GetInnerRadius();
+    [Value] B3Vec3 GetCenter();
+    [Value] B3Matrix3 GetCentralInertia();
     long GetVertexCount();
+    long GetEdgeCount();
     long GetFaceCount();
+    long GetByteCount();
+    long GetVertexEdge(long index);
     [Value] B3Vec3 GetPoint(long index);
+    long GetEdgeNext(long index);
+    long GetEdgeTwin(long index);
+    long GetEdgeOrigin(long index);
+    long GetEdgeFace(long index);
+    [Value] B3Plane GetPlane(long index);
+    long GetFaceEdge(long index);
+    [Value] B3Vec3 GetSoaVertex(long index);
+    [Value] B3Vec3 GetSoaNormal(long index);
 };
 
 [Prefix="JBox3D::"]
@@ -1059,6 +1121,57 @@ interface B3DistanceOutput {
     float GetDistance();
     long GetIterations();
     long GetSimplexCount();
+};
+
+[Prefix="JBox3D::"]
+interface B3SimplexCache {
+    void B3SimplexCache();
+    void Reset();
+    float GetMetric();
+    void SetMetric(float metric);
+    long GetCount();
+    void SetCount(long count);
+    long GetIndexA(long index);
+    void SetIndexA(long index, long value);
+    long GetIndexB(long index);
+    void SetIndexB(long index, long value);
+};
+
+[Prefix="JBox3D::"]
+interface B3SATCache {
+    void B3SATCache();
+    void Reset();
+    float GetSeparation();
+    void SetSeparation(float separation);
+    long GetType();
+    void SetType(long type);
+    long GetIndexA();
+    void SetIndexA(long index);
+    long GetIndexB();
+    void SetIndexB(long index);
+    boolean GetHit();
+    void SetHit(boolean hit);
+};
+
+[Prefix="JBox3D::"]
+interface B3SimplexVertex {
+    void B3SimplexVertex();
+    [Value] B3Vec3 GetPointA();
+    [Value] B3Vec3 GetPointB();
+    [Value] B3Vec3 GetDifference();
+    float GetWeight();
+    long GetIndexA();
+    long GetIndexB();
+};
+
+[Prefix="JBox3D::"]
+interface B3SimplexArray {
+    void B3SimplexArray(long capacity);
+    long GetCapacity();
+    long GetCount();
+    long GetVertexCount(long simplexIndex);
+    [Value] B3SimplexVertex GetVertex(long simplexIndex, long vertexIndex);
+    void Reset();
 };
 
 [Prefix="JBox3D::"]
@@ -1226,6 +1339,27 @@ interface B3MoverCollision {
 };
 
 [Prefix="JBox3D::"]
+interface B3CollisionPlane {
+    void B3CollisionPlane();
+    [Value] B3Plane GetPlane();
+    void SetPlane([Const, Ref] B3Plane plane);
+    float GetPushLimit();
+    void SetPushLimit(float pushLimit);
+    float GetPush();
+    void SetPush(float push);
+    boolean GetClipVelocity();
+    void SetClipVelocity(boolean clipVelocity);
+};
+
+[Prefix="JBox3D::"]
+interface B3CollisionPlaneArray {
+    void B3CollisionPlaneArray(long size);
+    long GetSize();
+    [Value] B3CollisionPlane GetValue(long index);
+    void SetValue(long index, [Const, Ref] B3CollisionPlane value);
+};
+
+[Prefix="JBox3D::"]
 interface B3PlaneSolverResult {
     void B3PlaneSolverResult();
     [Value] B3Vec3 GetDelta();
@@ -1266,17 +1400,25 @@ interface B3Collision {
     static B3LocalManifold CollideSpheres(long capacity, [Const, Ref] B3Sphere sphereA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
     static B3LocalManifold CollideCapsuleAndSphere(long capacity, [Const, Ref] B3Capsule capsuleA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
     static B3LocalManifold CollideHullAndSphere(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
+    static B3LocalManifold CollideHullAndSphereWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SimplexCache cache); //[-NEW_OBJECT]
     static B3LocalManifold CollideCapsules(long capacity, [Const, Ref] B3Capsule capsuleA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
     static B3LocalManifold CollideHullAndCapsule(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
+    static B3LocalManifold CollideHullAndCapsuleWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SimplexCache cache); //[-NEW_OBJECT]
     static B3LocalManifold CollideHulls(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Hull hullB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
+    static B3LocalManifold CollideHullsWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Hull hullB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SATCache cache); //[-NEW_OBJECT]
     static B3LocalManifold CollideTriangleAndSphere(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Sphere sphereB); //[-NEW_OBJECT]
     static B3LocalManifold CollideTriangleAndCapsule(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Capsule capsuleB); //[-NEW_OBJECT]
+    static B3LocalManifold CollideTriangleAndCapsuleWithCache(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Capsule capsuleB, [Ref] B3SimplexCache cache); //[-NEW_OBJECT]
     static B3LocalManifold CollideTriangleAndHull(long capacity, [Const, Ref] B3Vec3Array triangleA, long triangleFlags, [Const, Ref] B3Hull hullB, boolean enableSpeculative); //[-NEW_OBJECT]
+    static B3LocalManifold CollideTriangleAndHullWithCache(long capacity, [Const, Ref] B3Vec3Array triangleA, long triangleFlags, [Const, Ref] B3Hull hullB, [Ref] B3SATCache cache, boolean enableSpeculative); //[-NEW_OBJECT]
     [Value] static B3DistanceOutput ShapeDistance([Const, Ref] B3ShapeProxy proxyA, [Const, Ref] B3ShapeProxy proxyB, [Const, Ref] B3Transform transformBtoA, boolean useRadii);
+    [Value] static B3DistanceOutput ShapeDistanceWithCache([Const, Ref] B3ShapeProxy proxyA, [Const, Ref] B3ShapeProxy proxyB, [Const, Ref] B3Transform transformBtoA, boolean useRadii, [Ref] B3SimplexCache cache, [Ref] B3SimplexArray simplexes);
     [Value] static B3CastOutput ShapeCast([Const, Ref] B3ShapeProxy proxyA, [Const, Ref] B3ShapeProxy proxyB, [Const, Ref] B3Transform transformBtoA, [Const, Ref] B3Vec3 translationB, float maxFraction, boolean canEncroach);
     [Value] static B3TOIOutput TimeOfImpact([Const, Ref] B3ShapeProxy proxyA, [Const, Ref] B3ShapeProxy proxyB, [Const, Ref] B3Sweep sweepA, [Const, Ref] B3Sweep sweepB, float maxFraction);
     [Value] static B3PlaneSolverResult SolveMoverPlanes([Const, Ref] B3Vec3 targetDelta, [Const, Ref] B3MoverCollision collision);
     [Value] static B3Vec3 ClipVectorToMoverPlanes([Const, Ref] B3Vec3 vector, [Const, Ref] B3MoverCollision collision);
+    [Value] static B3PlaneSolverResult SolvePlanes([Const, Ref] B3Vec3 targetDelta, [Ref] B3CollisionPlaneArray planes);
+    [Value] static B3Vec3 ClipVector([Const, Ref] B3Vec3 vector, [Const, Ref] B3CollisionPlaneArray planes);
 };
 
 [Prefix="JBox3D::"]
@@ -1313,9 +1455,20 @@ interface B3MeshQueryResult {
 };
 
 [Prefix="JBox3D::"]
+interface B3MeshQueryCallbackEm {
+};
+
+[JSImplementation="B3MeshQueryCallbackEm"]
+interface B3MeshQueryCallbackImplCustom : B3MeshQueryCallbackEm {
+    void B3MeshQueryCallbackImplCustom();
+    boolean ReportTriangle([Const, Ref] B3MeshTriangle triangle);
+};
+
+[Prefix="JBox3D::"]
 interface B3Mesh {
     void B3Mesh();
     static B3Mesh CreateFromDef([Const, Ref] B3MeshDef def); //[-NEW_OBJECT]
+    static B3Mesh CreateFromDefWithDiagnostics([Const, Ref] B3MeshDef def, [Ref] B3IntArray degenerateTriangleIndices); //[-NEW_OBJECT]
     static B3Mesh CreateFromObj([Const] DOMString objText, float scale, boolean zUp, boolean useMedianSplit, boolean identifyEdges, boolean weldVertices, float weldTolerance); //[-NEW_OBJECT]
     static B3Mesh CreateBox([Const, Ref] B3Vec3 center, [Const, Ref] B3Vec3 extents, boolean identifyEdges); //[-NEW_OBJECT]
     static B3Mesh CreateHollowBox([Const, Ref] B3Vec3 center, [Const, Ref] B3Vec3 extents); //[-NEW_OBJECT]
@@ -1325,14 +1478,31 @@ interface B3Mesh {
     static B3Mesh CreateTorus(long radialResolution, long tubularResolution, float radius, float thickness); //[-NEW_OBJECT]
     boolean IsValid();
     void Destroy();
+    long long GetVersion();
+    long long GetHash();
+    long GetByteCount();
+    [Value] B3AABB GetBounds();
+    float GetSurfaceArea();
+    long GetDegenerateCount();
+    long GetNodeCount();
     long GetVertexCount();
     long GetTriangleCount();
     long GetMaterialCount();
+    [Value] B3AABB GetNodeBounds(long nodeIndex);
+    boolean IsNodeLeaf(long nodeIndex);
+    long GetNodeAxis(long nodeIndex);
+    long GetNodeChildOffset(long nodeIndex);
+    long GetNodeTriangleCount(long nodeIndex);
+    long GetNodeTriangleOffset(long nodeIndex);
+    [Value] B3Vec3 GetVertex(long vertexIndex);
+    [Value] B3MeshTriangle GetTriangle(long triangleIndex);
     long GetTriangleMaterialIndex(long triangleIndex);
     void SetTriangleMaterialIndex(long triangleIndex, long materialIndex);
+    long GetTriangleFlags(long triangleIndex);
     [Value] B3Vec3 GetScale();
     long GetTreeHeight();
     B3MeshQueryResult Query([Const, Ref] B3AABB bounds); //[-NEW_OBJECT]
+    void QueryWithCallback([Const, Ref] B3AABB bounds, B3MeshQueryCallbackEm callback);
 };
 
 [Prefix="JBox3D::"]
@@ -1364,9 +1534,21 @@ interface B3HeightField {
     static B3HeightField Load([Const] DOMString fileName); //[-NEW_OBJECT]
     boolean IsValid();
     void Destroy();
+    long long GetVersion();
+    long long GetHash();
+    long GetByteCount();
+    [Value] B3AABB GetBounds();
+    float GetMinimumHeight();
+    float GetMaximumHeight();
+    float GetHeightScale();
     long GetRowCount();
     long GetColumnCount();
     [Value] B3Vec3 GetScale();
+    boolean IsClockwise();
+    long GetCompressedHeight(long row, long column);
+    long GetMaterialIndex(long row, long column);
+    long GetTriangleFlags(long row, long column, long triangleIndex);
+    void QueryWithCallback([Const, Ref] B3AABB bounds, B3MeshQueryCallbackEm callback);
 };
 
 [Prefix="JBox3D::"]
@@ -1388,6 +1570,16 @@ interface B3CompoundDef {
     long GetHullCount();
     long GetMeshCount();
     long GetSphereCount();
+};
+
+[Prefix="JBox3D::"]
+interface B3CompoundQueryCallbackEm {
+};
+
+[JSImplementation="B3CompoundQueryCallbackEm"]
+interface B3CompoundQueryCallbackImplCustom : B3CompoundQueryCallbackEm {
+    void B3CompoundQueryCallbackImplCustom();
+    boolean ReportChild(long childIndex);
 };
 
 [Prefix="JBox3D::"]
@@ -1413,6 +1605,7 @@ interface B3Compound {
     long GetMeshMaterialIndex(long meshIndex, long sourceMaterialIndex);
     [Value] B3Sphere GetSphere(long index);
     long GetSphereMaterialIndex(long index);
+    void QueryWithCallback([Const, Ref] B3AABB bounds, B3CompoundQueryCallbackEm callback);
     B3ByteArray ToBytes(); //[-NEW_OBJECT]
 };
 
@@ -1835,6 +2028,36 @@ interface B3CastResultCallbackImplCustom : B3CastResultCallbackEm {
 };
 
 [Prefix="JBox3D::"]
+interface B3OverlapResultCallbackEm {
+};
+
+[JSImplementation="B3OverlapResultCallbackEm"]
+interface B3OverlapResultCallbackImplCustom : B3OverlapResultCallbackEm {
+    void B3OverlapResultCallbackImplCustom();
+    boolean ReportShape(long long shapeId);
+};
+
+[Prefix="JBox3D::"]
+interface B3MoverFilterCallbackEm {
+};
+
+[JSImplementation="B3MoverFilterCallbackEm"]
+interface B3MoverFilterCallbackImplCustom : B3MoverFilterCallbackEm {
+    void B3MoverFilterCallbackImplCustom();
+    boolean Filter(long long shapeId);
+};
+
+[Prefix="JBox3D::"]
+interface B3PlaneResultCallbackEm {
+};
+
+[JSImplementation="B3PlaneResultCallbackEm"]
+interface B3PlaneResultCallbackImplCustom : B3PlaneResultCallbackEm {
+    void B3PlaneResultCallbackImplCustom();
+    boolean ReportPlanes(long long shapeId, [Const, Ref] B3MoverCollision collision);
+};
+
+[Prefix="JBox3D::"]
 interface B3AllocatorEm {
 };
 
@@ -1935,12 +2158,18 @@ interface B3World {
     B3ContactEvents GetContactEvents(); //[-NEW_OBJECT]
     [Value] B3RayResult CastRayClosest([Const, Ref] B3Vec3 origin, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter);
     [Value] B3TreeStats CastRay([Const, Ref] B3Vec3 origin, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, B3CastResultCallbackEm callback);
+    [Value] B3TreeStats OverlapAABB([Const, Ref] B3AABB bounds, [Const, Ref] B3QueryFilter filter, B3OverlapResultCallbackEm callback);
     long CountOverlapsAABB([Const, Ref] B3AABB bounds, [Const, Ref] B3QueryFilter filter);
     [Value] B3RayResult CastSphereClosest([Const, Ref] B3Vec3 origin, float radius, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter);
     [Value] B3RayResult CastShapeClosest([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, boolean initialOverlap);
+    [Value] B3TreeStats CastShape([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, B3CastResultCallbackEm callback);
+    [Value] B3TreeStats CastSphere([Const, Ref] B3Vec3 origin, float radius, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, B3CastResultCallbackEm callback);
     boolean OverlapShape([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3QueryFilter filter);
+    [Value] B3TreeStats OverlapShapeWithCallback([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3QueryFilter filter, B3OverlapResultCallbackEm callback);
     B3MoverCollision CollideMover([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3QueryFilter filter, long capacity); //[-NEW_OBJECT]
+    void CollideMoverWithCallback([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3QueryFilter filter, B3PlaneResultCallbackEm callback);
     float CastMover([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter);
+    float CastMoverWithFilter([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, B3MoverFilterCallbackEm callback);
     float CastSphereClosestFraction([Const, Ref] B3Vec3 origin, float radius, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter);
 };
 
@@ -1997,10 +2226,390 @@ interface B3DebugDrawImplCustom : B3DebugDrawEm {
 };
 
 [Prefix="JBox3D::"]
+interface B3Constants {
+    static boolean ValidationEnabled();
+    static float Pi();
+    static float DegreesToRadians();
+    static float RadiansToDegrees();
+    static float MinimumScale();
+    static float Huge();
+    static long MaximumWorkers();
+    static long MaximumTasks();
+    static long GraphColorCount();
+    static long ContactManifoldCountBuckets();
+    static float LinearSlop();
+    static float MinimumCapsuleLength();
+    static float MinimumFrictionWeight();
+    static float OverlapSlop();
+    static long MaximumWorlds();
+    static float MaximumRotation();
+    static float SpeculativeDistance();
+    static float MeshRestOffset();
+    static float ContactRecycleDistance();
+    static float ContactRecycleAngularDistance();
+    static float MaximumAABBMargin();
+    static float AABBMarginFraction();
+    static float TimeToSleep();
+    static long MaximumManifoldPoints();
+    static long GyroscopicIterations();
+    static long MaximumHullVertices();
+    static long MaximumHullFaces();
+    static long MaximumHullEdges();
+    static float ParallelEdgeTolerance();
+    static long MaximumShapeCastPoints();
+    static long ShapePower();
+    static long ChildPower();
+    static long MaximumShapes();
+    static long MaximumChildShapes();
+    static long RestitutionIterations();
+    static long HeightFieldHole();
+    static long MaximumCompoundMeshMaterials();
+    static long NullIndex();
+    static long HashInitialValue();
+    static long long DefaultCategoryBits();
+    static long long DefaultMaskBits();
+    static long long DynamicTreeVersion();
+    static long long HullVersion();
+    static long long MeshVersion();
+    static long long HeightFieldVersion();
+    static long long CompoundVersion();
+    static long long NullWorldId();
+    static long long NullBodyId();
+    static long long NullShapeId();
+    static long long NullJointId();
+    [Value] static B3ContactId NullContactId();
+    [Value] static B3SimplexCache EmptyDistanceCache();
+    [Value] static B3Vec3 Vec3Zero();
+    [Value] static B3Vec3 Vec3One();
+    [Value] static B3Vec3 Vec3AxisX();
+    [Value] static B3Vec3 Vec3AxisY();
+    [Value] static B3Vec3 Vec3AxisZ();
+    [Value] static B3Quat QuatIdentity();
+    [Value] static B3Transform TransformIdentity();
+    [Value] static B3Matrix3 Matrix3Zero();
+    [Value] static B3Matrix3 Matrix3Identity();
+    [Value] static B3Vec3 PositionZero();
+    [Value] static B3Transform WorldTransformIdentity();
+};
+
+[Prefix="JBox3D::"]
+interface B3Enums {
+    static long RecQueryOverlapAABB();
+    static long RecQueryOverlapShape();
+    static long RecQueryCastRay();
+    static long RecQueryCastShape();
+    static long RecQueryCastRayClosest();
+    static long RecQueryCastMover();
+    static long RecQueryCollideMover();
+    static long StaticBody();
+    static long KinematicBody();
+    static long DynamicBody();
+    static long BodyTypeCount();
+    static long CapsuleShape();
+    static long CompoundShape();
+    static long HeightShape();
+    static long HullShape();
+    static long MeshShape();
+    static long SphereShape();
+    static long ShapeTypeCount();
+    static long ParallelJoint();
+    static long DistanceJoint();
+    static long FilterJoint();
+    static long MotorJoint();
+    static long PrismaticJoint();
+    static long RevoluteJoint();
+    static long SphericalJoint();
+    static long WeldJoint();
+    static long WheelJoint();
+    static long ToiStateUnknown();
+    static long ToiStateFailed();
+    static long ToiStateOverlapped();
+    static long ToiStateHit();
+    static long ToiStateSeparated();
+    static long AllocatedNode();
+    static long EnlargedNode();
+    static long LeafNode();
+    static long ConcaveEdge1();
+    static long ConcaveEdge2();
+    static long ConcaveEdge3();
+    static long InverseConcaveEdge1();
+    static long InverseConcaveEdge2();
+    static long InverseConcaveEdge3();
+    static long AllConcaveEdges();
+    static long FlatEdge1();
+    static long FlatEdge2();
+    static long FlatEdge3();
+    static long AllFlatEdges();
+    static long InvalidAxis();
+    static long BacksideAxis();
+    static long FaceAxisA();
+    static long FaceAxisB();
+    static long EdgePairAxis();
+    static long ClosestPointsAxis();
+    static long ManualFaceAxisA();
+    static long ManualFaceAxisB();
+    static long ManualEdgePairAxis();
+    static long FeatureNone();
+    static long FeatureTriangleFace();
+    static long FeatureHullFace();
+    static long FeatureEdge1();
+    static long FeatureEdge2();
+    static long FeatureEdge3();
+    static long FeatureVertex1();
+    static long FeatureVertex2();
+    static long FeatureVertex3();
+    static long ColorAliceBlue();
+    static long ColorAntiqueWhite();
+    static long ColorAqua();
+    static long ColorAquamarine();
+    static long ColorAzure();
+    static long ColorBeige();
+    static long ColorBisque();
+    static long ColorBlack();
+    static long ColorBlanchedAlmond();
+    static long ColorBlue();
+    static long ColorBlueViolet();
+    static long ColorBrown();
+    static long ColorBurlywood();
+    static long ColorCadetBlue();
+    static long ColorChartreuse();
+    static long ColorChocolate();
+    static long ColorCoral();
+    static long ColorCornflowerBlue();
+    static long ColorCornsilk();
+    static long ColorCrimson();
+    static long ColorCyan();
+    static long ColorDarkBlue();
+    static long ColorDarkCyan();
+    static long ColorDarkGoldenRod();
+    static long ColorDarkGray();
+    static long ColorDarkGreen();
+    static long ColorDarkKhaki();
+    static long ColorDarkMagenta();
+    static long ColorDarkOliveGreen();
+    static long ColorDarkOrange();
+    static long ColorDarkOrchid();
+    static long ColorDarkRed();
+    static long ColorDarkSalmon();
+    static long ColorDarkSeaGreen();
+    static long ColorDarkSlateBlue();
+    static long ColorDarkSlateGray();
+    static long ColorDarkTurquoise();
+    static long ColorDarkViolet();
+    static long ColorDeepPink();
+    static long ColorDeepSkyBlue();
+    static long ColorDimGray();
+    static long ColorDodgerBlue();
+    static long ColorFireBrick();
+    static long ColorFloralWhite();
+    static long ColorForestGreen();
+    static long ColorFuchsia();
+    static long ColorGainsboro();
+    static long ColorGhostWhite();
+    static long ColorGold();
+    static long ColorGoldenRod();
+    static long ColorGray();
+    static long ColorGreen();
+    static long ColorGreenYellow();
+    static long ColorHoneyDew();
+    static long ColorHotPink();
+    static long ColorIndianRed();
+    static long ColorIndigo();
+    static long ColorIvory();
+    static long ColorKhaki();
+    static long ColorLavender();
+    static long ColorLavenderBlush();
+    static long ColorLawnGreen();
+    static long ColorLemonChiffon();
+    static long ColorLightBlue();
+    static long ColorLightCoral();
+    static long ColorLightCyan();
+    static long ColorLightGoldenRodYellow();
+    static long ColorLightGray();
+    static long ColorLightGreen();
+    static long ColorLightPink();
+    static long ColorLightSalmon();
+    static long ColorLightSeaGreen();
+    static long ColorLightSkyBlue();
+    static long ColorLightSlateGray();
+    static long ColorLightSteelBlue();
+    static long ColorLightYellow();
+    static long ColorLime();
+    static long ColorLimeGreen();
+    static long ColorLinen();
+    static long ColorMagenta();
+    static long ColorMaroon();
+    static long ColorMediumAquaMarine();
+    static long ColorMediumBlue();
+    static long ColorMediumOrchid();
+    static long ColorMediumPurple();
+    static long ColorMediumSeaGreen();
+    static long ColorMediumSlateBlue();
+    static long ColorMediumSpringGreen();
+    static long ColorMediumTurquoise();
+    static long ColorMediumVioletRed();
+    static long ColorMidnightBlue();
+    static long ColorMintCream();
+    static long ColorMistyRose();
+    static long ColorMoccasin();
+    static long ColorNavajoWhite();
+    static long ColorNavy();
+    static long ColorOldLace();
+    static long ColorOlive();
+    static long ColorOliveDrab();
+    static long ColorOrange();
+    static long ColorOrangeRed();
+    static long ColorOrchid();
+    static long ColorPaleGoldenRod();
+    static long ColorPaleGreen();
+    static long ColorPaleTurquoise();
+    static long ColorPaleVioletRed();
+    static long ColorPapayaWhip();
+    static long ColorPeachPuff();
+    static long ColorPeru();
+    static long ColorPink();
+    static long ColorPlum();
+    static long ColorPowderBlue();
+    static long ColorPurple();
+    static long ColorRebeccaPurple();
+    static long ColorRed();
+    static long ColorRosyBrown();
+    static long ColorRoyalBlue();
+    static long ColorSaddleBrown();
+    static long ColorSalmon();
+    static long ColorSandyBrown();
+    static long ColorSeaGreen();
+    static long ColorSeaShell();
+    static long ColorSienna();
+    static long ColorSilver();
+    static long ColorSkyBlue();
+    static long ColorSlateBlue();
+    static long ColorSlateGray();
+    static long ColorSnow();
+    static long ColorSpringGreen();
+    static long ColorSteelBlue();
+    static long ColorTan();
+    static long ColorTeal();
+    static long ColorThistle();
+    static long ColorTomato();
+    static long ColorTurquoise();
+    static long ColorViolet();
+    static long ColorWheat();
+    static long ColorWhite();
+    static long ColorWhiteSmoke();
+    static long ColorYellow();
+    static long ColorYellowGreen();
+    static long ColorBox2DRed();
+    static long ColorBox2DBlue();
+    static long ColorBox2DGreen();
+    static long ColorBox2DYellow();
+    static long DebugMaterialDefault();
+    static long DebugMaterialMatte();
+    static long DebugMaterialSoft();
+    static long DebugMaterialDead();
+    static long DebugMaterialGlossy();
+    static long DebugMaterialMetallic();
+};
+
+[Prefix="JBox3D::"]
 interface B3 {
     static boolean IsDoublePrecision();
+    static long MinInt(long a, long b);
+    static long MaxInt(long a, long b);
+    static long ClampInt(long value, long lower, long upper);
+    static float AbsFloat(float value);
+    static float MinFloat(float a, float b);
+    static float MaxFloat(float a, float b);
+    static float ClampFloat(float value, float lower, float upper);
+    static float LerpFloat(float a, float b, float alpha);
     static float Atan2(float y, float x);
     [Value] static B3CosSin ComputeCosSin(float radians);
+    static float Sin(float radians);
+    static float Cos(float radians);
+    static float UnwindAngle(float radians);
+    [Value] static B3Vec3 Add([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 Sub([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 Mul([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 Neg([Const, Ref] B3Vec3 value);
+    static float Dot([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    static float Length([Const, Ref] B3Vec3 value);
+    static float LengthSquared([Const, Ref] B3Vec3 value);
+    static float Distance([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    static float DistanceSquared([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 Normalize([Const, Ref] B3Vec3 value);
+    [Value] static B3LengthAndNormalizeResult GetLengthAndNormalize([Const, Ref] B3Vec3 value);
+    [Value] static B3Vec3 Perp([Const, Ref] B3Vec3 value);
+    static boolean IsNormalized([Const, Ref] B3Vec3 value);
+    [Value] static B3Vec3 MulAdd([Const, Ref] B3Vec3 a, float scalar, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 MulSub([Const, Ref] B3Vec3 a, float scalar, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 MulSV(float scalar, [Const, Ref] B3Vec3 value);
+    [Value] static B3Vec3 Cross([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 Lerp([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b, float alpha);
+    [Value] static B3Vec3 Blend2(float scalarA, [Const, Ref] B3Vec3 a, float scalarB, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 Abs([Const, Ref] B3Vec3 value);
+    [Value] static B3Vec3 Sign([Const, Ref] B3Vec3 value);
+    [Value] static B3Vec3 Min([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 Max([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 Clamp([Const, Ref] B3Vec3 value, [Const, Ref] B3Vec3 lower, [Const, Ref] B3Vec3 upper);
+    [Value] static B3Vec3 SafeScale([Const, Ref] B3Vec3 value);
+    static boolean IsNormalizedQuat([Const, Ref] B3Quat value);
+    [Value] static B3Vec3 RotateVector([Const, Ref] B3Quat rotation, [Const, Ref] B3Vec3 value);
+    [Value] static B3Vec3 InvRotateVector([Const, Ref] B3Quat rotation, [Const, Ref] B3Vec3 value);
+    static float DotQuat([Const, Ref] B3Quat a, [Const, Ref] B3Quat b);
+    [Value] static B3Quat MulQuat([Const, Ref] B3Quat a, [Const, Ref] B3Quat b);
+    [Value] static B3Quat InvMulQuat([Const, Ref] B3Quat a, [Const, Ref] B3Quat b);
+    [Value] static B3Quat Conjugate([Const, Ref] B3Quat value);
+    [Value] static B3Quat NegateQuat([Const, Ref] B3Quat value);
+    [Value] static B3Quat NormalizeQuat([Const, Ref] B3Quat value);
+    [Value] static B3Quat MakeQuatFromAxisAngle([Const, Ref] B3Vec3 axis, float radians);
+    [Value] static B3AxisAngleResult GetAxisAngle([Const, Ref] B3Quat value);
+    static float GetQuatAngle([Const, Ref] B3Quat value);
+    static float GetTwistAngle([Const, Ref] B3Quat value);
+    static float GetSwingAngle([Const, Ref] B3Quat value);
+    [Value] static B3Quat NLerp([Const, Ref] B3Quat a, [Const, Ref] B3Quat b, float alpha);
+    [Value] static B3Transform MulTransforms([Const, Ref] B3Transform a, [Const, Ref] B3Transform b);
+    [Value] static B3Transform InvMulTransforms([Const, Ref] B3Transform a, [Const, Ref] B3Transform b);
+    [Value] static B3Transform InvertTransform([Const, Ref] B3Transform value);
+    [Value] static B3Vec3 TransformPoint([Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 point);
+    [Value] static B3Vec3 InvTransformPoint([Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 point);
+    [Value] static B3Vec3 ToPosition([Const, Ref] B3Vec3 value);
+    [Value] static B3Vec3 ToVector([Const, Ref] B3Vec3 value);
+    static float RoundDownFloat(float value);
+    static float RoundUpFloat(float value);
+    [Value] static B3Vec3 SubPosition([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b);
+    [Value] static B3Vec3 OffsetPosition([Const, Ref] B3Vec3 position, [Const, Ref] B3Vec3 offset);
+    [Value] static B3Vec3 LerpPosition([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b, float alpha);
+    [Value] static B3Vec3 TransformWorldPoint([Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 point);
+    [Value] static B3Vec3 InvTransformWorldPoint([Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 point);
+    [Value] static B3Transform MulWorldTransforms([Const, Ref] B3Transform a, [Const, Ref] B3Transform b);
+    [Value] static B3Transform InvMulWorldTransforms([Const, Ref] B3Transform a, [Const, Ref] B3Transform b);
+    [Value] static B3Transform ToRelativeTransform([Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 base);
+    [Value] static B3Transform MakeWorldTransform([Const, Ref] B3Transform transform);
+    [Value] static B3AABB OffsetAABB([Const, Ref] B3AABB bounds, [Const, Ref] B3Vec3 origin);
+    static float Determinant([Const, Ref] B3Matrix3 matrix);
+    [Value] static B3Vec3 MulMatrixVector([Const, Ref] B3Matrix3 matrix, [Const, Ref] B3Vec3 value);
+    [Value] static B3Matrix3 NegateMatrix3([Const, Ref] B3Matrix3 value);
+    [Value] static B3Matrix3 AddMatrix3([Const, Ref] B3Matrix3 a, [Const, Ref] B3Matrix3 b);
+    [Value] static B3Matrix3 SubMatrix3([Const, Ref] B3Matrix3 a, [Const, Ref] B3Matrix3 b);
+    [Value] static B3Matrix3 MulScalarMatrix3(float scalar, [Const, Ref] B3Matrix3 value);
+    [Value] static B3Matrix3 MulMatrix3([Const, Ref] B3Matrix3 a, [Const, Ref] B3Matrix3 b);
+    [Value] static B3Matrix3 Transpose([Const, Ref] B3Matrix3 value);
+    [Value] static B3Matrix3 InvertMatrix([Const, Ref] B3Matrix3 value);
+    [Value] static B3Vec3 Solve3([Const, Ref] B3Matrix3 matrix, [Const, Ref] B3Vec3 value);
+    [Value] static B3Matrix3 InvertTranspose([Const, Ref] B3Matrix3 value);
+    [Value] static B3Matrix3 AbsMatrix3([Const, Ref] B3Matrix3 value);
+    [Value] static B3Matrix3 MakeMatrixFromQuatInline([Const, Ref] B3Quat value);
+    [Value] static B3AABB MakeAABB([Const, Ref] B3Vec3Array points, long count, float radius);
+    static boolean AABBContains([Const, Ref] B3AABB a, [Const, Ref] B3AABB b);
+    static float AABBArea([Const, Ref] B3AABB value);
+    [Value] static B3Vec3 AABBCenter([Const, Ref] B3AABB value);
+    [Value] static B3Vec3 AABBExtents([Const, Ref] B3AABB value);
+    [Value] static B3AABB AABBUnion([Const, Ref] B3AABB a, [Const, Ref] B3AABB b);
+    [Value] static B3AABB AABBInflate([Const, Ref] B3AABB value, float extension);
+    static boolean AABBOverlaps([Const, Ref] B3AABB a, [Const, Ref] B3AABB b);
+    [Value] static B3AABB AABBTransform([Const, Ref] B3Transform transform, [Const, Ref] B3AABB value);
+    [Value] static B3Vec3 ClosestPointToAABB([Const, Ref] B3Vec3 point, [Const, Ref] B3AABB value);
+    static long MakeDebugColor(long rgb, long material);
     [Value] static B3Quat MakeQuatFromMatrix([Const, Ref] B3Matrix3 matrix);
     [Value] static B3Matrix3 Steiner(float mass, [Const, Ref] B3Vec3 origin);
     [Value] static B3Vec3 PointToSegmentDistance([Const, Ref] B3Vec3 a, [Const, Ref] B3Vec3 b, [Const, Ref] B3Vec3 q);

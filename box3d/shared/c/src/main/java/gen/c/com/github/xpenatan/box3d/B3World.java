@@ -24,9 +24,17 @@ public final class B3World extends NativeObject {
 
     private B3TreeStats B3TreeStats_TEMP_GEN_0;
 
+    private B3TreeStats B3TreeStats_TEMP_GEN_1;
+
     private B3RayResult B3RayResult_TEMP_GEN_1;
 
     private B3RayResult B3RayResult_TEMP_GEN_2;
+
+    private B3TreeStats B3TreeStats_TEMP_GEN_2;
+
+    private B3TreeStats B3TreeStats_TEMP_GEN_3;
+
+    private B3TreeStats B3TreeStats_TEMP_GEN_4;
 
     static public final B3World NULL = B3World.native_new();
 
@@ -641,6 +649,19 @@ public final class B3World extends NativeObject {
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_castray_addr")
     public static native long internal_native_CastRay_addr(long this_addr, long origin_addr, long translation_addr, long filter_addr, long callback_addr);
 
+    public B3TreeStats OverlapAABB(B3AABB bounds, B3QueryFilter filter, B3OverlapResultCallbackEm callback) {
+        long addr = internal_native_OverlapAABB_addr(native_address, bounds.native_address, filter.native_address, callback.native_address);
+        if (addr == 0)
+            return B3TreeStats.NULL;
+        if (B3TreeStats_TEMP_GEN_1 == null)
+            B3TreeStats_TEMP_GEN_1 = B3TreeStats.native_new();
+        B3TreeStats_TEMP_GEN_1.internal_reset(addr, false);
+        return B3TreeStats_TEMP_GEN_1;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_overlapaabb_addr")
+    public static native long internal_native_OverlapAABB_addr(long this_addr, long bounds_addr, long filter_addr, long callback_addr);
+
     public int CountOverlapsAABB(B3AABB bounds, B3QueryFilter filter) {
         return internal_native_CountOverlapsAABB(native_address, bounds.native_address, filter.native_address);
     }
@@ -674,12 +695,51 @@ public final class B3World extends NativeObject {
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_castshapeclosest_addr")
     public static native long internal_native_CastShapeClosest_addr(long this_addr, long origin_addr, long proxy_addr, long translation_addr, long filter_addr, boolean initialOverlap);
 
+    public B3TreeStats CastShape(B3Vec3 origin, B3ShapeProxy proxy, B3Vec3 translation, B3QueryFilter filter, B3CastResultCallbackEm callback) {
+        long addr = internal_native_CastShape_addr(native_address, origin.native_address, proxy.native_address, translation.native_address, filter.native_address, callback.native_address);
+        if (addr == 0)
+            return B3TreeStats.NULL;
+        if (B3TreeStats_TEMP_GEN_2 == null)
+            B3TreeStats_TEMP_GEN_2 = B3TreeStats.native_new();
+        B3TreeStats_TEMP_GEN_2.internal_reset(addr, false);
+        return B3TreeStats_TEMP_GEN_2;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_castshape_addr")
+    public static native long internal_native_CastShape_addr(long this_addr, long origin_addr, long proxy_addr, long translation_addr, long filter_addr, long callback_addr);
+
+    public B3TreeStats CastSphere(B3Vec3 origin, float radius, B3Vec3 translation, B3QueryFilter filter, B3CastResultCallbackEm callback) {
+        long addr = internal_native_CastSphere_addr(native_address, origin.native_address, radius, translation.native_address, filter.native_address, callback.native_address);
+        if (addr == 0)
+            return B3TreeStats.NULL;
+        if (B3TreeStats_TEMP_GEN_3 == null)
+            B3TreeStats_TEMP_GEN_3 = B3TreeStats.native_new();
+        B3TreeStats_TEMP_GEN_3.internal_reset(addr, false);
+        return B3TreeStats_TEMP_GEN_3;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_castsphere_addr")
+    public static native long internal_native_CastSphere_addr(long this_addr, long origin_addr, float radius, long translation_addr, long filter_addr, long callback_addr);
+
     public boolean OverlapShape(B3Vec3 origin, B3ShapeProxy proxy, B3QueryFilter filter) {
         return internal_native_OverlapShape(native_address, origin.native_address, proxy.native_address, filter.native_address);
     }
 
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_overlapshape")
     public static native boolean internal_native_OverlapShape(long this_addr, long origin_addr, long proxy_addr, long filter_addr);
+
+    public B3TreeStats OverlapShapeWithCallback(B3Vec3 origin, B3ShapeProxy proxy, B3QueryFilter filter, B3OverlapResultCallbackEm callback) {
+        long addr = internal_native_OverlapShapeWithCallback_addr(native_address, origin.native_address, proxy.native_address, filter.native_address, callback.native_address);
+        if (addr == 0)
+            return B3TreeStats.NULL;
+        if (B3TreeStats_TEMP_GEN_4 == null)
+            B3TreeStats_TEMP_GEN_4 = B3TreeStats.native_new();
+        B3TreeStats_TEMP_GEN_4.internal_reset(addr, false);
+        return B3TreeStats_TEMP_GEN_4;
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_overlapshapewithcallback_addr")
+    public static native long internal_native_OverlapShapeWithCallback_addr(long this_addr, long origin_addr, long proxy_addr, long filter_addr, long callback_addr);
 
     public B3MoverCollision CollideMover(B3Vec3 origin, B3Capsule mover, B3QueryFilter filter, int capacity) {
         long addr = internal_native_CollideMover_addr(native_address, origin.native_address, mover.native_address, filter.native_address, capacity);
@@ -693,12 +753,26 @@ public final class B3World extends NativeObject {
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_collidemover_addr")
     public static native long internal_native_CollideMover_addr(long this_addr, long origin_addr, long mover_addr, long filter_addr, int capacity);
 
+    public void CollideMoverWithCallback(B3Vec3 origin, B3Capsule mover, B3QueryFilter filter, B3PlaneResultCallbackEm callback) {
+        internal_native_CollideMoverWithCallback(native_address, origin.native_address, mover.native_address, filter.native_address, callback.native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_collidemoverwithcallback")
+    public static native void internal_native_CollideMoverWithCallback(long this_addr, long origin_addr, long mover_addr, long filter_addr, long callback_addr);
+
     public float CastMover(B3Vec3 origin, B3Capsule mover, B3Vec3 translation, B3QueryFilter filter) {
         return internal_native_CastMover(native_address, origin.native_address, mover.native_address, translation.native_address, filter.native_address);
     }
 
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_castmover")
     public static native float internal_native_CastMover(long this_addr, long origin_addr, long mover_addr, long translation_addr, long filter_addr);
+
+    public float CastMoverWithFilter(B3Vec3 origin, B3Capsule mover, B3Vec3 translation, B3QueryFilter filter, B3MoverFilterCallbackEm callback) {
+        return internal_native_CastMoverWithFilter(native_address, origin.native_address, mover.native_address, translation.native_address, filter.native_address, callback.native_address);
+    }
+
+    @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3world_castmoverwithfilter")
+    public static native float internal_native_CastMoverWithFilter(long this_addr, long origin_addr, long mover_addr, long translation_addr, long filter_addr, long callback_addr);
 
     public float CastSphereClosestFraction(B3Vec3 origin, float radius, B3Vec3 translation, B3QueryFilter filter) {
         return internal_native_CastSphereClosestFraction(native_address, origin.native_address, radius, translation.native_address, filter.native_address);

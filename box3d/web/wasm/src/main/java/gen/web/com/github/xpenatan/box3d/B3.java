@@ -12,11 +12,141 @@ public final class B3 extends NativeObject {
 
     static private B3CosSin B3CosSin_TEMP_STATIC_GEN_0;
 
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_0;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_1;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_2;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_3;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_4;
+
+    static private B3LengthAndNormalizeResult B3LengthAndNormalizeResult_TEMP_STATIC_GEN_0;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_5;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_6;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_7;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_8;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_9;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_10;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_11;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_12;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_13;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_14;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_15;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_16;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_17;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_18;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_19;
+
     static private B3Quat B3Quat_TEMP_STATIC_GEN_0;
+
+    static private B3Quat B3Quat_TEMP_STATIC_GEN_1;
+
+    static private B3Quat B3Quat_TEMP_STATIC_GEN_2;
+
+    static private B3Quat B3Quat_TEMP_STATIC_GEN_3;
+
+    static private B3Quat B3Quat_TEMP_STATIC_GEN_4;
+
+    static private B3Quat B3Quat_TEMP_STATIC_GEN_5;
+
+    static private B3AxisAngleResult B3AxisAngleResult_TEMP_STATIC_GEN_0;
+
+    static private B3Quat B3Quat_TEMP_STATIC_GEN_6;
+
+    static private B3Transform B3Transform_TEMP_STATIC_GEN_0;
+
+    static private B3Transform B3Transform_TEMP_STATIC_GEN_1;
+
+    static private B3Transform B3Transform_TEMP_STATIC_GEN_2;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_20;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_21;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_22;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_23;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_24;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_25;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_26;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_27;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_28;
+
+    static private B3Transform B3Transform_TEMP_STATIC_GEN_3;
+
+    static private B3Transform B3Transform_TEMP_STATIC_GEN_4;
+
+    static private B3Transform B3Transform_TEMP_STATIC_GEN_5;
+
+    static private B3Transform B3Transform_TEMP_STATIC_GEN_6;
+
+    static private B3AABB B3AABB_TEMP_STATIC_GEN_0;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_29;
 
     static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_0;
 
-    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_0;
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_1;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_2;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_3;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_4;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_5;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_6;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_30;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_7;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_8;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_9;
+
+    static private B3AABB B3AABB_TEMP_STATIC_GEN_1;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_31;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_32;
+
+    static private B3AABB B3AABB_TEMP_STATIC_GEN_2;
+
+    static private B3AABB B3AABB_TEMP_STATIC_GEN_3;
+
+    static private B3AABB B3AABB_TEMP_STATIC_GEN_4;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_33;
+
+    static private B3Quat B3Quat_TEMP_STATIC_GEN_7;
+
+    static private B3Matrix3 B3Matrix3_TEMP_STATIC_GEN_10;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_34;
 
     static private B3SegmentDistanceResult B3SegmentDistanceResult_TEMP_STATIC_GEN_0;
 
@@ -52,6 +182,62 @@ public final class B3 extends NativeObject {
     @org.teavm.jso.JSBody(script = "var returnedJSObj = box3d.B3.prototype.IsDoublePrecision();return returnedJSObj;")
     public static native boolean internal_native_IsDoublePrecision();
 
+    public static int MinInt(int a, int b) {
+        return internal_native_MinInt(a, b);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a", "b"}, script = "var returnedJSObj = box3d.B3.prototype.MinInt(a, b);return returnedJSObj;")
+    public static native int internal_native_MinInt(int a, int b);
+
+    public static int MaxInt(int a, int b) {
+        return internal_native_MaxInt(a, b);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a", "b"}, script = "var returnedJSObj = box3d.B3.prototype.MaxInt(a, b);return returnedJSObj;")
+    public static native int internal_native_MaxInt(int a, int b);
+
+    public static int ClampInt(int value, int lower, int upper) {
+        return internal_native_ClampInt(value, lower, upper);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value", "lower", "upper"}, script = "var returnedJSObj = box3d.B3.prototype.ClampInt(value, lower, upper);return returnedJSObj;")
+    public static native int internal_native_ClampInt(int value, int lower, int upper);
+
+    public static float AbsFloat(float value) {
+        return internal_native_AbsFloat(value);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value"}, script = "var returnedJSObj = box3d.B3.prototype.AbsFloat(value);return returnedJSObj;")
+    public static native float internal_native_AbsFloat(float value);
+
+    public static float MinFloat(float a, float b) {
+        return internal_native_MinFloat(a, b);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a", "b"}, script = "var returnedJSObj = box3d.B3.prototype.MinFloat(a, b);return returnedJSObj;")
+    public static native float internal_native_MinFloat(float a, float b);
+
+    public static float MaxFloat(float a, float b) {
+        return internal_native_MaxFloat(a, b);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a", "b"}, script = "var returnedJSObj = box3d.B3.prototype.MaxFloat(a, b);return returnedJSObj;")
+    public static native float internal_native_MaxFloat(float a, float b);
+
+    public static float ClampFloat(float value, float lower, float upper) {
+        return internal_native_ClampFloat(value, lower, upper);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value", "lower", "upper"}, script = "var returnedJSObj = box3d.B3.prototype.ClampFloat(value, lower, upper);return returnedJSObj;")
+    public static native float internal_native_ClampFloat(float value, float lower, float upper);
+
+    public static float LerpFloat(float a, float b, float alpha) {
+        return internal_native_LerpFloat(a, b, alpha);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a", "b", "alpha"}, script = "var returnedJSObj = box3d.B3.prototype.LerpFloat(a, b, alpha);return returnedJSObj;")
+    public static native float internal_native_LerpFloat(float a, float b, float alpha);
+
     public static float Atan2(float y, float x) {
         return internal_native_Atan2(y, x);
     }
@@ -72,14 +258,1006 @@ public final class B3 extends NativeObject {
     @org.teavm.jso.JSBody(params = {"radians"}, script = "var returnedJSObj = box3d.B3.prototype.ComputeCosSin(radians);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_ComputeCosSin_addr(float radians);
 
-    public static B3Quat MakeQuatFromMatrix(B3Matrix3 matrix) {
-        int addr = internal_native_MakeQuatFromMatrix_addr(matrix.native_address);
+    public static float Sin(float radians) {
+        return internal_native_Sin(radians);
+    }
+
+    @org.teavm.jso.JSBody(params = {"radians"}, script = "var returnedJSObj = box3d.B3.prototype.Sin(radians);return returnedJSObj;")
+    public static native float internal_native_Sin(float radians);
+
+    public static float Cos(float radians) {
+        return internal_native_Cos(radians);
+    }
+
+    @org.teavm.jso.JSBody(params = {"radians"}, script = "var returnedJSObj = box3d.B3.prototype.Cos(radians);return returnedJSObj;")
+    public static native float internal_native_Cos(float radians);
+
+    public static float UnwindAngle(float radians) {
+        return internal_native_UnwindAngle(radians);
+    }
+
+    @org.teavm.jso.JSBody(params = {"radians"}, script = "var returnedJSObj = box3d.B3.prototype.UnwindAngle(radians);return returnedJSObj;")
+    public static native float internal_native_UnwindAngle(float radians);
+
+    public static B3Vec3 Add(B3Vec3 a, B3Vec3 b) {
+        int addr = internal_native_Add_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_0 == null)
+            B3Vec3_TEMP_STATIC_GEN_0 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_0.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Add(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Add_addr(int a_addr, int b_addr);
+
+    public static B3Vec3 Sub(B3Vec3 a, B3Vec3 b) {
+        int addr = internal_native_Sub_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_1 == null)
+            B3Vec3_TEMP_STATIC_GEN_1 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Sub(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Sub_addr(int a_addr, int b_addr);
+
+    public static B3Vec3 Mul(B3Vec3 a, B3Vec3 b) {
+        int addr = internal_native_Mul_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_2 == null)
+            B3Vec3_TEMP_STATIC_GEN_2 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_2.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_2;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Mul(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Mul_addr(int a_addr, int b_addr);
+
+    public static B3Vec3 Neg(B3Vec3 value) {
+        int addr = internal_native_Neg_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_3 == null)
+            B3Vec3_TEMP_STATIC_GEN_3 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_3.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_3;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Neg(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Neg_addr(int value_addr);
+
+    public static float Dot(B3Vec3 a, B3Vec3 b) {
+        return internal_native_Dot(a.native_address, b.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Dot(a_addr, b_addr);return returnedJSObj;")
+    public static native float internal_native_Dot(int a_addr, int b_addr);
+
+    public static float Length(B3Vec3 value) {
+        return internal_native_Length(value.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Length(value_addr);return returnedJSObj;")
+    public static native float internal_native_Length(int value_addr);
+
+    public static float LengthSquared(B3Vec3 value) {
+        return internal_native_LengthSquared(value.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.LengthSquared(value_addr);return returnedJSObj;")
+    public static native float internal_native_LengthSquared(int value_addr);
+
+    public static float Distance(B3Vec3 a, B3Vec3 b) {
+        return internal_native_Distance(a.native_address, b.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Distance(a_addr, b_addr);return returnedJSObj;")
+    public static native float internal_native_Distance(int a_addr, int b_addr);
+
+    public static float DistanceSquared(B3Vec3 a, B3Vec3 b) {
+        return internal_native_DistanceSquared(a.native_address, b.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.DistanceSquared(a_addr, b_addr);return returnedJSObj;")
+    public static native float internal_native_DistanceSquared(int a_addr, int b_addr);
+
+    public static B3Vec3 Normalize(B3Vec3 value) {
+        int addr = internal_native_Normalize_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_4 == null)
+            B3Vec3_TEMP_STATIC_GEN_4 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_4.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_4;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Normalize(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Normalize_addr(int value_addr);
+
+    public static B3LengthAndNormalizeResult GetLengthAndNormalize(B3Vec3 value) {
+        int addr = internal_native_GetLengthAndNormalize_addr(value.native_address);
+        if (addr == 0)
+            return B3LengthAndNormalizeResult.NULL;
+        if (B3LengthAndNormalizeResult_TEMP_STATIC_GEN_0 == null)
+            B3LengthAndNormalizeResult_TEMP_STATIC_GEN_0 = B3LengthAndNormalizeResult.native_new();
+        B3LengthAndNormalizeResult_TEMP_STATIC_GEN_0.internal_reset(addr, false);
+        return B3LengthAndNormalizeResult_TEMP_STATIC_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.GetLengthAndNormalize(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetLengthAndNormalize_addr(int value_addr);
+
+    public static B3Vec3 Perp(B3Vec3 value) {
+        int addr = internal_native_Perp_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_5 == null)
+            B3Vec3_TEMP_STATIC_GEN_5 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_5.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_5;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Perp(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Perp_addr(int value_addr);
+
+    public static boolean IsNormalized(B3Vec3 value) {
+        return internal_native_IsNormalized(value.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.IsNormalized(value_addr);return returnedJSObj;")
+    public static native boolean internal_native_IsNormalized(int value_addr);
+
+    public static B3Vec3 MulAdd(B3Vec3 a, float scalar, B3Vec3 b) {
+        int addr = internal_native_MulAdd_addr(a.native_address, scalar, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_6 == null)
+            B3Vec3_TEMP_STATIC_GEN_6 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_6.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_6;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "scalar", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulAdd(a_addr, scalar, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulAdd_addr(int a_addr, float scalar, int b_addr);
+
+    public static B3Vec3 MulSub(B3Vec3 a, float scalar, B3Vec3 b) {
+        int addr = internal_native_MulSub_addr(a.native_address, scalar, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_7 == null)
+            B3Vec3_TEMP_STATIC_GEN_7 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_7.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_7;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "scalar", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulSub(a_addr, scalar, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulSub_addr(int a_addr, float scalar, int b_addr);
+
+    public static B3Vec3 MulSV(float scalar, B3Vec3 value) {
+        int addr = internal_native_MulSV_addr(scalar, value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_8 == null)
+            B3Vec3_TEMP_STATIC_GEN_8 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_8.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_8;
+    }
+
+    @org.teavm.jso.JSBody(params = {"scalar", "value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulSV(scalar, value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulSV_addr(float scalar, int value_addr);
+
+    public static B3Vec3 Cross(B3Vec3 a, B3Vec3 b) {
+        int addr = internal_native_Cross_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_9 == null)
+            B3Vec3_TEMP_STATIC_GEN_9 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_9.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_9;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Cross(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Cross_addr(int a_addr, int b_addr);
+
+    public static B3Vec3 Lerp(B3Vec3 a, B3Vec3 b, float alpha) {
+        int addr = internal_native_Lerp_addr(a.native_address, b.native_address, alpha);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_10 == null)
+            B3Vec3_TEMP_STATIC_GEN_10 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_10.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_10;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr", "alpha"}, script = "var returnedJSObj = box3d.B3.prototype.Lerp(a_addr, b_addr, alpha);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Lerp_addr(int a_addr, int b_addr, float alpha);
+
+    public static B3Vec3 Blend2(float scalarA, B3Vec3 a, float scalarB, B3Vec3 b) {
+        int addr = internal_native_Blend2_addr(scalarA, a.native_address, scalarB, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_11 == null)
+            B3Vec3_TEMP_STATIC_GEN_11 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_11.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_11;
+    }
+
+    @org.teavm.jso.JSBody(params = {"scalarA", "a_addr", "scalarB", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Blend2(scalarA, a_addr, scalarB, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Blend2_addr(float scalarA, int a_addr, float scalarB, int b_addr);
+
+    public static B3Vec3 Abs(B3Vec3 value) {
+        int addr = internal_native_Abs_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_12 == null)
+            B3Vec3_TEMP_STATIC_GEN_12 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_12.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_12;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Abs(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Abs_addr(int value_addr);
+
+    public static B3Vec3 Sign(B3Vec3 value) {
+        int addr = internal_native_Sign_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_13 == null)
+            B3Vec3_TEMP_STATIC_GEN_13 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_13.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_13;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Sign(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Sign_addr(int value_addr);
+
+    public static B3Vec3 Min(B3Vec3 a, B3Vec3 b) {
+        int addr = internal_native_Min_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_14 == null)
+            B3Vec3_TEMP_STATIC_GEN_14 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_14.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_14;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Min(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Min_addr(int a_addr, int b_addr);
+
+    public static B3Vec3 Max(B3Vec3 a, B3Vec3 b) {
+        int addr = internal_native_Max_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_15 == null)
+            B3Vec3_TEMP_STATIC_GEN_15 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_15.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_15;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Max(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Max_addr(int a_addr, int b_addr);
+
+    public static B3Vec3 Clamp(B3Vec3 value, B3Vec3 lower, B3Vec3 upper) {
+        int addr = internal_native_Clamp_addr(value.native_address, lower.native_address, upper.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_16 == null)
+            B3Vec3_TEMP_STATIC_GEN_16 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_16.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_16;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr", "lower_addr", "upper_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Clamp(value_addr, lower_addr, upper_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Clamp_addr(int value_addr, int lower_addr, int upper_addr);
+
+    public static B3Vec3 SafeScale(B3Vec3 value) {
+        int addr = internal_native_SafeScale_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_17 == null)
+            B3Vec3_TEMP_STATIC_GEN_17 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_17.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_17;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.SafeScale(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_SafeScale_addr(int value_addr);
+
+    public static boolean IsNormalizedQuat(B3Quat value) {
+        return internal_native_IsNormalizedQuat(value.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.IsNormalizedQuat(value_addr);return returnedJSObj;")
+    public static native boolean internal_native_IsNormalizedQuat(int value_addr);
+
+    public static B3Vec3 RotateVector(B3Quat rotation, B3Vec3 value) {
+        int addr = internal_native_RotateVector_addr(rotation.native_address, value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_18 == null)
+            B3Vec3_TEMP_STATIC_GEN_18 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_18.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_18;
+    }
+
+    @org.teavm.jso.JSBody(params = {"rotation_addr", "value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.RotateVector(rotation_addr, value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_RotateVector_addr(int rotation_addr, int value_addr);
+
+    public static B3Vec3 InvRotateVector(B3Quat rotation, B3Vec3 value) {
+        int addr = internal_native_InvRotateVector_addr(rotation.native_address, value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_19 == null)
+            B3Vec3_TEMP_STATIC_GEN_19 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_19.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_19;
+    }
+
+    @org.teavm.jso.JSBody(params = {"rotation_addr", "value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvRotateVector(rotation_addr, value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvRotateVector_addr(int rotation_addr, int value_addr);
+
+    public static float DotQuat(B3Quat a, B3Quat b) {
+        return internal_native_DotQuat(a.native_address, b.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.DotQuat(a_addr, b_addr);return returnedJSObj;")
+    public static native float internal_native_DotQuat(int a_addr, int b_addr);
+
+    public static B3Quat MulQuat(B3Quat a, B3Quat b) {
+        int addr = internal_native_MulQuat_addr(a.native_address, b.native_address);
         if (addr == 0)
             return B3Quat.NULL;
         if (B3Quat_TEMP_STATIC_GEN_0 == null)
             B3Quat_TEMP_STATIC_GEN_0 = B3Quat.native_new();
         B3Quat_TEMP_STATIC_GEN_0.internal_reset(addr, false);
         return B3Quat_TEMP_STATIC_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulQuat(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulQuat_addr(int a_addr, int b_addr);
+
+    public static B3Quat InvMulQuat(B3Quat a, B3Quat b) {
+        int addr = internal_native_InvMulQuat_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Quat.NULL;
+        if (B3Quat_TEMP_STATIC_GEN_1 == null)
+            B3Quat_TEMP_STATIC_GEN_1 = B3Quat.native_new();
+        B3Quat_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3Quat_TEMP_STATIC_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvMulQuat(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvMulQuat_addr(int a_addr, int b_addr);
+
+    public static B3Quat Conjugate(B3Quat value) {
+        int addr = internal_native_Conjugate_addr(value.native_address);
+        if (addr == 0)
+            return B3Quat.NULL;
+        if (B3Quat_TEMP_STATIC_GEN_2 == null)
+            B3Quat_TEMP_STATIC_GEN_2 = B3Quat.native_new();
+        B3Quat_TEMP_STATIC_GEN_2.internal_reset(addr, false);
+        return B3Quat_TEMP_STATIC_GEN_2;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Conjugate(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Conjugate_addr(int value_addr);
+
+    public static B3Quat NegateQuat(B3Quat value) {
+        int addr = internal_native_NegateQuat_addr(value.native_address);
+        if (addr == 0)
+            return B3Quat.NULL;
+        if (B3Quat_TEMP_STATIC_GEN_3 == null)
+            B3Quat_TEMP_STATIC_GEN_3 = B3Quat.native_new();
+        B3Quat_TEMP_STATIC_GEN_3.internal_reset(addr, false);
+        return B3Quat_TEMP_STATIC_GEN_3;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.NegateQuat(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_NegateQuat_addr(int value_addr);
+
+    public static B3Quat NormalizeQuat(B3Quat value) {
+        int addr = internal_native_NormalizeQuat_addr(value.native_address);
+        if (addr == 0)
+            return B3Quat.NULL;
+        if (B3Quat_TEMP_STATIC_GEN_4 == null)
+            B3Quat_TEMP_STATIC_GEN_4 = B3Quat.native_new();
+        B3Quat_TEMP_STATIC_GEN_4.internal_reset(addr, false);
+        return B3Quat_TEMP_STATIC_GEN_4;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.NormalizeQuat(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_NormalizeQuat_addr(int value_addr);
+
+    public static B3Quat MakeQuatFromAxisAngle(B3Vec3 axis, float radians) {
+        int addr = internal_native_MakeQuatFromAxisAngle_addr(axis.native_address, radians);
+        if (addr == 0)
+            return B3Quat.NULL;
+        if (B3Quat_TEMP_STATIC_GEN_5 == null)
+            B3Quat_TEMP_STATIC_GEN_5 = B3Quat.native_new();
+        B3Quat_TEMP_STATIC_GEN_5.internal_reset(addr, false);
+        return B3Quat_TEMP_STATIC_GEN_5;
+    }
+
+    @org.teavm.jso.JSBody(params = {"axis_addr", "radians"}, script = "var returnedJSObj = box3d.B3.prototype.MakeQuatFromAxisAngle(axis_addr, radians);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MakeQuatFromAxisAngle_addr(int axis_addr, float radians);
+
+    public static B3AxisAngleResult GetAxisAngle(B3Quat value) {
+        int addr = internal_native_GetAxisAngle_addr(value.native_address);
+        if (addr == 0)
+            return B3AxisAngleResult.NULL;
+        if (B3AxisAngleResult_TEMP_STATIC_GEN_0 == null)
+            B3AxisAngleResult_TEMP_STATIC_GEN_0 = B3AxisAngleResult.native_new();
+        B3AxisAngleResult_TEMP_STATIC_GEN_0.internal_reset(addr, false);
+        return B3AxisAngleResult_TEMP_STATIC_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.GetAxisAngle(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetAxisAngle_addr(int value_addr);
+
+    public static float GetQuatAngle(B3Quat value) {
+        return internal_native_GetQuatAngle(value.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.GetQuatAngle(value_addr);return returnedJSObj;")
+    public static native float internal_native_GetQuatAngle(int value_addr);
+
+    public static float GetTwistAngle(B3Quat value) {
+        return internal_native_GetTwistAngle(value.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.GetTwistAngle(value_addr);return returnedJSObj;")
+    public static native float internal_native_GetTwistAngle(int value_addr);
+
+    public static float GetSwingAngle(B3Quat value) {
+        return internal_native_GetSwingAngle(value.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.GetSwingAngle(value_addr);return returnedJSObj;")
+    public static native float internal_native_GetSwingAngle(int value_addr);
+
+    public static B3Quat NLerp(B3Quat a, B3Quat b, float alpha) {
+        int addr = internal_native_NLerp_addr(a.native_address, b.native_address, alpha);
+        if (addr == 0)
+            return B3Quat.NULL;
+        if (B3Quat_TEMP_STATIC_GEN_6 == null)
+            B3Quat_TEMP_STATIC_GEN_6 = B3Quat.native_new();
+        B3Quat_TEMP_STATIC_GEN_6.internal_reset(addr, false);
+        return B3Quat_TEMP_STATIC_GEN_6;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr", "alpha"}, script = "var returnedJSObj = box3d.B3.prototype.NLerp(a_addr, b_addr, alpha);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_NLerp_addr(int a_addr, int b_addr, float alpha);
+
+    public static B3Transform MulTransforms(B3Transform a, B3Transform b) {
+        int addr = internal_native_MulTransforms_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Transform.NULL;
+        if (B3Transform_TEMP_STATIC_GEN_0 == null)
+            B3Transform_TEMP_STATIC_GEN_0 = B3Transform.native_new();
+        B3Transform_TEMP_STATIC_GEN_0.internal_reset(addr, false);
+        return B3Transform_TEMP_STATIC_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulTransforms(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulTransforms_addr(int a_addr, int b_addr);
+
+    public static B3Transform InvMulTransforms(B3Transform a, B3Transform b) {
+        int addr = internal_native_InvMulTransforms_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Transform.NULL;
+        if (B3Transform_TEMP_STATIC_GEN_1 == null)
+            B3Transform_TEMP_STATIC_GEN_1 = B3Transform.native_new();
+        B3Transform_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3Transform_TEMP_STATIC_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvMulTransforms(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvMulTransforms_addr(int a_addr, int b_addr);
+
+    public static B3Transform InvertTransform(B3Transform value) {
+        int addr = internal_native_InvertTransform_addr(value.native_address);
+        if (addr == 0)
+            return B3Transform.NULL;
+        if (B3Transform_TEMP_STATIC_GEN_2 == null)
+            B3Transform_TEMP_STATIC_GEN_2 = B3Transform.native_new();
+        B3Transform_TEMP_STATIC_GEN_2.internal_reset(addr, false);
+        return B3Transform_TEMP_STATIC_GEN_2;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvertTransform(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvertTransform_addr(int value_addr);
+
+    public static B3Vec3 TransformPoint(B3Transform transform, B3Vec3 point) {
+        int addr = internal_native_TransformPoint_addr(transform.native_address, point.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_20 == null)
+            B3Vec3_TEMP_STATIC_GEN_20 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_20.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_20;
+    }
+
+    @org.teavm.jso.JSBody(params = {"transform_addr", "point_addr"}, script = "var returnedJSObj = box3d.B3.prototype.TransformPoint(transform_addr, point_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_TransformPoint_addr(int transform_addr, int point_addr);
+
+    public static B3Vec3 InvTransformPoint(B3Transform transform, B3Vec3 point) {
+        int addr = internal_native_InvTransformPoint_addr(transform.native_address, point.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_21 == null)
+            B3Vec3_TEMP_STATIC_GEN_21 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_21.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_21;
+    }
+
+    @org.teavm.jso.JSBody(params = {"transform_addr", "point_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvTransformPoint(transform_addr, point_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvTransformPoint_addr(int transform_addr, int point_addr);
+
+    public static B3Vec3 ToPosition(B3Vec3 value) {
+        int addr = internal_native_ToPosition_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_22 == null)
+            B3Vec3_TEMP_STATIC_GEN_22 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_22.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_22;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.ToPosition(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_ToPosition_addr(int value_addr);
+
+    public static B3Vec3 ToVector(B3Vec3 value) {
+        int addr = internal_native_ToVector_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_23 == null)
+            B3Vec3_TEMP_STATIC_GEN_23 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_23.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_23;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.ToVector(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_ToVector_addr(int value_addr);
+
+    public static float RoundDownFloat(float value) {
+        return internal_native_RoundDownFloat(value);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value"}, script = "var returnedJSObj = box3d.B3.prototype.RoundDownFloat(value);return returnedJSObj;")
+    public static native float internal_native_RoundDownFloat(float value);
+
+    public static float RoundUpFloat(float value) {
+        return internal_native_RoundUpFloat(value);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value"}, script = "var returnedJSObj = box3d.B3.prototype.RoundUpFloat(value);return returnedJSObj;")
+    public static native float internal_native_RoundUpFloat(float value);
+
+    public static B3Vec3 SubPosition(B3Vec3 a, B3Vec3 b) {
+        int addr = internal_native_SubPosition_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_24 == null)
+            B3Vec3_TEMP_STATIC_GEN_24 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_24.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_24;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.SubPosition(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_SubPosition_addr(int a_addr, int b_addr);
+
+    public static B3Vec3 OffsetPosition(B3Vec3 position, B3Vec3 offset) {
+        int addr = internal_native_OffsetPosition_addr(position.native_address, offset.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_25 == null)
+            B3Vec3_TEMP_STATIC_GEN_25 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_25.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_25;
+    }
+
+    @org.teavm.jso.JSBody(params = {"position_addr", "offset_addr"}, script = "var returnedJSObj = box3d.B3.prototype.OffsetPosition(position_addr, offset_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_OffsetPosition_addr(int position_addr, int offset_addr);
+
+    public static B3Vec3 LerpPosition(B3Vec3 a, B3Vec3 b, float alpha) {
+        int addr = internal_native_LerpPosition_addr(a.native_address, b.native_address, alpha);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_26 == null)
+            B3Vec3_TEMP_STATIC_GEN_26 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_26.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_26;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr", "alpha"}, script = "var returnedJSObj = box3d.B3.prototype.LerpPosition(a_addr, b_addr, alpha);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_LerpPosition_addr(int a_addr, int b_addr, float alpha);
+
+    public static B3Vec3 TransformWorldPoint(B3Transform transform, B3Vec3 point) {
+        int addr = internal_native_TransformWorldPoint_addr(transform.native_address, point.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_27 == null)
+            B3Vec3_TEMP_STATIC_GEN_27 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_27.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_27;
+    }
+
+    @org.teavm.jso.JSBody(params = {"transform_addr", "point_addr"}, script = "var returnedJSObj = box3d.B3.prototype.TransformWorldPoint(transform_addr, point_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_TransformWorldPoint_addr(int transform_addr, int point_addr);
+
+    public static B3Vec3 InvTransformWorldPoint(B3Transform transform, B3Vec3 point) {
+        int addr = internal_native_InvTransformWorldPoint_addr(transform.native_address, point.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_28 == null)
+            B3Vec3_TEMP_STATIC_GEN_28 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_28.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_28;
+    }
+
+    @org.teavm.jso.JSBody(params = {"transform_addr", "point_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvTransformWorldPoint(transform_addr, point_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvTransformWorldPoint_addr(int transform_addr, int point_addr);
+
+    public static B3Transform MulWorldTransforms(B3Transform a, B3Transform b) {
+        int addr = internal_native_MulWorldTransforms_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Transform.NULL;
+        if (B3Transform_TEMP_STATIC_GEN_3 == null)
+            B3Transform_TEMP_STATIC_GEN_3 = B3Transform.native_new();
+        B3Transform_TEMP_STATIC_GEN_3.internal_reset(addr, false);
+        return B3Transform_TEMP_STATIC_GEN_3;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulWorldTransforms(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulWorldTransforms_addr(int a_addr, int b_addr);
+
+    public static B3Transform InvMulWorldTransforms(B3Transform a, B3Transform b) {
+        int addr = internal_native_InvMulWorldTransforms_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Transform.NULL;
+        if (B3Transform_TEMP_STATIC_GEN_4 == null)
+            B3Transform_TEMP_STATIC_GEN_4 = B3Transform.native_new();
+        B3Transform_TEMP_STATIC_GEN_4.internal_reset(addr, false);
+        return B3Transform_TEMP_STATIC_GEN_4;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvMulWorldTransforms(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvMulWorldTransforms_addr(int a_addr, int b_addr);
+
+    public static B3Transform ToRelativeTransform(B3Transform transform, B3Vec3 base) {
+        int addr = internal_native_ToRelativeTransform_addr(transform.native_address, base.native_address);
+        if (addr == 0)
+            return B3Transform.NULL;
+        if (B3Transform_TEMP_STATIC_GEN_5 == null)
+            B3Transform_TEMP_STATIC_GEN_5 = B3Transform.native_new();
+        B3Transform_TEMP_STATIC_GEN_5.internal_reset(addr, false);
+        return B3Transform_TEMP_STATIC_GEN_5;
+    }
+
+    @org.teavm.jso.JSBody(params = {"transform_addr", "base_addr"}, script = "var returnedJSObj = box3d.B3.prototype.ToRelativeTransform(transform_addr, base_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_ToRelativeTransform_addr(int transform_addr, int base_addr);
+
+    public static B3Transform MakeWorldTransform(B3Transform transform) {
+        int addr = internal_native_MakeWorldTransform_addr(transform.native_address);
+        if (addr == 0)
+            return B3Transform.NULL;
+        if (B3Transform_TEMP_STATIC_GEN_6 == null)
+            B3Transform_TEMP_STATIC_GEN_6 = B3Transform.native_new();
+        B3Transform_TEMP_STATIC_GEN_6.internal_reset(addr, false);
+        return B3Transform_TEMP_STATIC_GEN_6;
+    }
+
+    @org.teavm.jso.JSBody(params = {"transform_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MakeWorldTransform(transform_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MakeWorldTransform_addr(int transform_addr);
+
+    public static B3AABB OffsetAABB(B3AABB bounds, B3Vec3 origin) {
+        int addr = internal_native_OffsetAABB_addr(bounds.native_address, origin.native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_STATIC_GEN_0 == null)
+            B3AABB_TEMP_STATIC_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_STATIC_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_STATIC_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"bounds_addr", "origin_addr"}, script = "var returnedJSObj = box3d.B3.prototype.OffsetAABB(bounds_addr, origin_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_OffsetAABB_addr(int bounds_addr, int origin_addr);
+
+    public static float Determinant(B3Matrix3 matrix) {
+        return internal_native_Determinant(matrix.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"matrix_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Determinant(matrix_addr);return returnedJSObj;")
+    public static native float internal_native_Determinant(int matrix_addr);
+
+    public static B3Vec3 MulMatrixVector(B3Matrix3 matrix, B3Vec3 value) {
+        int addr = internal_native_MulMatrixVector_addr(matrix.native_address, value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_29 == null)
+            B3Vec3_TEMP_STATIC_GEN_29 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_29.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_29;
+    }
+
+    @org.teavm.jso.JSBody(params = {"matrix_addr", "value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulMatrixVector(matrix_addr, value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulMatrixVector_addr(int matrix_addr, int value_addr);
+
+    public static B3Matrix3 NegateMatrix3(B3Matrix3 value) {
+        int addr = internal_native_NegateMatrix3_addr(value.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_0 == null)
+            B3Matrix3_TEMP_STATIC_GEN_0 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_0.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.NegateMatrix3(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_NegateMatrix3_addr(int value_addr);
+
+    public static B3Matrix3 AddMatrix3(B3Matrix3 a, B3Matrix3 b) {
+        int addr = internal_native_AddMatrix3_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_1 == null)
+            B3Matrix3_TEMP_STATIC_GEN_1 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AddMatrix3(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_AddMatrix3_addr(int a_addr, int b_addr);
+
+    public static B3Matrix3 SubMatrix3(B3Matrix3 a, B3Matrix3 b) {
+        int addr = internal_native_SubMatrix3_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_2 == null)
+            B3Matrix3_TEMP_STATIC_GEN_2 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_2.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_2;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.SubMatrix3(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_SubMatrix3_addr(int a_addr, int b_addr);
+
+    public static B3Matrix3 MulScalarMatrix3(float scalar, B3Matrix3 value) {
+        int addr = internal_native_MulScalarMatrix3_addr(scalar, value.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_3 == null)
+            B3Matrix3_TEMP_STATIC_GEN_3 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_3.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_3;
+    }
+
+    @org.teavm.jso.JSBody(params = {"scalar", "value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulScalarMatrix3(scalar, value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulScalarMatrix3_addr(float scalar, int value_addr);
+
+    public static B3Matrix3 MulMatrix3(B3Matrix3 a, B3Matrix3 b) {
+        int addr = internal_native_MulMatrix3_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_4 == null)
+            B3Matrix3_TEMP_STATIC_GEN_4 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_4.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_4;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MulMatrix3(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MulMatrix3_addr(int a_addr, int b_addr);
+
+    public static B3Matrix3 Transpose(B3Matrix3 value) {
+        int addr = internal_native_Transpose_addr(value.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_5 == null)
+            B3Matrix3_TEMP_STATIC_GEN_5 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_5.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_5;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Transpose(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Transpose_addr(int value_addr);
+
+    public static B3Matrix3 InvertMatrix(B3Matrix3 value) {
+        int addr = internal_native_InvertMatrix_addr(value.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_6 == null)
+            B3Matrix3_TEMP_STATIC_GEN_6 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_6.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_6;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvertMatrix(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvertMatrix_addr(int value_addr);
+
+    public static B3Vec3 Solve3(B3Matrix3 matrix, B3Vec3 value) {
+        int addr = internal_native_Solve3_addr(matrix.native_address, value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_30 == null)
+            B3Vec3_TEMP_STATIC_GEN_30 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_30.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_30;
+    }
+
+    @org.teavm.jso.JSBody(params = {"matrix_addr", "value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Solve3(matrix_addr, value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_Solve3_addr(int matrix_addr, int value_addr);
+
+    public static B3Matrix3 InvertTranspose(B3Matrix3 value) {
+        int addr = internal_native_InvertTranspose_addr(value.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_7 == null)
+            B3Matrix3_TEMP_STATIC_GEN_7 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_7.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_7;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.InvertTranspose(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_InvertTranspose_addr(int value_addr);
+
+    public static B3Matrix3 AbsMatrix3(B3Matrix3 value) {
+        int addr = internal_native_AbsMatrix3_addr(value.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_8 == null)
+            B3Matrix3_TEMP_STATIC_GEN_8 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_8.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_8;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AbsMatrix3(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_AbsMatrix3_addr(int value_addr);
+
+    public static B3Matrix3 MakeMatrixFromQuatInline(B3Quat value) {
+        int addr = internal_native_MakeMatrixFromQuatInline_addr(value.native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_STATIC_GEN_9 == null)
+            B3Matrix3_TEMP_STATIC_GEN_9 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_9.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_9;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MakeMatrixFromQuatInline(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MakeMatrixFromQuatInline_addr(int value_addr);
+
+    public static B3AABB MakeAABB(B3Vec3Array points, int count, float radius) {
+        int addr = internal_native_MakeAABB_addr(points.native_address, count, radius);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_STATIC_GEN_1 == null)
+            B3AABB_TEMP_STATIC_GEN_1 = B3AABB.native_new();
+        B3AABB_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3AABB_TEMP_STATIC_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"points_addr", "count", "radius"}, script = "var returnedJSObj = box3d.B3.prototype.MakeAABB(points_addr, count, radius);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_MakeAABB_addr(int points_addr, int count, float radius);
+
+    public static boolean AABBContains(B3AABB a, B3AABB b) {
+        return internal_native_AABBContains(a.native_address, b.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AABBContains(a_addr, b_addr);return returnedJSObj;")
+    public static native boolean internal_native_AABBContains(int a_addr, int b_addr);
+
+    public static float AABBArea(B3AABB value) {
+        return internal_native_AABBArea(value.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AABBArea(value_addr);return returnedJSObj;")
+    public static native float internal_native_AABBArea(int value_addr);
+
+    public static B3Vec3 AABBCenter(B3AABB value) {
+        int addr = internal_native_AABBCenter_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_31 == null)
+            B3Vec3_TEMP_STATIC_GEN_31 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_31.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_31;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AABBCenter(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_AABBCenter_addr(int value_addr);
+
+    public static B3Vec3 AABBExtents(B3AABB value) {
+        int addr = internal_native_AABBExtents_addr(value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_32 == null)
+            B3Vec3_TEMP_STATIC_GEN_32 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_32.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_32;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AABBExtents(value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_AABBExtents_addr(int value_addr);
+
+    public static B3AABB AABBUnion(B3AABB a, B3AABB b) {
+        int addr = internal_native_AABBUnion_addr(a.native_address, b.native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_STATIC_GEN_2 == null)
+            B3AABB_TEMP_STATIC_GEN_2 = B3AABB.native_new();
+        B3AABB_TEMP_STATIC_GEN_2.internal_reset(addr, false);
+        return B3AABB_TEMP_STATIC_GEN_2;
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AABBUnion(a_addr, b_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_AABBUnion_addr(int a_addr, int b_addr);
+
+    public static B3AABB AABBInflate(B3AABB value, float extension) {
+        int addr = internal_native_AABBInflate_addr(value.native_address, extension);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_STATIC_GEN_3 == null)
+            B3AABB_TEMP_STATIC_GEN_3 = B3AABB.native_new();
+        B3AABB_TEMP_STATIC_GEN_3.internal_reset(addr, false);
+        return B3AABB_TEMP_STATIC_GEN_3;
+    }
+
+    @org.teavm.jso.JSBody(params = {"value_addr", "extension"}, script = "var returnedJSObj = box3d.B3.prototype.AABBInflate(value_addr, extension);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_AABBInflate_addr(int value_addr, float extension);
+
+    public static boolean AABBOverlaps(B3AABB a, B3AABB b) {
+        return internal_native_AABBOverlaps(a.native_address, b.native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"a_addr", "b_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AABBOverlaps(a_addr, b_addr);return returnedJSObj;")
+    public static native boolean internal_native_AABBOverlaps(int a_addr, int b_addr);
+
+    public static B3AABB AABBTransform(B3Transform transform, B3AABB value) {
+        int addr = internal_native_AABBTransform_addr(transform.native_address, value.native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_STATIC_GEN_4 == null)
+            B3AABB_TEMP_STATIC_GEN_4 = B3AABB.native_new();
+        B3AABB_TEMP_STATIC_GEN_4.internal_reset(addr, false);
+        return B3AABB_TEMP_STATIC_GEN_4;
+    }
+
+    @org.teavm.jso.JSBody(params = {"transform_addr", "value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.AABBTransform(transform_addr, value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_AABBTransform_addr(int transform_addr, int value_addr);
+
+    public static B3Vec3 ClosestPointToAABB(B3Vec3 point, B3AABB value) {
+        int addr = internal_native_ClosestPointToAABB_addr(point.native_address, value.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_33 == null)
+            B3Vec3_TEMP_STATIC_GEN_33 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_33.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_33;
+    }
+
+    @org.teavm.jso.JSBody(params = {"point_addr", "value_addr"}, script = "var returnedJSObj = box3d.B3.prototype.ClosestPointToAABB(point_addr, value_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_ClosestPointToAABB_addr(int point_addr, int value_addr);
+
+    public static int MakeDebugColor(int rgb, int material) {
+        return internal_native_MakeDebugColor(rgb, material);
+    }
+
+    @org.teavm.jso.JSBody(params = {"rgb", "material"}, script = "var returnedJSObj = box3d.B3.prototype.MakeDebugColor(rgb, material);return returnedJSObj;")
+    public static native int internal_native_MakeDebugColor(int rgb, int material);
+
+    public static B3Quat MakeQuatFromMatrix(B3Matrix3 matrix) {
+        int addr = internal_native_MakeQuatFromMatrix_addr(matrix.native_address);
+        if (addr == 0)
+            return B3Quat.NULL;
+        if (B3Quat_TEMP_STATIC_GEN_7 == null)
+            B3Quat_TEMP_STATIC_GEN_7 = B3Quat.native_new();
+        B3Quat_TEMP_STATIC_GEN_7.internal_reset(addr, false);
+        return B3Quat_TEMP_STATIC_GEN_7;
     }
 
     @org.teavm.jso.JSBody(params = {"matrix_addr"}, script = "var returnedJSObj = box3d.B3.prototype.MakeQuatFromMatrix(matrix_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
@@ -89,10 +1267,10 @@ public final class B3 extends NativeObject {
         int addr = internal_native_Steiner_addr(mass, origin.native_address);
         if (addr == 0)
             return B3Matrix3.NULL;
-        if (B3Matrix3_TEMP_STATIC_GEN_0 == null)
-            B3Matrix3_TEMP_STATIC_GEN_0 = B3Matrix3.native_new();
-        B3Matrix3_TEMP_STATIC_GEN_0.internal_reset(addr, false);
-        return B3Matrix3_TEMP_STATIC_GEN_0;
+        if (B3Matrix3_TEMP_STATIC_GEN_10 == null)
+            B3Matrix3_TEMP_STATIC_GEN_10 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_STATIC_GEN_10.internal_reset(addr, false);
+        return B3Matrix3_TEMP_STATIC_GEN_10;
     }
 
     @org.teavm.jso.JSBody(params = {"mass", "origin_addr"}, script = "var returnedJSObj = box3d.B3.prototype.Steiner(mass, origin_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
@@ -102,10 +1280,10 @@ public final class B3 extends NativeObject {
         int addr = internal_native_PointToSegmentDistance_addr(a.native_address, b.native_address, q.native_address);
         if (addr == 0)
             return B3Vec3.NULL;
-        if (B3Vec3_TEMP_STATIC_GEN_0 == null)
-            B3Vec3_TEMP_STATIC_GEN_0 = B3Vec3.native_new();
-        B3Vec3_TEMP_STATIC_GEN_0.internal_reset(addr, false);
-        return B3Vec3_TEMP_STATIC_GEN_0;
+        if (B3Vec3_TEMP_STATIC_GEN_34 == null)
+            B3Vec3_TEMP_STATIC_GEN_34 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_34.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_34;
     }
 
     @org.teavm.jso.JSBody(params = {"a_addr", "b_addr", "q_addr"}, script = "var returnedJSObj = box3d.B3.prototype.PointToSegmentDistance(a_addr, b_addr, q_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")

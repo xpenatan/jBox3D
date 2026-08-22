@@ -56,6 +56,8 @@ public final class B3Collision extends NativeObject {
 
     static private B3DistanceOutput B3DistanceOutput_TEMP_STATIC_GEN_0;
 
+    static private B3DistanceOutput B3DistanceOutput_TEMP_STATIC_GEN_1;
+
     static private B3CastOutput B3CastOutput_TEMP_STATIC_GEN_13;
 
     static private B3TOIOutput B3TOIOutput_TEMP_STATIC_GEN_0;
@@ -63,6 +65,10 @@ public final class B3Collision extends NativeObject {
     static private B3PlaneSolverResult B3PlaneSolverResult_TEMP_STATIC_GEN_0;
 
     static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_0;
+
+    static private B3PlaneSolverResult B3PlaneSolverResult_TEMP_STATIC_GEN_1;
+
+    static private B3Vec3 B3Vec3_TEMP_STATIC_GEN_1;
 
     static public final B3Collision NULL = B3Collision.native_new();
 
@@ -458,6 +464,18 @@ public final class B3Collision extends NativeObject {
     @org.teavm.jso.JSBody(params = {"capacity", "hullA_addr", "sphereB_addr", "transformBtoA_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideHullAndSphere(capacity, hullA_addr, sphereB_addr, transformBtoA_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_CollideHullAndSphere_addr(int capacity, int hullA_addr, int sphereB_addr, int transformBtoA_addr);
 
+    public static B3LocalManifold CollideHullAndSphereWithCache(int capacity, B3Hull hullA, B3Sphere sphereB, B3Transform transformBtoA, B3SimplexCache cache) {
+        int addr = internal_native_CollideHullAndSphereWithCache_addr(capacity, hullA.native_address, sphereB.native_address, transformBtoA.native_address, cache.native_address);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    @org.teavm.jso.JSBody(params = {"capacity", "hullA_addr", "sphereB_addr", "transformBtoA_addr", "cache_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideHullAndSphereWithCache(capacity, hullA_addr, sphereB_addr, transformBtoA_addr, cache_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_CollideHullAndSphereWithCache_addr(int capacity, int hullA_addr, int sphereB_addr, int transformBtoA_addr, int cache_addr);
+
     public static B3LocalManifold CollideCapsules(int capacity, B3Capsule capsuleA, B3Capsule capsuleB, B3Transform transformBtoA) {
         int addr = internal_native_CollideCapsules_addr(capacity, capsuleA.native_address, capsuleB.native_address, transformBtoA.native_address);
         if (addr == 0)
@@ -482,6 +500,18 @@ public final class B3Collision extends NativeObject {
     @org.teavm.jso.JSBody(params = {"capacity", "hullA_addr", "capsuleB_addr", "transformBtoA_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideHullAndCapsule(capacity, hullA_addr, capsuleB_addr, transformBtoA_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_CollideHullAndCapsule_addr(int capacity, int hullA_addr, int capsuleB_addr, int transformBtoA_addr);
 
+    public static B3LocalManifold CollideHullAndCapsuleWithCache(int capacity, B3Hull hullA, B3Capsule capsuleB, B3Transform transformBtoA, B3SimplexCache cache) {
+        int addr = internal_native_CollideHullAndCapsuleWithCache_addr(capacity, hullA.native_address, capsuleB.native_address, transformBtoA.native_address, cache.native_address);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    @org.teavm.jso.JSBody(params = {"capacity", "hullA_addr", "capsuleB_addr", "transformBtoA_addr", "cache_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideHullAndCapsuleWithCache(capacity, hullA_addr, capsuleB_addr, transformBtoA_addr, cache_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_CollideHullAndCapsuleWithCache_addr(int capacity, int hullA_addr, int capsuleB_addr, int transformBtoA_addr, int cache_addr);
+
     public static B3LocalManifold CollideHulls(int capacity, B3Hull hullA, B3Hull hullB, B3Transform transformBtoA) {
         int addr = internal_native_CollideHulls_addr(capacity, hullA.native_address, hullB.native_address, transformBtoA.native_address);
         if (addr == 0)
@@ -493,6 +523,18 @@ public final class B3Collision extends NativeObject {
 
     @org.teavm.jso.JSBody(params = {"capacity", "hullA_addr", "hullB_addr", "transformBtoA_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideHulls(capacity, hullA_addr, hullB_addr, transformBtoA_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_CollideHulls_addr(int capacity, int hullA_addr, int hullB_addr, int transformBtoA_addr);
+
+    public static B3LocalManifold CollideHullsWithCache(int capacity, B3Hull hullA, B3Hull hullB, B3Transform transformBtoA, B3SATCache cache) {
+        int addr = internal_native_CollideHullsWithCache_addr(capacity, hullA.native_address, hullB.native_address, transformBtoA.native_address, cache.native_address);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    @org.teavm.jso.JSBody(params = {"capacity", "hullA_addr", "hullB_addr", "transformBtoA_addr", "cache_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideHullsWithCache(capacity, hullA_addr, hullB_addr, transformBtoA_addr, cache_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_CollideHullsWithCache_addr(int capacity, int hullA_addr, int hullB_addr, int transformBtoA_addr, int cache_addr);
 
     public static B3LocalManifold CollideTriangleAndSphere(int capacity, B3Vec3Array triangleA, B3Sphere sphereB) {
         int addr = internal_native_CollideTriangleAndSphere_addr(capacity, triangleA.native_address, sphereB.native_address);
@@ -518,6 +560,18 @@ public final class B3Collision extends NativeObject {
     @org.teavm.jso.JSBody(params = {"capacity", "triangleA_addr", "capsuleB_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideTriangleAndCapsule(capacity, triangleA_addr, capsuleB_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_CollideTriangleAndCapsule_addr(int capacity, int triangleA_addr, int capsuleB_addr);
 
+    public static B3LocalManifold CollideTriangleAndCapsuleWithCache(int capacity, B3Vec3Array triangleA, B3Capsule capsuleB, B3SimplexCache cache) {
+        int addr = internal_native_CollideTriangleAndCapsuleWithCache_addr(capacity, triangleA.native_address, capsuleB.native_address, cache.native_address);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    @org.teavm.jso.JSBody(params = {"capacity", "triangleA_addr", "capsuleB_addr", "cache_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideTriangleAndCapsuleWithCache(capacity, triangleA_addr, capsuleB_addr, cache_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_CollideTriangleAndCapsuleWithCache_addr(int capacity, int triangleA_addr, int capsuleB_addr, int cache_addr);
+
     public static B3LocalManifold CollideTriangleAndHull(int capacity, B3Vec3Array triangleA, int triangleFlags, B3Hull hullB, boolean enableSpeculative) {
         int addr = internal_native_CollideTriangleAndHull_addr(capacity, triangleA.native_address, triangleFlags, hullB.native_address, enableSpeculative);
         if (addr == 0)
@@ -529,6 +583,18 @@ public final class B3Collision extends NativeObject {
 
     @org.teavm.jso.JSBody(params = {"capacity", "triangleA_addr", "triangleFlags", "hullB_addr", "enableSpeculative"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideTriangleAndHull(capacity, triangleA_addr, triangleFlags, hullB_addr, enableSpeculative);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_CollideTriangleAndHull_addr(int capacity, int triangleA_addr, int triangleFlags, int hullB_addr, boolean enableSpeculative);
+
+    public static B3LocalManifold CollideTriangleAndHullWithCache(int capacity, B3Vec3Array triangleA, int triangleFlags, B3Hull hullB, B3SATCache cache, boolean enableSpeculative) {
+        int addr = internal_native_CollideTriangleAndHullWithCache_addr(capacity, triangleA.native_address, triangleFlags, hullB.native_address, cache.native_address, enableSpeculative);
+        if (addr == 0)
+            return B3LocalManifold.NULL;
+        B3LocalManifold B3LocalManifold_NEW = B3LocalManifold.native_new();
+        B3LocalManifold_NEW.internal_reset(addr, true);
+        return B3LocalManifold_NEW;
+    }
+
+    @org.teavm.jso.JSBody(params = {"capacity", "triangleA_addr", "triangleFlags", "hullB_addr", "cache_addr", "enableSpeculative"}, script = "var returnedJSObj = box3d.B3Collision.prototype.CollideTriangleAndHullWithCache(capacity, triangleA_addr, triangleFlags, hullB_addr, cache_addr, enableSpeculative);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_CollideTriangleAndHullWithCache_addr(int capacity, int triangleA_addr, int triangleFlags, int hullB_addr, int cache_addr, boolean enableSpeculative);
 
     public static B3DistanceOutput ShapeDistance(B3ShapeProxy proxyA, B3ShapeProxy proxyB, B3Transform transformBtoA, boolean useRadii) {
         int addr = internal_native_ShapeDistance_addr(proxyA.native_address, proxyB.native_address, transformBtoA.native_address, useRadii);
@@ -542,6 +608,19 @@ public final class B3Collision extends NativeObject {
 
     @org.teavm.jso.JSBody(params = {"proxyA_addr", "proxyB_addr", "transformBtoA_addr", "useRadii"}, script = "var returnedJSObj = box3d.B3Collision.prototype.ShapeDistance(proxyA_addr, proxyB_addr, transformBtoA_addr, useRadii);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_ShapeDistance_addr(int proxyA_addr, int proxyB_addr, int transformBtoA_addr, boolean useRadii);
+
+    public static B3DistanceOutput ShapeDistanceWithCache(B3ShapeProxy proxyA, B3ShapeProxy proxyB, B3Transform transformBtoA, boolean useRadii, B3SimplexCache cache, B3SimplexArray simplexes) {
+        int addr = internal_native_ShapeDistanceWithCache_addr(proxyA.native_address, proxyB.native_address, transformBtoA.native_address, useRadii, cache.native_address, simplexes.native_address);
+        if (addr == 0)
+            return B3DistanceOutput.NULL;
+        if (B3DistanceOutput_TEMP_STATIC_GEN_1 == null)
+            B3DistanceOutput_TEMP_STATIC_GEN_1 = B3DistanceOutput.native_new();
+        B3DistanceOutput_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3DistanceOutput_TEMP_STATIC_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"proxyA_addr", "proxyB_addr", "transformBtoA_addr", "useRadii", "cache_addr", "simplexes_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.ShapeDistanceWithCache(proxyA_addr, proxyB_addr, transformBtoA_addr, useRadii, cache_addr, simplexes_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_ShapeDistanceWithCache_addr(int proxyA_addr, int proxyB_addr, int transformBtoA_addr, boolean useRadii, int cache_addr, int simplexes_addr);
 
     public static B3CastOutput ShapeCast(B3ShapeProxy proxyA, B3ShapeProxy proxyB, B3Transform transformBtoA, B3Vec3 translationB, float maxFraction, boolean canEncroach) {
         int addr = internal_native_ShapeCast_addr(proxyA.native_address, proxyB.native_address, transformBtoA.native_address, translationB.native_address, maxFraction, canEncroach);
@@ -594,4 +673,30 @@ public final class B3Collision extends NativeObject {
 
     @org.teavm.jso.JSBody(params = {"vector_addr", "collision_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.ClipVectorToMoverPlanes(vector_addr, collision_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_ClipVectorToMoverPlanes_addr(int vector_addr, int collision_addr);
+
+    public static B3PlaneSolverResult SolvePlanes(B3Vec3 targetDelta, B3CollisionPlaneArray planes) {
+        int addr = internal_native_SolvePlanes_addr(targetDelta.native_address, planes.native_address);
+        if (addr == 0)
+            return B3PlaneSolverResult.NULL;
+        if (B3PlaneSolverResult_TEMP_STATIC_GEN_1 == null)
+            B3PlaneSolverResult_TEMP_STATIC_GEN_1 = B3PlaneSolverResult.native_new();
+        B3PlaneSolverResult_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3PlaneSolverResult_TEMP_STATIC_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"targetDelta_addr", "planes_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.SolvePlanes(targetDelta_addr, planes_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_SolvePlanes_addr(int targetDelta_addr, int planes_addr);
+
+    public static B3Vec3 ClipVector(B3Vec3 vector, B3CollisionPlaneArray planes) {
+        int addr = internal_native_ClipVector_addr(vector.native_address, planes.native_address);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_STATIC_GEN_1 == null)
+            B3Vec3_TEMP_STATIC_GEN_1 = B3Vec3.native_new();
+        B3Vec3_TEMP_STATIC_GEN_1.internal_reset(addr, false);
+        return B3Vec3_TEMP_STATIC_GEN_1;
+    }
+
+    @org.teavm.jso.JSBody(params = {"vector_addr", "planes_addr"}, script = "var returnedJSObj = box3d.B3Collision.prototype.ClipVector(vector_addr, planes_addr);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_ClipVector_addr(int vector_addr, int planes_addr);
 }

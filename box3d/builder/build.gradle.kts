@@ -2,6 +2,7 @@ import com.github.xpenatan.jParser.builder.targets.AndroidTarget
 import com.github.xpenatan.jParser.builder.targets.SourceLanguage
 import com.github.xpenatan.jParser.gradle.JParserTargets
 import java.io.File
+import java.security.MessageDigest
 
 plugins {
     id("java-library")
@@ -24,6 +25,84 @@ val box3dDumpSource = File(box3dCustomSourceDir, "box3d_dump.c")
 val box3dWrapperSource = File(box3dCustomSourceDir, "jBox3D.cpp")
 val box3dIdlSource = file("src/main/cpp/box3d.idl")
 
+fun patchGeneratedTaskSchedulerWrappers() {
+    val generatedRoots = listOf(
+        file("../core/src/main/java"),
+        file("../shared/jni/src/main/java"),
+        file("../desktop/ffm/src/main/java"),
+        file("../shared/c/src/main/java"),
+        file("../web/wasm/src/main/java/gen/web")
+    )
+    val schedulerFiles = generatedRoots
+        .filter(File::isDirectory)
+        .flatMap { root -> root.walkTopDown().filter { it.name == "B3TaskSchedulerEm.java" }.toList() }
+
+    schedulerFiles.forEach { schedulerFile ->
+        var generated = schedulerFile.readText()
+        if(generated.contains("taskWrappers")) {
+            return@forEach
+        }
+
+        val classDeclaration = "public class B3TaskSchedulerEm extends NativeObject {"
+        check(generated.contains(classDeclaration)) {
+            "The generated task scheduler class declaration changed in ${schedulerFile.normalizedPath()}"
+        }
+        generated = generated.replace(
+            classDeclaration,
+            "$classDeclaration\n\n" +
+                "    private final java.util.Map<Long, B3Task> taskWrappers = " +
+                "java.util.Collections.synchronizedMap(new java.util.HashMap<>());"
+        )
+        generated = generated.replace(
+            Regex("""(?m)^\s*static private B3Task B3Task_TEMP_STATIC_GEN_[01];\r?\n(?:\r?\n)?"""),
+            ""
+        )
+
+        val enqueuePattern = Regex(
+            """(?ms)^    private void internal_Enqueue\((long|int) task_addr, (String taskName_addr|java\.lang\.foreign\.MemorySegment taskName_addr_seg)\) \{.*?^    \}"""
+        )
+        val enqueueMatch = enqueuePattern.find(generated)
+            ?: error("The generated Enqueue callback changed in ${schedulerFile.normalizedPath()}")
+        val addressType = enqueueMatch.groupValues[1]
+        val taskNameParameter = enqueueMatch.groupValues[2]
+        val taskNameConversion = if(taskNameParameter.endsWith("taskName_addr_seg")) {
+            "        String taskName_addr = taskName_addr_seg.reinterpret(Long.MAX_VALUE).getString(0);\n"
+        }
+        else {
+            ""
+        }
+        generated = generated.replaceRange(
+            enqueueMatch.range,
+            "    private void internal_Enqueue($addressType task_addr, $taskNameParameter) {\n" +
+                taskNameConversion +
+                "        B3Task task = B3Task.native_new();\n" +
+                "        task.internal_reset(task_addr, false);\n" +
+                "        taskWrappers.put((long)task_addr, task);\n" +
+                "        Enqueue(task, taskName_addr);\n" +
+                "    }"
+        )
+
+        val finishPattern = Regex(
+            """(?ms)^    private void internal_Finish\((long|int) task_addr\) \{.*?^    \}"""
+        )
+        val finishMatch = finishPattern.find(generated)
+            ?: error("The generated Finish callback changed in ${schedulerFile.normalizedPath()}")
+        val finishAddressType = finishMatch.groupValues[1]
+        generated = generated.replaceRange(
+            finishMatch.range,
+            "    private void internal_Finish($finishAddressType task_addr) {\n" +
+                "        B3Task task = taskWrappers.remove((long)task_addr);\n" +
+                "        if (task == null) {\n" +
+                "            task = B3Task.native_new();\n" +
+                "            task.internal_reset(task_addr, false);\n" +
+                "        }\n" +
+                "        Finish(task);\n" +
+                "    }"
+        )
+        schedulerFile.writeText(generated)
+    }
+}
+
 val verifyBox3dApiCoverage = tasks.register("verifyBox3dApiCoverage") {
     group = "verification"
     description = "Fails when a public Box3D C API has no WebIDL-reachable native wrapper."
@@ -40,6 +119,30 @@ val verifyBox3dApiCoverage = tasks.register("verifyBox3dApiCoverage") {
             .toSortedSet()
         check(publicApis.isNotEmpty()) {
             "No B3_API declarations were found under ${box3dIncludeDir.normalizedPath()}"
+        }
+
+        val normalizedApiSignatures = File(box3dIncludeDir, "box3d")
+            .walkTopDown()
+            .filter { it.isFile && it.extension == "h" }
+            .flatMap { header ->
+                Regex("""(?ms)^\s*B3_API\s+.*?\);""").findAll(header.readText()).map { match ->
+                    match.value.replace(Regex("""\s+"""), " ").trim()
+                }
+            }
+            .sorted()
+            .toList()
+        check(normalizedApiSignatures.size == publicApis.size) {
+            "Parsed ${normalizedApiSignatures.size} public signatures for ${publicApis.size} API names"
+        }
+        val publicApiFingerprint = MessageDigest.getInstance("SHA-256")
+            .digest(normalizedApiSignatures.joinToString("\n").toByteArray())
+            .joinToString("") { byte -> "%02x".format(byte) }
+        val auditedPublicApiFingerprint = "7f3e6175ffb7268c75b7d64e03482c10a77267c804e236f89ebe349234cdbebb"
+        check(publicApiFingerprint == auditedPublicApiFingerprint) {
+            "The upstream Box3D public API signatures changed.\n" +
+                "Expected audited fingerprint: $auditedPublicApiFingerprint\n" +
+                "Current fingerprint:          $publicApiFingerprint\n" +
+                "Audit the changed signatures, update the wrapper/WebIDL, and then update this fingerprint."
         }
 
         val wrapperImplementation = box3dWrapperSource.readText()
@@ -112,8 +215,104 @@ val verifyBox3dApiCoverage = tasks.register("verifyBox3dApiCoverage") {
                 notIdlReachable.joinToString("\n")
         }
 
+
+        val publicInlineApis = File(box3dIncludeDir, "box3d")
+            .walkTopDown()
+            .filter { it.isFile && it.extension == "h" }
+            .flatMap { header ->
+                Regex("""(?m)^\s*B3_(?:FORCE_)?INLINE\s+[^\n{;]*?\b(b3[A-Za-z0-9_]+)\s*\(""")
+                    .findAll(header.readText())
+                    .map { match -> match.groupValues[1] }
+            }
+            .toSortedSet()
+        val inlineWithoutCallSite = publicInlineApis.filter { inlineApi ->
+            !Regex("""\b${Regex.escape(inlineApi)}\s*\(""").containsMatchIn(wrapperImplementation)
+        }
+        check(inlineWithoutCallSite.isEmpty()) {
+            "${inlineWithoutCallSite.size} public inline Box3D APIs have no wrapper call site:\n" +
+                inlineWithoutCallSite.joinToString("\n")
+        }
+        val inlineNotIdlReachable = publicInlineApis.filter { inlineApi ->
+            Regex("""\b${Regex.escape(inlineApi)}\s*\(""").findAll(wrapperImplementation).none { call ->
+                val wrapperMethod = wrapperMethods.lastOrNull { method -> method.range.first <= call.range.first }
+                wrapperMethod != null && isIdlExposed(wrapperMethod.groupValues[1], wrapperMethod.groupValues[2])
+            }
+        }
+        check(inlineNotIdlReachable.isEmpty()) {
+            "${inlineNotIdlReachable.size} public inline Box3D APIs are not reachable through WebIDL:\n" +
+                inlineNotIdlReachable.joinToString("\n")
+        }
+
+        val enumEntries = File(box3dIncludeDir, "box3d")
+            .walkTopDown()
+            .filter { it.isFile && it.extension == "h" }
+            .flatMap { header ->
+                Regex("""(?s)typedef\s+enum(?:\s+b3[A-Za-z0-9_]+)?\s*\{(.*?)\}\s*b3[A-Za-z0-9_]+\s*;""")
+                    .findAll(header.readText())
+                    .flatMap { enumBlock ->
+                        val uncommented = enumBlock.groupValues[1]
+                            .replace(Regex("""(?s)/\*.*?\*/"""), "")
+                            .replace(Regex("""(?m)//.*$"""), "")
+                        Regex("""\b(b3_[A-Za-z0-9_]+)\b\s*(?:=[^,]+)?(?:,|$)""")
+                            .findAll(uncommented)
+                            .map { entry -> entry.groupValues[1] }
+                    }
+            }
+            .toSortedSet()
+        val enumInterface = idlInterfaces["B3Enums"] ?: error("B3Enums is missing from WebIDL")
+        val missingEnumBindings = enumEntries.filter { enumEntry ->
+            val unprefixed = enumEntry.removePrefix("b3_")
+            val methodName = unprefixed.replaceFirstChar { character -> character.uppercase() }
+            !Regex("""\b${Regex.escape(enumEntry)}\b""").containsMatchIn(wrapperImplementation) ||
+                !Regex("""\b${Regex.escape(methodName)}\s*\(""").containsMatchIn(enumInterface)
+        }
+        check(missingEnumBindings.isEmpty()) {
+            "${missingEnumBindings.size} public Box3D enum values are not exposed by B3Enums:\n" +
+                missingEnumBindings.joinToString("\n")
+        }
+
+        val requiredConstantAccessors = setOf(
+            "ValidationEnabled", "Pi", "DegreesToRadians", "RadiansToDegrees", "MinimumScale", "Huge", "MaximumWorkers",
+            "MaximumTasks", "GraphColorCount", "ContactManifoldCountBuckets", "LinearSlop",
+            "MinimumCapsuleLength", "MinimumFrictionWeight", "OverlapSlop", "MaximumWorlds",
+            "MaximumRotation", "SpeculativeDistance", "MeshRestOffset", "ContactRecycleDistance",
+            "ContactRecycleAngularDistance", "MaximumAABBMargin", "AABBMarginFraction", "TimeToSleep",
+            "MaximumManifoldPoints", "GyroscopicIterations", "MaximumHullVertices", "MaximumHullFaces",
+            "MaximumHullEdges", "ParallelEdgeTolerance", "MaximumShapeCastPoints", "ShapePower",
+            "ChildPower", "MaximumShapes", "MaximumChildShapes", "RestitutionIterations", "HeightFieldHole",
+            "MaximumCompoundMeshMaterials", "NullIndex", "HashInitialValue", "DefaultCategoryBits",
+            "DefaultMaskBits", "DynamicTreeVersion", "HullVersion", "MeshVersion", "HeightFieldVersion",
+            "CompoundVersion", "NullWorldId", "NullBodyId", "NullShapeId", "NullJointId", "NullContactId",
+            "EmptyDistanceCache", "Vec3Zero", "Vec3One", "Vec3AxisX", "Vec3AxisY", "Vec3AxisZ",
+            "QuatIdentity", "TransformIdentity", "Matrix3Zero", "Matrix3Identity", "PositionZero",
+            "WorldTransformIdentity"
+        )
+        val constantInterface = idlInterfaces["B3Constants"] ?: error("B3Constants is missing from WebIDL")
+        val missingConstantBindings = requiredConstantAccessors.filter { accessor ->
+            !Regex("""\b${Regex.escape(accessor)}\s*\(""").containsMatchIn(constantInterface)
+        }
+        check(missingConstantBindings.isEmpty()) {
+            "${missingConstantBindings.size} audited Box3D constants are not exposed by B3Constants:\n" +
+                missingConstantBindings.joinToString("\n")
+        }
+
+        val requiredCallbackInterfaces = setOf(
+            "B3AllocatorEm", "B3AssertCallbackEm", "B3CastResultCallbackEm", "B3CompoundQueryCallbackEm",
+            "B3CustomFilterEm", "B3DebugDrawEm", "B3FrictionCallbackEm", "B3LogCallbackEm",
+            "B3MeshQueryCallbackEm", "B3MoverFilterCallbackEm", "B3OverlapResultCallbackEm",
+            "B3PlaneResultCallbackEm", "B3PreSolveCallbackEm", "B3RestitutionCallbackEm",
+            "B3TaskSchedulerEm", "B3TreeBoxCastCallbackEm", "B3TreeClosestCallbackEm",
+            "B3TreeQueryCallbackEm", "B3TreeRayCastCallbackEm"
+        )
+        val missingCallbackInterfaces = requiredCallbackInterfaces.filterNot(idlInterfaces::containsKey)
+        check(missingCallbackInterfaces.isEmpty()) {
+            "Missing portable WebIDL callback interfaces:\n" + missingCallbackInterfaces.joinToString("\n")
+        }
+
         logger.lifecycle(
-            "Verified ${publicApis.size}/${publicApis.size} public Box3D C API entry points through WebIDL."
+            "Verified ${publicApis.size}/${publicApis.size} exported APIs, " +
+                "${publicInlineApis.size}/${publicInlineApis.size} inline APIs, and " +
+                "${enumEntries.size}/${enumEntries.size} enum values through WebIDL."
         )
     }
 }
@@ -323,6 +522,39 @@ tasks.matching { it.name == "jParser_build_web_wasm" }.configureEach {
             )
         )
         patchCallback(
+            "B3OverlapResultCallbackEm.java",
+            listOf(
+                "public boolean ReportShape(int shapeId) {" to
+                    "public boolean ReportShape($jsBigInt shapeId) {",
+                "return internal_ReportShape(shapeId);" to
+                    "return internal_ReportShape(shapeId.longValue());",
+                "boolean ReportShape(int shapeId);" to
+                    "boolean ReportShape($jsBigInt shapeId);"
+            )
+        )
+        patchCallback(
+            "B3MoverFilterCallbackEm.java",
+            listOf(
+                "public boolean Filter(int shapeId) {" to
+                    "public boolean Filter($jsBigInt shapeId) {",
+                "return internal_Filter(shapeId);" to
+                    "return internal_Filter(shapeId.longValue());",
+                "boolean Filter(int shapeId);" to
+                    "boolean Filter($jsBigInt shapeId);"
+            )
+        )
+        patchCallback(
+            "B3PlaneResultCallbackEm.java",
+            listOf(
+                "public boolean ReportPlanes(int shapeId, int collision_addr) {" to
+                    "public boolean ReportPlanes($jsBigInt shapeId, int collision_addr) {",
+                "return internal_ReportPlanes(shapeId, collision_addr);" to
+                    "return internal_ReportPlanes(shapeId.longValue(), collision_addr);",
+                "boolean ReportPlanes(int shapeId, int collision_addr);" to
+                    "boolean ReportPlanes($jsBigInt shapeId, int collision_addr);"
+            )
+        )
+        patchCallback(
             "B3AllocatorEm.java",
             listOf(
                 "public long Allocate(int size, int alignment) {" to
@@ -342,8 +574,17 @@ tasks.matching { it.name == "jParser_build_web_wasm" }.configureEach {
     }
 }
 
+val repairGeneratedTaskSchedulerWrappers = tasks.register("repairGeneratedTaskSchedulerWrappers") {
+    group = "jParser"
+    description = "Repairs generated task callback wrappers after generation, including failed native builds."
+    doLast {
+        patchGeneratedTaskSchedulerWrappers()
+    }
+}
+
 tasks.matching { it.name.startsWith("jParser_build_") }.configureEach {
     dependsOn(verifyBox3dApiCoverage)
+    finalizedBy(repairGeneratedTaskSchedulerWrappers)
 }
 
 tasks.named("check") {

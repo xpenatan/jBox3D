@@ -10,7 +10,19 @@ import gen.web.com.github.xpenatan.jParser.api.NativeObject;
 
 public final class B3Hull extends NativeObject {
 
+    private B3AABB B3AABB_TEMP_GEN_0;
+
     private B3Vec3 B3Vec3_TEMP_GEN_0;
+
+    private B3Matrix3 B3Matrix3_TEMP_GEN_0;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_1;
+
+    private B3Plane B3Plane_TEMP_GEN_0;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_2;
+
+    private B3Vec3 B3Vec3_TEMP_GEN_3;
 
     static public final B3Hull NULL = B3Hull.native_new();
 
@@ -177,22 +189,56 @@ public final class B3Hull extends NativeObject {
     @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);jsObj.Destroy();")
     public static native void internal_native_Destroy(int this_addr);
 
-    public int GetVertexCount() {
-        return internal_native_GetVertexCount(native_address);
+    public long GetVersion() {
+        return internal_native_GetVersion(native_address);
     }
 
-    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetVertexCount();return returnedJSObj;")
-    public static native int internal_native_GetVertexCount(int this_addr);
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetVersion();return returnedJSObj;")
+    public static native long internal_native_GetVersion(int this_addr);
 
-    public int GetFaceCount() {
-        return internal_native_GetFaceCount(native_address);
+    public long GetHash() {
+        return internal_native_GetHash(native_address);
     }
 
-    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetFaceCount();return returnedJSObj;")
-    public static native int internal_native_GetFaceCount(int this_addr);
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetHash();return returnedJSObj;")
+    public static native long internal_native_GetHash(int this_addr);
 
-    public B3Vec3 GetPoint(int index) {
-        int addr = internal_native_GetPoint_addr(native_address, index);
+    public B3AABB GetBounds() {
+        int addr = internal_native_GetBounds_addr(native_address);
+        if (addr == 0)
+            return B3AABB.NULL;
+        if (B3AABB_TEMP_GEN_0 == null)
+            B3AABB_TEMP_GEN_0 = B3AABB.native_new();
+        B3AABB_TEMP_GEN_0.internal_reset(addr, false);
+        return B3AABB_TEMP_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetBounds();if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetBounds_addr(int this_addr);
+
+    public float GetSurfaceArea() {
+        return internal_native_GetSurfaceArea(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetSurfaceArea();return returnedJSObj;")
+    public static native float internal_native_GetSurfaceArea(int this_addr);
+
+    public float GetVolume() {
+        return internal_native_GetVolume(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetVolume();return returnedJSObj;")
+    public static native float internal_native_GetVolume(int this_addr);
+
+    public float GetInnerRadius() {
+        return internal_native_GetInnerRadius(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetInnerRadius();return returnedJSObj;")
+    public static native float internal_native_GetInnerRadius(int this_addr);
+
+    public B3Vec3 GetCenter() {
+        int addr = internal_native_GetCenter_addr(native_address);
         if (addr == 0)
             return B3Vec3.NULL;
         if (B3Vec3_TEMP_GEN_0 == null)
@@ -201,6 +247,141 @@ public final class B3Hull extends NativeObject {
         return B3Vec3_TEMP_GEN_0;
     }
 
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetCenter();if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetCenter_addr(int this_addr);
+
+    public B3Matrix3 GetCentralInertia() {
+        int addr = internal_native_GetCentralInertia_addr(native_address);
+        if (addr == 0)
+            return B3Matrix3.NULL;
+        if (B3Matrix3_TEMP_GEN_0 == null)
+            B3Matrix3_TEMP_GEN_0 = B3Matrix3.native_new();
+        B3Matrix3_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Matrix3_TEMP_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetCentralInertia();if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetCentralInertia_addr(int this_addr);
+
+    public int GetVertexCount() {
+        return internal_native_GetVertexCount(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetVertexCount();return returnedJSObj;")
+    public static native int internal_native_GetVertexCount(int this_addr);
+
+    public int GetEdgeCount() {
+        return internal_native_GetEdgeCount(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetEdgeCount();return returnedJSObj;")
+    public static native int internal_native_GetEdgeCount(int this_addr);
+
+    public int GetFaceCount() {
+        return internal_native_GetFaceCount(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetFaceCount();return returnedJSObj;")
+    public static native int internal_native_GetFaceCount(int this_addr);
+
+    public int GetByteCount() {
+        return internal_native_GetByteCount(native_address);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetByteCount();return returnedJSObj;")
+    public static native int internal_native_GetByteCount(int this_addr);
+
+    public int GetVertexEdge(int index) {
+        return internal_native_GetVertexEdge(native_address, index);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetVertexEdge(index);return returnedJSObj;")
+    public static native int internal_native_GetVertexEdge(int this_addr, int index);
+
+    public B3Vec3 GetPoint(int index) {
+        int addr = internal_native_GetPoint_addr(native_address, index);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_1 == null)
+            B3Vec3_TEMP_GEN_1 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_1.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_1;
+    }
+
     @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetPoint(index);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
     public static native int internal_native_GetPoint_addr(int this_addr, int index);
+
+    public int GetEdgeNext(int index) {
+        return internal_native_GetEdgeNext(native_address, index);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetEdgeNext(index);return returnedJSObj;")
+    public static native int internal_native_GetEdgeNext(int this_addr, int index);
+
+    public int GetEdgeTwin(int index) {
+        return internal_native_GetEdgeTwin(native_address, index);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetEdgeTwin(index);return returnedJSObj;")
+    public static native int internal_native_GetEdgeTwin(int this_addr, int index);
+
+    public int GetEdgeOrigin(int index) {
+        return internal_native_GetEdgeOrigin(native_address, index);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetEdgeOrigin(index);return returnedJSObj;")
+    public static native int internal_native_GetEdgeOrigin(int this_addr, int index);
+
+    public int GetEdgeFace(int index) {
+        return internal_native_GetEdgeFace(native_address, index);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetEdgeFace(index);return returnedJSObj;")
+    public static native int internal_native_GetEdgeFace(int this_addr, int index);
+
+    public B3Plane GetPlane(int index) {
+        int addr = internal_native_GetPlane_addr(native_address, index);
+        if (addr == 0)
+            return B3Plane.NULL;
+        if (B3Plane_TEMP_GEN_0 == null)
+            B3Plane_TEMP_GEN_0 = B3Plane.native_new();
+        B3Plane_TEMP_GEN_0.internal_reset(addr, false);
+        return B3Plane_TEMP_GEN_0;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetPlane(index);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetPlane_addr(int this_addr, int index);
+
+    public int GetFaceEdge(int index) {
+        return internal_native_GetFaceEdge(native_address, index);
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetFaceEdge(index);return returnedJSObj;")
+    public static native int internal_native_GetFaceEdge(int this_addr, int index);
+
+    public B3Vec3 GetSoaVertex(int index) {
+        int addr = internal_native_GetSoaVertex_addr(native_address, index);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_2 == null)
+            B3Vec3_TEMP_GEN_2 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_2.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_2;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetSoaVertex(index);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetSoaVertex_addr(int this_addr, int index);
+
+    public B3Vec3 GetSoaNormal(int index) {
+        int addr = internal_native_GetSoaNormal_addr(native_address, index);
+        if (addr == 0)
+            return B3Vec3.NULL;
+        if (B3Vec3_TEMP_GEN_3 == null)
+            B3Vec3_TEMP_GEN_3 = B3Vec3.native_new();
+        B3Vec3_TEMP_GEN_3.internal_reset(addr, false);
+        return B3Vec3_TEMP_GEN_3;
+    }
+
+    @org.teavm.jso.JSBody(params = {"this_addr", "index"}, script = "var jsObj = box3d.wrapPointer(this_addr, box3d.B3Hull);var returnedJSObj = jsObj.GetSoaNormal(index);if(!returnedJSObj.hasOwnProperty('ptr')) return 0; return box3d.getPointer(returnedJSObj);")
+    public static native int internal_native_GetSoaNormal_addr(int this_addr, int index);
 }

@@ -213,6 +213,22 @@ public final class B3WorldDef extends NativeObject {
         com.github.xpenatan.box3d.natives.JNI_B3WorldDef.internal_native_SetWorkerCount(this_addr, workerCount);
     }
 
+    public void SetTaskScheduler(B3TaskSchedulerEm scheduler) {
+        internal_native_SetTaskScheduler(native_address, scheduler.native_address);
+    }
+
+    public static void internal_native_SetTaskScheduler(long this_addr, long scheduler_addr) {
+        com.github.xpenatan.box3d.natives.JNI_B3WorldDef.internal_native_SetTaskScheduler(this_addr, scheduler_addr);
+    }
+
+    public void ClearTaskScheduler() {
+        internal_native_ClearTaskScheduler(native_address);
+    }
+
+    public static void internal_native_ClearTaskScheduler(long this_addr) {
+        com.github.xpenatan.box3d.natives.JNI_B3WorldDef.internal_native_ClearTaskScheduler(this_addr);
+    }
+
     public B3Capacity GetCapacity() {
         long addr = internal_native_GetCapacity_addr(native_address);
         if (addr == 0)
