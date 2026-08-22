@@ -17,7 +17,10 @@ import java.lang.invoke.MethodHandle;
 
 public class B3TaskSchedulerEm extends NativeObject {
 
-    private final java.util.Map<Long, B3Task> taskWrappers = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+    static private B3Task B3Task_TEMP_STATIC_GEN_0;
+
+    static private B3Task B3Task_TEMP_STATIC_GEN_1;
+
     private static final java.lang.invoke.MethodHandles.Lookup callbackLookup = java.lang.invoke.MethodHandles.lookup();
 
     private static final java.lang.foreign.Linker callbackLinker = java.lang.foreign.Linker.nativeLinker();
@@ -81,22 +84,20 @@ public class B3TaskSchedulerEm extends NativeObject {
 
     private void internal_Enqueue(long task_addr, java.lang.foreign.MemorySegment taskName_addr_seg) {
         String taskName_addr = taskName_addr_seg.reinterpret(Long.MAX_VALUE).getString(0);
-        B3Task task = B3Task.native_new();
-        task.internal_reset(task_addr, false);
-        taskWrappers.put((long)task_addr, task);
-        Enqueue(task, taskName_addr);
+        if (B3Task_TEMP_STATIC_GEN_0 == null)
+            B3Task_TEMP_STATIC_GEN_0 = B3Task.native_new();
+        B3Task_TEMP_STATIC_GEN_0.internal_reset(task_addr, false);
+        Enqueue(B3Task_TEMP_STATIC_GEN_0, taskName_addr);
     }
 
     protected void Finish(B3Task task) {
     }
 
     private void internal_Finish(long task_addr) {
-        B3Task task = taskWrappers.remove((long)task_addr);
-        if (task == null) {
-            task = B3Task.native_new();
-            task.internal_reset(task_addr, false);
-        }
-        Finish(task);
+        if (B3Task_TEMP_STATIC_GEN_1 == null)
+            B3Task_TEMP_STATIC_GEN_1 = B3Task.native_new();
+        B3Task_TEMP_STATIC_GEN_1.internal_reset(task_addr, false);
+        Finish(B3Task_TEMP_STATIC_GEN_1);
     }
 
     public static long internal_native_create_addr() {
