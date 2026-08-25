@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.fdx)
 }
 
+val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
+
 java {
     sourceCompatibility = JavaVersion.toVersion(libs.versions.javaFFM.get())
     targetCompatibility = JavaVersion.toVersion(libs.versions.javaFFM.get())
@@ -50,7 +52,7 @@ fun registerBox3DRuntimeScriptCopy(
     val runtimeClasspath = configurations.named("runtimeClasspath")
     return tasks.register(taskName) {
         dependsOn(prepareTaskName)
-        if(!libs.versions.jbox3dUseMavenArtifacts.get().toBoolean()) {
+        if(!examplesUseMavenArtifacts) {
             dependsOn(":box3d:web:wasm:jar")
         }
         inputs.files(runtimeClasspath)

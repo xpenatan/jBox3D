@@ -4,6 +4,7 @@ plugins {
 
 val box3dRuntimeName = "jni"
 val box3dRuntimeProject = ":box3d:desktop:jni"
+val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
 val box3dRuntimeClasspath = configurations.create("box3dRuntimeClasspath") {
     isCanBeConsumed = false
     isCanBeResolved = true
@@ -26,7 +27,7 @@ val sampleMainClass = "com.github.xpenatan.box3d.sample.gdx.desktop.Box3DGdxDesk
 val isolatedNativeTemp = layout.buildDirectory.dir("tmp/jparser-native")
 
 fun Task.configureRuntimeInputs() {
-    if(!libs.versions.jbox3dUseMavenArtifacts.get().toBoolean()) {
+    if(!examplesUseMavenArtifacts) {
         dependsOn("$box3dRuntimeProject:jar")
     }
     inputs.files(box3dRuntimeClasspath)

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("java")
     alias(libs.plugins.easyPublishing)
@@ -16,12 +18,11 @@ val jbox3dPublishedModules = linkedMapOf(
     ":extensions:gdx:gl" to "gdx-gl",
 )
 
-val useJBox3DMavenArtifacts = libs.versions.jbox3dUseMavenArtifacts.get().let { value ->
-    value.toBooleanStrictOrNull()
-        ?: throw GradleException(
-            "jbox3dUseMavenArtifacts in gradle/libs.versions.toml must be either true or false."
-        )
-}
+val examplesUseMavenArtifacts = Properties()
+    .apply { rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use(::load) }
+    .getProperty("examplesUseMavenArtifacts", libs.versions.examplesUseMavenArtifacts.get())
+    .toBooleanStrict()
+extra["examplesUseMavenArtifacts"] = examplesUseMavenArtifacts
 val jbox3dMavenGroup = libs.versions.jbox3dGroup.get()
 val jbox3dMavenVersion = libs.versions.jbox3dMavenVersion.get()
     .also { version ->
@@ -47,7 +48,7 @@ allprojects {
     }
 }
 
-if(useJBox3DMavenArtifacts) {
+if(examplesUseMavenArtifacts) {
     logger.lifecycle("jBox3D samples: using Maven artifacts version $jbox3dMavenVersion")
     subprojects {
         if(path.startsWith(":samples:")) {
@@ -56,7 +57,7 @@ if(useJBox3DMavenArtifacts) {
                     jbox3dPublishedModules.forEach { (projectPath, artifactId) ->
                         substitute(project(projectPath))
                             .using(module("$jbox3dMavenGroup:$artifactId:$jbox3dMavenVersion"))
-                            .because("jbox3dUseMavenArtifacts is enabled")
+                            .because("examplesUseMavenArtifacts is enabled")
                     }
                 }
             }

@@ -21,9 +21,20 @@ Build targets, publication versions, plugin versions, and external dependencies 
 By default, the samples depend on the jBox3D projects in this checkout. To keep the sample source local while resolving the jBox3D core, integration, and platform runtime artifacts from Maven, set the global sample options in `gradle/libs.versions.toml`:
 
 ```toml
-jbox3dUseMavenArtifacts = "true"
+examplesUseMavenArtifacts = "true"
 jbox3dMavenVersion = "-SNAPSHOT"
 ```
+
+To override the dependency mode for one checkout without changing the version
+catalog, add the matching property to the root `local.properties` file:
+
+```properties
+examplesUseMavenArtifacts=true
+```
+
+When `local.properties` contains `examplesUseMavenArtifacts`, that value takes
+precedence. If the property or file is absent, the value from
+`gradle/libs.versions.toml` is used.
 
 Then run any sample normally:
 
@@ -34,11 +45,14 @@ Then run any sample normally:
 Set `jbox3dMavenVersion` to a published release version when testing a release:
 
 ```toml
-jbox3dUseMavenArtifacts = "true"
+examplesUseMavenArtifacts = "true"
 jbox3dMavenVersion = "0.1.0.0"
 ```
 
-Set `jbox3dUseMavenArtifacts` back to `"false"` to use the projects and native outputs from the local checkout. Snapshot dependencies are refreshed on every Gradle invocation.
+To return to the projects and native outputs from the local checkout, set
+`examplesUseMavenArtifacts=false` in `local.properties`, or remove that local
+override while the version-catalog value is `"false"`. Snapshot dependencies
+are refreshed on every Gradle invocation.
 
 ## Develop against a local libFDX checkout
 

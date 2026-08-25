@@ -5,6 +5,7 @@ plugins {
 
 val box3dRuntimeName = "c"
 val box3dRuntimeProject = ":box3d:desktop:c"
+val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
 
 java {
     sourceCompatibility = JavaVersion.toVersion(libs.versions.javaFFM.get())
@@ -48,7 +49,7 @@ dependencies {
 }
 
 fun Task.configureRuntimeInputs(providerClasspath: FileCollection) {
-    if(!libs.versions.jbox3dUseMavenArtifacts.get().toBoolean()) {
+    if(!examplesUseMavenArtifacts) {
         dependsOn("$box3dRuntimeProject:jar")
     }
     inputs.files(providerClasspath)

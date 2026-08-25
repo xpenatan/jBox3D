@@ -3,7 +3,7 @@ jbox3dGroup = "com.github.xpenatan.jBox3D"
 jbox3dName = "jBox3D"
 jbox3dRelease = "0.1.0.0"
 jbox3dSnapshot = "-SNAPSHOT"
-jbox3dUseMavenArtifacts = "false"
+examplesUseMavenArtifacts = "true"
 jbox3dMavenVersion = "-SNAPSHOT"
 # Accepts a released version (for example, "0.1.0") or a Git commit hash.
 box3dSource = "30c67b5e6d0a3a66f0f506c69ce9e9e0587e3b7c"

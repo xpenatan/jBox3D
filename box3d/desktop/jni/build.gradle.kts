@@ -38,15 +38,16 @@ val currentPlatformJniBuildTask = when {
 }
 
 tasks.named<Copy>("processTestResources") {
-    currentPlatformJniBuildTask?.let { dependsOn(it) }
+    // Native generation is explicit; package only artifacts produced by a manual build task.
+    currentPlatformJniBuildTask?.let { mustRunAfter(it) }
 }
 
 tasks.named<Jar>("jar") {
-    currentPlatformJniBuildTask?.let { dependsOn(it) }
+    currentPlatformJniBuildTask?.let { mustRunAfter(it) }
 }
 
 tasks.named<Test>("test") {
-    currentPlatformJniBuildTask?.let { dependsOn(it) }
+    currentPlatformJniBuildTask?.let { mustRunAfter(it) }
     val isolatedNativeTemp = layout.buildDirectory.dir("tmp/jparser-native")
     doFirst {
         isolatedNativeTemp.get().asFile.mkdirs()

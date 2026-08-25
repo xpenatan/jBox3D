@@ -6,6 +6,7 @@ plugins {
 
 val box3dRuntimeName = "ffm"
 val box3dRuntimeProject = ":box3d:desktop:ffm"
+val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
 val box3dRuntimeClasspath = configurations.create("box3dRuntimeClasspath") {
     isCanBeConsumed = false
     isCanBeResolved = true
@@ -27,7 +28,7 @@ java {
 val sampleMainClass = "com.github.xpenatan.box3d.sample.gdx.desktop.Box3DGdxDesktopLauncher"
 
 fun Task.configureRuntimeInputs() {
-    if(!libs.versions.jbox3dUseMavenArtifacts.get().toBoolean()) {
+    if(!examplesUseMavenArtifacts) {
         dependsOn("$box3dRuntimeProject:jar")
     }
     inputs.files(box3dRuntimeClasspath)
