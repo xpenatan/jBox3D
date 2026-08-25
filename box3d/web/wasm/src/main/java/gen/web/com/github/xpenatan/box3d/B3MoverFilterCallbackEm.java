@@ -42,8 +42,8 @@ public class B3MoverFilterCallbackEm extends NativeObject {
     private void setupCallback() {
         Filter Filter = new Filter() {
 
-            public boolean Filter(org.teavm.jso.core.JSBigInt shapeId) {
-                return internal_Filter(shapeId.longValue());
+            public boolean Filter(int shapeId) {
+                return internal_Filter(shapeId);
             }
         };
         internal_native_setupCallback(native_address, Filter);
@@ -66,6 +66,6 @@ public class B3MoverFilterCallbackEm extends NativeObject {
     @org.teavm.jso.JSFunctor()
     public interface Filter extends org.teavm.jso.JSObject {
 
-        boolean Filter(org.teavm.jso.core.JSBigInt shapeId);
+        boolean Filter(int shapeId);
     }
 }

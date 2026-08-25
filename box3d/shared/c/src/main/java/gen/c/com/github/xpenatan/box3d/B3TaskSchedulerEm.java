@@ -10,7 +10,10 @@ import com.github.xpenatan.jParser.api.NativeObject;
 
 public class B3TaskSchedulerEm extends NativeObject {
 
-    private final java.util.Map<Long, B3Task> taskWrappers = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+    static private B3Task B3Task_TEMP_STATIC_GEN_0;
+
+    static private B3Task B3Task_TEMP_STATIC_GEN_1;
+
     private static final java.util.ArrayList<B3TaskSchedulerEm> TEAVMC_CALLBACKS = new java.util.ArrayList<>();
 
     private int teavmcCallbackId = -1;
@@ -101,22 +104,20 @@ public class B3TaskSchedulerEm extends NativeObject {
     }
 
     private void internal_Enqueue(long task_addr, String taskName_addr) {
-        B3Task task = B3Task.native_new();
-        task.internal_reset(task_addr, false);
-        taskWrappers.put((long)task_addr, task);
-        Enqueue(task, taskName_addr);
+        if (B3Task_TEMP_STATIC_GEN_0 == null)
+            B3Task_TEMP_STATIC_GEN_0 = B3Task.native_new();
+        B3Task_TEMP_STATIC_GEN_0.internal_reset(task_addr, false);
+        Enqueue(B3Task_TEMP_STATIC_GEN_0, taskName_addr);
     }
 
     protected void Finish(B3Task task) {
     }
 
     private void internal_Finish(long task_addr) {
-        B3Task task = taskWrappers.remove((long)task_addr);
-        if (task == null) {
-            task = B3Task.native_new();
-            task.internal_reset(task_addr, false);
-        }
-        Finish(task);
+        if (B3Task_TEMP_STATIC_GEN_1 == null)
+            B3Task_TEMP_STATIC_GEN_1 = B3Task.native_new();
+        B3Task_TEMP_STATIC_GEN_1.internal_reset(task_addr, false);
+        Finish(B3Task_TEMP_STATIC_GEN_1);
     }
 
     @org.teavm.interop.Import(name = "com_github_xpenatan_box3d_b3taskschedulerem_create_addr")

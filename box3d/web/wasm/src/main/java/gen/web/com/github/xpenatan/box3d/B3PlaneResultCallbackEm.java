@@ -44,8 +44,8 @@ public class B3PlaneResultCallbackEm extends NativeObject {
     private void setupCallback() {
         ReportPlanes ReportPlanes = new ReportPlanes() {
 
-            public boolean ReportPlanes(org.teavm.jso.core.JSBigInt shapeId, int collision_addr) {
-                return internal_ReportPlanes(shapeId.longValue(), collision_addr);
+            public boolean ReportPlanes(int shapeId, int collision_addr) {
+                return internal_ReportPlanes(shapeId, collision_addr);
             }
         };
         internal_native_setupCallback(native_address, ReportPlanes);
@@ -71,6 +71,6 @@ public class B3PlaneResultCallbackEm extends NativeObject {
     @org.teavm.jso.JSFunctor()
     public interface ReportPlanes extends org.teavm.jso.JSObject {
 
-        boolean ReportPlanes(org.teavm.jso.core.JSBigInt shapeId, int collision_addr);
+        boolean ReportPlanes(int shapeId, int collision_addr);
     }
 }

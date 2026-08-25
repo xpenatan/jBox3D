@@ -42,8 +42,8 @@ public class B3OverlapResultCallbackEm extends NativeObject {
     private void setupCallback() {
         ReportShape ReportShape = new ReportShape() {
 
-            public boolean ReportShape(org.teavm.jso.core.JSBigInt shapeId) {
-                return internal_ReportShape(shapeId.longValue());
+            public boolean ReportShape(int shapeId) {
+                return internal_ReportShape(shapeId);
             }
         };
         internal_native_setupCallback(native_address, ReportShape);
@@ -66,6 +66,6 @@ public class B3OverlapResultCallbackEm extends NativeObject {
     @org.teavm.jso.JSFunctor()
     public interface ReportShape extends org.teavm.jso.JSObject {
 
-        boolean ReportShape(org.teavm.jso.core.JSBigInt shapeId);
+        boolean ReportShape(int shapeId);
     }
 }
