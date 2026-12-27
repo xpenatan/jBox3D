@@ -87,8 +87,16 @@ jobs:
           if-no-files-found: error
 
   build_macos:
-    name: Build macOS natives
-    runs-on: macos-latest
+    name: Build macOS ${{ matrix.arch }} natives
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: macos-26-intel
+          - arch: arm64
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
 
     steps:
@@ -105,18 +113,16 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Build Intel and Apple Silicon JNI and FFM runtimes
+      - name: Build macOS JNI and FFM runtimes
         run: >
           ./gradlew --no-daemon
-          :box3d:builder:jni_macos_x64_release
-          :box3d:builder:jni_macos_arm64_release
-          :box3d:builder:ffm_macos_x64_release
-          :box3d:builder:ffm_macos_arm64_release
+          :box3d:builder:jni_macos_${{ matrix.arch }}_release
+          :box3d:builder:ffm_macos_${{ matrix.arch }}_release
 
       - name: Upload macOS natives
         uses: actions/upload-artifact@v7
         with:
-          name: macos-natives
+          name: macos-${{ matrix.arch }}-natives
           path: box3d/builder/build/staged
           if-no-files-found: error
 
@@ -237,7 +243,8 @@ jobs:
       - name: Download macOS natives
         uses: actions/download-artifact@v8
         with:
-          name: macos-natives
+          pattern: macos-*-natives
+          merge-multiple: true
           path: box3d/builder/build/staged
 
       - name: Download WebAssembly runtime

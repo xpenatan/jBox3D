@@ -1,9 +1,20 @@
 pluginManagement {
     repositories {
-        maven("https://central.sonatype.com/repository/maven-snapshots/")
-        google()
+        google {
+            content {
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.google.android")
+                includeGroup("com.google.testing.platform")
+            }
+        }
+        mavenCentral {
+            mavenContent { releasesOnly() }
+        }
+        maven("https://central.sonatype.com/repository/maven-snapshots/") {
+            mavenContent { snapshotsOnly() }
+        }
         gradlePluginPortal()
-        mavenCentral()
     }
 }
 
