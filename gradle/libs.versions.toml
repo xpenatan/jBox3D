@@ -31,7 +31,6 @@ junit = "4.13.2"
 [plugins]
 easyPublishing = { id = "com.github.xpenatan.easy-publishing", version.ref = "easyPublishing" }
 androidApplication = { id = "com.android.application", version.ref = "androidGradlePlugin" }
-androidLibrary = { id = "com.android.library", version.ref = "androidGradlePlugin" }
 jParser = { id = "com.github.xpenatan.jParser", version.ref = "jParser" }
 gdxTeaVM = { id = "com.github.xpenatan.gdx-teavm", version.ref = "gdxTeaVM" }
 fdx = { id = "io.github.libfdx", version.ref = "libfdx" }
@@ -40,10 +39,9 @@ fdx = { id = "io.github.libfdx", version.ref = "libfdx" }
 teavmJso = { module = "org.teavm:teavm-jso-apis", version.ref = "teavm" }
 androidDesugar = { module = "com.android.tools:desugar_jdk_libs", version.ref = "androidDesugar" }
 
-jbox3dAndroidJni = { module = "com.github.xpenatan.jBox3D:android-jni", version.ref = "jbox3dMavenVersion" }
 jbox3dCore = { module = "com.github.xpenatan.jBox3D:core", version.ref = "jbox3dMavenVersion" }
 jbox3dDesktopFFM = { module = "com.github.xpenatan.jBox3D:desktop-ffm", version.ref = "jbox3dMavenVersion" }
-jbox3dDesktopJni = { module = "com.github.xpenatan.jBox3D:desktop-jni", version.ref = "jbox3dMavenVersion" }
+jbox3dJni = { module = "com.github.xpenatan.jBox3D:box3d-jni", version.ref = "jbox3dMavenVersion" }
 jbox3dFdx = { module = "com.github.xpenatan.jBox3D:fdx", version.ref = "jbox3dMavenVersion" }
 jbox3dGdxGl = { module = "com.github.xpenatan.jBox3D:gdx-gl", version.ref = "jbox3dMavenVersion" }
 jbox3dWebWasm = { module = "com.github.xpenatan.jBox3D:web-wasm", version.ref = "jbox3dMavenVersion" }

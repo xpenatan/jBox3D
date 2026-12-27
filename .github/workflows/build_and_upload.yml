@@ -50,8 +50,8 @@ jobs:
       - name: Upload Windows natives
         uses: actions/upload-artifact@v7
         with:
-          name: windows-natives
-          path: box3d/builder/build/staged
+          name: windows-classifiers
+          path: box3d/bindings/*/build/classifiers/*.jar
           if-no-files-found: error
 
   build_linux:
@@ -82,8 +82,8 @@ jobs:
       - name: Upload Linux natives
         uses: actions/upload-artifact@v7
         with:
-          name: linux-natives
-          path: box3d/builder/build/staged
+          name: linux-classifiers
+          path: box3d/bindings/*/build/classifiers/*.jar
           if-no-files-found: error
 
   build_macos:
@@ -122,8 +122,8 @@ jobs:
       - name: Upload macOS natives
         uses: actions/upload-artifact@v7
         with:
-          name: macos-${{ matrix.arch }}-natives
-          path: box3d/builder/build/staged
+          name: macos-${{ matrix.arch }}-classifiers
+          path: box3d/bindings/*/build/classifiers/*.jar
           if-no-files-found: error
 
   build_web:
@@ -197,8 +197,8 @@ jobs:
       - name: Upload Android natives
         uses: actions/upload-artifact@v7
         with:
-          name: android-natives
-          path: box3d/builder/build/staged/android
+          name: android-classifiers
+          path: box3d/bindings/*/build/classifiers/*.jar
           if-no-files-found: error
 
   publish:
@@ -228,24 +228,12 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Download Windows natives
+      - name: Collect desktop and Android classifier JARs
         uses: actions/download-artifact@v8
         with:
-          name: windows-natives
-          path: box3d/builder/build/staged
-
-      - name: Download Linux natives
-        uses: actions/download-artifact@v8
-        with:
-          name: linux-natives
-          path: box3d/builder/build/staged
-
-      - name: Download macOS natives
-        uses: actions/download-artifact@v8
-        with:
-          pattern: macos-*-natives
+          pattern: "*-classifiers"
           merge-multiple: true
-          path: box3d/builder/build/staged
+          path: box3d/bindings/
 
       - name: Download WebAssembly runtime
         uses: actions/download-artifact@v8
@@ -253,27 +241,21 @@ jobs:
           name: web-natives
           path: box3d/bindings/web/build/emscripten/web_wasm/lib
 
-      - name: Download Android natives
-        uses: actions/download-artifact@v8
-        with:
-          name: android-natives
-          path: box3d/builder/build/staged/android
-
       - name: Verify native artifact set
         shell: bash
         run: |
           set -euo pipefail
           for bridge in jni ffm; do
-            dir="box3d/builder/build/staged/$bridge/META-INF/jparser/native"
-            test -f "$dir/windows-x86_64/box3d.dll"
-            test -f "$dir/linux-x86_64/libbox3d.so"
-            test -f "$dir/macos-x86_64/libbox3d.dylib"
-            test -f "$dir/macos-aarch64/libbox3d.dylib"
+            dir="box3d/bindings/$bridge/build/classifiers"
+            jar tf "$dir/windows-x86_64.jar" | grep -Fx "box3d.dll"
+            jar tf "$dir/linux-x86_64.jar" | grep -Fx "libbox3d.so"
+            jar tf "$dir/macos-x86_64.jar" | grep -Fx "libbox3d.dylib"
+            jar tf "$dir/macos-aarch64.jar" | grep -Fx "libbox3d.dylib"
           done
           test -f box3d/bindings/web/build/emscripten/web_wasm/lib/box3d.js
           test -f box3d/bindings/web/build/emscripten/web_wasm/lib/box3d.wasm
           for abi in x86 x86_64 armeabi-v7a arm64-v8a; do
-            test -f "box3d/builder/build/staged/android/$abi/libbox3d.so"
+            jar tf "box3d/bindings/jni/build/classifiers/android-$abi.jar" | grep -Fx "lib/$abi/libbox3d.so"
           done
 
       - name: Generate Java bindings

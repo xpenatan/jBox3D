@@ -38,6 +38,7 @@ jParser {
     }
 
     jni("release") {
+        primaryArtifact()
         cmake("-DBUILD_SHARED_LIBS=ON")
         windows {}
         linux {}
@@ -46,6 +47,7 @@ jParser {
     }
 
     ffm("release") {
+        primaryArtifact()
         cmake("-DBUILD_SHARED_LIBS=ON")
         windows {}
         linux {}
@@ -281,31 +283,24 @@ tasks.withType<NativeBuild>().configureEach {
     inputs.dir(box3dSourceRoot.resolve("src"))
     inputs.dir(box3dIncludeDir)
     inputs.file(box3dSourceRoot.resolve("samples/tiny_obj_loader.h"))
-
-    if (name.startsWith("web_")) return@configureEach
-
-    val bridge = name.substringBefore('_')
-    val target = request.map { build ->
-        val platform = build.platform
-        val library = when (platform) {
-            "windows-x86_64" -> "bin/box3d.dll"
-            "macos-x86_64", "macos-aarch64" -> "lib/libbox3d.dylib"
-            else -> "lib/libbox3d.so"
-        }
-        val path = if (platform.startsWith("android-")) {
-            "android/" + platform.removePrefix("android-")
-        } else {
-            "$bridge/META-INF/jparser/native/$platform"
-        }
-        library to layout.buildDirectory.file("staged/$path/" + library.substringAfterLast('/')).get().asFile
-    }
-    outputs.file(target.map { it.second })
-    doLast {
-        val (library, output) = target.get()
-        destination.file(library).get().asFile.copyTo(output, overwrite = true)
-    }
 }
 
 tasks.named("check") {
     dependsOn(verifyBox3dApiCoverage)
+}
+
+// Only the local runtimeElements variant carries the last host build. Use jParser's
+// portable variant for Maven so the staged classifiers are attached exactly once.
+fun publishBinding(bridge: String) {
+    val binding = project(":box3d:bindings:$bridge")
+    val java = binding.components["java"] as AdhocComponentWithVariants
+    java.withVariantsFromConfiguration(binding.configurations["runtimeElements"]) { skip() }
+    java.addVariantsFromConfiguration(binding.configurations["${bridge}RuntimeElements"]) {
+        mapToMavenScope("runtime")
+    }
+}
+
+afterEvaluate {
+    publishBinding("jni")
+    publishBinding("ffm")
 }

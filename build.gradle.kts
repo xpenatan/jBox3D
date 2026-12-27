@@ -1,3 +1,4 @@
+import org.gradle.api.publish.maven.tasks.AbstractPublishToMaven
 import java.util.Properties
 
 plugins {
@@ -5,22 +6,18 @@ plugins {
     alias(libs.plugins.easyPublishing)
 }
 
-val jbox3dPublishedModules = linkedMapOf(
-    ":box3d:core" to "core",
-    ":box3d:bindings:jni" to "shared-jni",
-    ":box3d:desktop:jni" to "desktop-jni",
-    ":box3d:bindings:ffm" to "desktop-ffm",
-    ":box3d:bindings:web" to "web-wasm",
-    ":box3d:android:jni" to "android-jni",
-    ":extensions:gdx:gl" to "gdx-gl",
-    ":extensions:fdx" to "fdx",
-)
-
-val examplesUseMavenArtifacts = Properties()
+val examplesUseMavenArtifacts = providers.gradleProperty("examplesUseMavenArtifacts").orNull ?: Properties()
     .apply { rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use(::load) }
     .getProperty("examplesUseMavenArtifacts", libs.versions.examplesUseMavenArtifacts.get())
-    .toBooleanStrict()
-extra["examplesUseMavenArtifacts"] = examplesUseMavenArtifacts
+
+extra["examplesUseMavenArtifacts"] = examplesUseMavenArtifacts.toBooleanStrict()
+val hostArch = System.getProperty("os.arch")
+extra["desktopClassifier"] = when {
+    System.getProperty("os.name").startsWith("Windows") -> "windows-x86_64"
+    System.getProperty("os.name").startsWith("Mac") ->
+        if(hostArch == "aarch64" || hostArch == "arm64") "macos-aarch64" else "macos-x86_64"
+    else -> "linux-x86_64"
+}
 
 allprojects {
     repositories {
@@ -40,7 +37,14 @@ allprojects {
 }
 
 easyPublishing {
-    modules(jbox3dPublishedModules.keys.toList())
+    modules(
+        ":box3d:core",
+        ":box3d:bindings:jni",
+        ":box3d:bindings:ffm",
+        ":box3d:bindings:web",
+        ":extensions:gdx:gl",
+        ":extensions:fdx"
+    )
 
     groupId.set(libs.versions.jbox3dGroup)
     releaseVersion.set(libs.versions.jbox3dRelease)
@@ -77,7 +81,22 @@ fun Project.includeBox3dHelpers() {
     }
 }
 
+// jParser produces a separate native JAR per target. Keep identical paths on the build and publish hosts.
+fun Project.configureBox3DBinding() {
+    includeBox3dHelpers()
+    val classifiers = layout.buildDirectory.dir("classifiers")
+    val nativeJars = tasks.withType<Jar>().matching { it.name.endsWith("_jar") }
+    nativeJars.configureEach {
+        destinationDirectory.set(classifiers)
+        archiveFileName.set(archiveClassifier.map { "$it.jar" })
+    }
+    // CI can supply prebuilt classifiers. Order local builds without requiring a toolchain on publish hosts.
+    tasks.withType<AbstractPublishToMaven>().configureEach {
+        mustRunAfter(nativeJars)
+    }
+}
+
 project(":box3d:core").includeBox3dHelpers()
-project(":box3d:bindings:jni").includeBox3dHelpers()
-project(":box3d:bindings:ffm").includeBox3dHelpers()
+project(":box3d:bindings:jni").configureBox3DBinding()
+project(":box3d:bindings:ffm").configureBox3DBinding()
 project(":box3d:bindings:web").includeBox3dHelpers()

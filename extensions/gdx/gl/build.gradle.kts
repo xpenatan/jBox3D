@@ -12,7 +12,7 @@ dependencies {
     compileOnly(project(":box3d:core"))
     api(libs.gdxCore)
 
-    testImplementation(project(":box3d:desktop:jni"))
+    testImplementation(project(":box3d:bindings:jni"))
     testImplementation(libs.junit)
 }
 
@@ -40,5 +40,6 @@ sourceSets.test {
 }
 
 tasks.test {
+    dependsOn(":box3d:bindings:jni:jni_desktop_jar")
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }

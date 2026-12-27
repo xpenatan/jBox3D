@@ -33,13 +33,34 @@ android {
     }
 }
 
-val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dAndroidJni.get() else project(":box3d:android:jni")
+val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dJni.get() else {
+    dependencies.project(":box3d:bindings:jni").apply {
+        attributes {
+            attribute(Attribute.of("com.github.xpenatan.jparser.target", String::class.java), "bindings")
+        }
+    }
+}
+
+val androidAbi = providers.gradleProperty("androidAbi").orNull
+require(androidAbi == null || androidAbi in setOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
+    "Unsupported Android ABI: $androidAbi"
+}
+
+fun box3dNative(abi: String): Any = when {
+    androidAbi != null && androidAbi != abi -> files()
+    examplesUseMavenArtifacts -> dependencies.variantOf(libs.jbox3dJni) { classifier("android-$abi") }
+    else -> files(project(":box3d:bindings:jni").tasks.named("jni_android_${abi.replace('-', '_')}_jar"))
+}
 
 dependencies {
     coreLibraryDesugaring(libs.androidDesugar)
 
     implementation(project(":samples:fdx:core"))
     implementation(box3dRuntime)
+    runtimeOnly(box3dNative("arm64-v8a"))
+    runtimeOnly(box3dNative("armeabi-v7a"))
+    runtimeOnly(box3dNative("x86"))
+    runtimeOnly(box3dNative("x86_64"))
     implementation(libs.bundles.fdxAndroid)
 }
 

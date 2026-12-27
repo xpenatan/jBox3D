@@ -29,11 +29,32 @@ val stageGdxJniLibs = tasks.register<Sync>("stageGdxJniLibs") {
     into(stagedGdxJniLibsDir)
 }
 
-val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dAndroidJni.get() else project(":box3d:android:jni")
+val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dJni.get() else {
+    dependencies.project(":box3d:bindings:jni").apply {
+        attributes {
+            attribute(Attribute.of("com.github.xpenatan.jparser.target", String::class.java), "bindings")
+        }
+    }
+}
+
+val androidAbi = providers.gradleProperty("androidAbi").orNull
+require(androidAbi == null || androidAbi in setOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
+    "Unsupported Android ABI: $androidAbi"
+}
+
+fun box3dNative(abi: String): Any = when {
+    androidAbi != null && androidAbi != abi -> files()
+    examplesUseMavenArtifacts -> dependencies.variantOf(libs.jbox3dJni) { classifier("android-$abi") }
+    else -> files(project(":box3d:bindings:jni").tasks.named("jni_android_${abi.replace('-', '_')}_jar"))
+}
 
 dependencies {
-    implementation(project(":samples:gdx:gl:core"))
+    implementation(project(":samples:gdx:core"))
     implementation(box3dRuntime)
+    runtimeOnly(box3dNative("arm64-v8a"))
+    runtimeOnly(box3dNative("armeabi-v7a"))
+    runtimeOnly(box3dNative("x86"))
+    runtimeOnly(box3dNative("x86_64"))
     implementation(libs.gdxBackendAndroid)
 
     gdxNativeJars(variantOf(libs.gdxPlatform) { classifier("natives-arm64-v8a") })
@@ -137,14 +158,9 @@ tasks.register<Exec>("box3d_gdx_android_jni_run") {
         "-n",
         "com.github.xpenatan.box3d.sample.gdx.android/.Box3DGdxAndroidActivity"
     )
-    System.getProperties().stringPropertyNames()
-            .filter { it.startsWith("jbox3d.sample.") }
-            .sorted()
-            .forEach { key ->
-                val value = System.getProperty(key)
-                if(!value.isNullOrBlank()) {
-                    command.addAll(listOf("--es", key, value))
-                }
-            }
+    command.addAll(System.getProperties().stringPropertyNames()
+        .filter { it.startsWith("jbox3d.sample.") && !System.getProperty(it).isNullOrBlank() }
+        .sorted()
+        .flatMap { listOf("--es", it, System.getProperty(it)) })
     commandLine(command)
 }

@@ -13,7 +13,7 @@ val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dWebWasm.get() else 
 
 dependencies {
     implementation(libs.teavmJso)
-    implementation(project(":samples:gdx:gl:core"))
+    implementation(project(":samples:gdx:core"))
     implementation(box3dRuntime)
 }
 

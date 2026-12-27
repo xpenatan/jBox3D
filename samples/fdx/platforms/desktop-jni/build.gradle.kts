@@ -33,13 +33,18 @@ val wgpuJniRuntimeClasspath = configurations.create("wgpuJniRuntimeClasspath") {
 
 val d3d12RuntimeClasspath = files()
 
-val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dDesktopJni.get() else project(":box3d:desktop:jni")
+val desktopClassifier = rootProject.extra["desktopClassifier"] as String
+val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dJni.get() else project(":box3d:bindings:jni")
+val box3dNative = if (examplesUseMavenArtifacts) {
+    dependencies.variantOf(libs.jbox3dJni) { classifier(desktopClassifier) }
+} else files()
 
 dependencies {
     implementation(project(":samples:fdx:core"))
     implementation(libs.bundles.fdxDesktopCore)
     implementation(libs.fdxD3D12Core)
     implementation(box3dRuntime)
+    runtimeOnly(box3dNative)
 
     glRuntimeClasspath(libs.fdxGlDesktop)
     vulkanRuntimeClasspath(libs.fdxVulkanDesktop)
@@ -76,6 +81,7 @@ fun registerDesktopSampleBuild(taskName: String, descriptionText: String, provid
         group = "samples"
         description = descriptionText
         dependsOn("classes")
+        if (!examplesUseMavenArtifacts) dependsOn(":box3d:bindings:jni:jni_desktop_jar")
         configureRuntimeInputs(providerClasspath)
     }
 }
