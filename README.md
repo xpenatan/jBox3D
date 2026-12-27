@@ -5,64 +5,68 @@
 
 Java bindings for [Box3D](https://github.com/erincatto/box3d) across desktop, web, and Android.
 
-jBox3D provides a platform-neutral Java API, native runtimes for JNI, Java FFM, TeaVM C, and WebAssembly, plus a libGDX integration and libFDX sample frontend. The libFDX adapter is owned and published by [libFDX](https://github.com/libfdx/libfdx). The bindings are generated from a WebIDL contract and stay close to the upstream Box3D API.
+jBox3D uses [jParser 2.0](https://github.com/xpenatan/jParser) to generate a common Java API and implementations for desktop JNI, desktop FFM, Android JNI and the web. The browser samples run on TeaVM WasmGC and load Box3D as an Emscripten WebAssembly module.
 
 **Online samples:** [xpenatan.github.io/jBox3D](https://xpenatan.github.io/jBox3D) | **2D companion project:** [jBox2D](https://github.com/xpenatan/jBox2d)
 
 ## Use jBox3D
 
-Artifacts use the Maven group `com.github.xpenatan.jBox3D`. A project normally depends on the core API, one platform runtime, and optionally a rendering integration.
+The Maven group is `com.github.xpenatan.jBox3D`. Use the same version for all jBox3D dependencies. The example below requires a build published from this migration. Earlier snapshots use the jParser 1.x API.
 
 ```kotlin
 repositories {
     mavenCentral()
-    maven {
-        url = uri("https://central.sonatype.com/repository/maven-snapshots/")
-        content {
-            includeGroup("com.github.xpenatan.jBox3D")
-            includeGroup("io.github.libfdx")
-        }
-    }
+    maven("https://central.sonatype.com/repository/maven-snapshots/")
 }
 
 val jbox3dVersion = "-SNAPSHOT"
-val libfdxVersion = "-SNAPSHOT"
 
 dependencies {
-    implementation("com.github.xpenatan.jBox3D:core:$jbox3dVersion")
+    compileOnly("com.github.xpenatan.jBox3D:core:$jbox3dVersion")
     runtimeOnly("com.github.xpenatan.jBox3D:desktop-jni:$jbox3dVersion")
-    implementation("com.github.xpenatan.jBox3D:gdx-gl:$jbox3dVersion")
-    implementation("io.github.libfdx:box3d_ext:$libfdxVersion")
 }
 ```
 
-For a release, use its published version and remove the snapshot repository when it is no longer needed.
-
-### Artifacts
+Keep `core` on the compile classpath only. Each backend provides its own implementation of those same Java classes. Platform launchers can use `implementation` on their selected backend directly.
 
 | Artifact | Purpose |
 | --- | --- |
-| `core` | Platform-neutral Box3D API. |
-| `shared-jni`, `desktop-jni`, `android-jni` | JNI bindings and platform runtimes. |
-| `desktop-ffm` | Java 25 FFM desktop runtime. |
-| `shared-c`, `desktop-c`, `android-c` | TeaVM C bindings and platform runtimes. |
-| `web-wasm` | TeaVM web bindings and Emscripten side module. |
-| `gdx-gl` | libGDX rendering and math integration. |
+| `core` | Java 17 compile-time API for shared code |
+| `desktop-jni` | Desktop native libraries and a dependency on `shared-jni` |
+| `desktop-ffm` | Java 25 FFM binding and desktop native libraries |
+| `android-jni` | Android AAR with native libraries and a dependency on `shared-jni` |
+| `web-wasm` | TeaVM binding, Emscripten factory, WebAssembly binary and jParser loader |
+| `gdx-gl` | Optional libGDX rendering and math integration |
+| `fdx` | Optional libFDX debug renderer and math converters for Java 25 |
 
-The libFDX rendering and math integration is published separately as
-`io.github.libfdx:box3d_ext`.
+For libFDX, add `implementation("com.github.xpenatan.jBox3D:fdx:$jbox3dVersion")` alongside the selected runtime. Import `FdxDebugRenderer` and `FdxBox3DConverter` from `com.github.xpenatan.box3d.fdx`. The renderer owns the native debug draw and its temporary values. Call `dispose()` on the renderer when finished.
 
 ## API model
 
-The generated API stays close to Box3D semantics while adapting native handles and structs for Java. Integration converters write into caller-owned output objects, avoiding temporary allocations in render loops:
+The web binding includes the Emscripten loader and Wasm binary. The jParser loader registers Box3D during asynchronous initialization. For Java 25 desktop applications, pass `--enable-native-access=ALL-UNNAMED` when running on the classpath.
 
 ```java
-GdxBox3DConverter.toGdx(box3dVector, reusableGdxVector);
-GdxBox3DConverter.toBox3D(gdxVector, reusableBox3dVector);
-
-FdxBox3DConverter.toFdx(box3dVector, reusableFdxVector);
-FdxBox3DConverter.toBox3D(fdxVector, reusableBox3dVector);
+JBox3DLoader.init((success, failure) -> {
+    if (!success) {
+        throw new IllegalStateException("Box3D initialization failed", failure);
+    }
+    JBox3D api = JBox3DLoader.box3d();
+    B3WorldDef definition = api.createB3WorldDef();
+    try {
+        B3World world = api.createB3World(definition);
+        try {
+            world.Step(1.0f / 60.0f, 4);
+        } finally {
+            world.DestroyHandle();
+            world.dispose();
+        }
+    } finally {
+        definition.dispose();
+    }
+});
 ```
+
+Use the facade for factories and former static calls. Release owned native wrappers with `dispose()`, including copies returned by WebIDL `[Value]` getters. `DestroyHandle()` destroys the underlying Box3D resource. Borrowed callback arguments are valid only during the callback. Keep callback registrations and their owners alive while Box3D uses them, including the world definition when providing a custom task scheduler.
 
 ## Samples
 

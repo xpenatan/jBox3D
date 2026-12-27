@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Capsule;
@@ -18,23 +19,23 @@ final class DeterminismWavePileSample extends AbstractBox3DSample {
 
     DeterminismWavePileSample() {
         SampleRandom random = new SampleRandom(52977);
-        B3Vec3 fieldScale = new B3Vec3(1.0f, 0.6f, 1.0f);
-        heightField = B3HeightField.CreateWave(21, 21, fieldScale, 0.08f, 0.06f, false);
-        B3Body ground = createBody(B3.StaticBody(), -10.0f, 0.0f, -10.0f, null);
-        B3ShapeDef groundShapeDef = new B3ShapeDef();
+        B3Vec3 fieldScale = box3d().createB3Vec3(1.0f, 0.6f, 1.0f);
+        heightField = box3d().CreateWave(21, 21, fieldScale, 0.08f, 0.06f, false);
+        B3Body ground = createBody(box3d().StaticBody(), -10.0f, 0.0f, -10.0f, null);
+        B3ShapeDef groundShapeDef = box3d().createB3ShapeDef();
         dispose(ground.CreateHeightFieldShape(groundShapeDef, heightField), groundShapeDef, ground, fieldScale);
 
-        B3Hull rock = B3Hull.CreateRock(0.55f);
-        B3Hull box = B3Hull.CreateBox(0.45f, 0.3f, 0.55f);
-        B3Vec3 zero = new B3Vec3(0.0f, 0.0f, 0.0f);
-        B3Sphere sphere = new B3Sphere(zero, 0.5f);
-        B3Vec3 capsuleA = new B3Vec3(0.0f, -0.3f, 0.0f);
-        B3Vec3 capsuleB = new B3Vec3(0.0f, 0.3f, 0.0f);
-        B3Capsule capsule = new B3Capsule(capsuleA, capsuleB, 0.35f);
+        B3Hull rock = box3d().CreateRock(0.55f);
+        B3Hull box = box3d().CreateBox(0.45f, 0.3f, 0.55f);
+        B3Vec3 zero = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        B3Sphere sphere = box3d().createB3Sphere(zero, 0.5f);
+        B3Vec3 capsuleA = box3d().createB3Vec3(0.0f, -0.3f, 0.0f);
+        B3Vec3 capsuleB = box3d().createB3Vec3(0.0f, 0.3f, 0.0f);
+        B3Capsule capsule = box3d().createB3Capsule(capsuleA, capsuleB, 0.35f);
 
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetRollingResistance(0.3f);
         shapeDef.SetBaseMaterial(material);
@@ -46,7 +47,7 @@ final class DeterminismWavePileSample extends AbstractBox3DSample {
                     float jitterX = random.nextFloat(-0.3f, 0.3f);
                     float jitterY = random.nextFloat(-0.3f, 0.3f);
                     float jitterZ = random.nextFloat(-0.3f, 0.3f);
-                    B3Vec3 position = new B3Vec3(1.7f * (i - 2.0f) + jitterX,
+                    B3Vec3 position = box3d().createB3Vec3(1.7f * (i - 2.0f) + jitterX,
                             2.5f + 1.6f * layer + 0.3f * jitterY, 1.7f * (j - 2.0f) + jitterZ);
                     B3Quat rotation = random.nextQuaternion();
                     bodyDef.SetPosition(position);

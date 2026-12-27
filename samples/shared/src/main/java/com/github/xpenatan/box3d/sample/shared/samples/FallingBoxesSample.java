@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -13,11 +14,11 @@ final class FallingBoxesSample extends AbstractBox3DSample {
         addGroundBox(100.0f);
         int n = 50;
         float a = 0.5f;
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Hull box = B3Hull.CreateBox(a, a, a);
-        B3Vec3 position = new B3Vec3();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Hull box = box3d().CreateBox(a, a, a);
+        B3Vec3 position = box3d().createB3Vec3();
         for(int i = 0; i < n; ++i) {
             for(int j = 0; j < 8; ++j) {
                 for(int k = 0; k < 8; ++k) {

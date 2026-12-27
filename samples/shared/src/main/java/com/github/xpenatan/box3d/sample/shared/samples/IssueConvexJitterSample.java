@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3Quat;
@@ -12,8 +13,8 @@ final class IssueConvexJitterSample extends AbstractBox3DSample {
     IssueConvexJitterSample() {
         dispose(addGroundBox(10.0f));
 
-        B3Quat staticRotation = new B3Quat(0.0f, -0.707106769f, 0.0f, 0.707106769f);
-        B3Body staticBody = createBody(B3.StaticBody(), SCALE * -459.292877f,
+        B3Quat staticRotation = box3d().createB3Quat(0.0f, -0.707106769f, 0.0f, 0.707106769f);
+        B3Body staticBody = createBody(box3d().StaticBody(), SCALE * -459.292877f,
                 SCALE * 1.00115335f + 2.0f, SCALE * 217.398331f, staticRotation);
         B3Hull staticHull = transformedHull(new float[][] {
                 { -44.8770714f, -91.6598053f, -1.92012548f },
@@ -35,8 +36,8 @@ final class IssueConvexJitterSample extends AbstractBox3DSample {
         });
         addHullShape(staticBody, staticHull, 1.0f, 0.6f, 0.0f, 0.0f);
 
-        B3Quat dynamicRotation = new B3Quat(0.0f, -0.00152086187f, 0.0f, 0.999998868f);
-        B3Body dynamicBody = createBody(B3.DynamicBody(), SCALE * -402.321838f,
+        B3Quat dynamicRotation = box3d().createB3Quat(0.0f, -0.00152086187f, 0.0f, 0.999998868f);
+        B3Body dynamicBody = createBody(box3d().DynamicBody(), SCALE * -402.321838f,
                 SCALE * 16.8169250f + 2.0f, SCALE * 157.310364f, dynamicRotation);
         B3Hull dynamicHull = transformedHull(new float[][] {
                 { 29.5000000f, 17.1488495f, 0.175081104f },

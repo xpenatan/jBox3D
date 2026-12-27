@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -22,11 +23,11 @@ final class BenchmarkLargeWorldSample extends AbstractBox3DSample {
         super(GRID_COUNT * GRID_COUNT, SPHERE_COUNT, GRID_COUNT * GRID_COUNT, SPHERE_COUNT, 1024);
 
         float halfSpan = 0.5f * CELL_SIZE * GRID_COUNT;
-        B3Hull box = B3Hull.CreateBox(0.5f * CELL_SIZE, 0.25f, 0.5f * CELL_SIZE);
-        B3BodyDef bodyDef = new B3BodyDef();
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3Hull box = box3d().CreateBox(0.5f * CELL_SIZE, 0.25f, 0.5f * CELL_SIZE);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetInvokeContactCreation(true);
-        B3Vec3 position = new B3Vec3();
+        B3Vec3 position = box3d().createB3Vec3();
         for(int i = 0; i < GRID_COUNT; ++i) {
             float x = -halfSpan + (i + 0.5f) * CELL_SIZE;
             for(int j = 0; j < GRID_COUNT; ++j) {
@@ -63,13 +64,13 @@ final class BenchmarkLargeWorldSample extends AbstractBox3DSample {
         float x = -halfSpan + inset + (gridX + 0.5f) * (usable / side);
         float z = -halfSpan + inset + (gridZ + 0.5f) * (usable / side);
 
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3Vec3 position = new B3Vec3(x, 1.5f, z);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3Vec3 position = box3d().createB3Vec3(x, 1.5f, z);
         bodyDef.SetPosition(position);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Vec3 center = new B3Vec3(0.0f, 0.0f, 0.0f);
-        B3Sphere sphere = new B3Sphere(center, 0.5f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Vec3 center = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        B3Sphere sphere = box3d().createB3Sphere(center, 0.5f);
         B3Body body = world().CreateBody(bodyDef);
         dispose(body.CreateSphereShape(shapeDef, sphere), body, sphere, center, shapeDef, position, bodyDef);
         spheresDropped += 1;

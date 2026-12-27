@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Joint;
@@ -11,7 +12,7 @@ import com.github.xpenatan.box3d.B3RayResult;
 import com.github.xpenatan.box3d.B3Shape;
 import com.github.xpenatan.box3d.B3Vec3;
 import com.github.xpenatan.box3d.B3World;
-import com.github.xpenatan.jParser.api.NativeObject;
+import com.github.xpenatan.jparser.api.NativeObject;
 
 public final class Box3DBodyDragController {
     private static final float RAY_LENGTH = 260.0f;
@@ -63,9 +64,9 @@ public final class Box3DBodyDragController {
         directionY *= invLength;
         directionZ *= invLength;
 
-        B3Vec3 origin = new B3Vec3(originX, originY, originZ);
-        B3Vec3 translation = new B3Vec3(directionX * RAY_LENGTH, directionY * RAY_LENGTH, directionZ * RAY_LENGTH);
-        B3QueryFilter filter = new B3QueryFilter();
+        B3Vec3 origin = box3d().createB3Vec3(originX, originY, originZ);
+        B3Vec3 translation = box3d().createB3Vec3(directionX * RAY_LENGTH, directionY * RAY_LENGTH, directionZ * RAY_LENGTH);
+        B3QueryFilter filter = box3d().createB3QueryFilter();
         B3RayResult result = null;
         B3Vec3 point = null;
         B3Vec3 bodyPosition = null;
@@ -80,7 +81,7 @@ public final class Box3DBodyDragController {
         B3Shape shape = null;
         B3Body body = null;
         try {
-            long defaultBits = B3.DefaultMaskBits();
+            long defaultBits = box3d().DefaultMaskBits();
             filter.SetCategoryBits(defaultBits);
             filter.SetMaskBits(defaultBits);
             result = world.CastRayClosest(origin, translation, filter);
@@ -88,12 +89,12 @@ public final class Box3DBodyDragController {
                 return false;
             }
 
-            shape = new B3Shape(result.GetShapeId());
+            shape = box3d().createB3Shape(result.GetShapeId());
             if(!shape.IsValid()) {
                 return false;
             }
-            body = new B3Body(shape.GetBodyId());
-            if(!body.IsValid() || body.GetType() != B3.DynamicBody()) {
+            body = box3d().createB3Body(shape.GetBodyId());
+            if(!body.IsValid() || body.GetType() != box3d().DynamicBody()) {
                 return false;
             }
 
@@ -114,9 +115,9 @@ public final class Box3DBodyDragController {
                     point.GetX() - bodyPosition.GetX(), point.GetY() - bodyPosition.GetY(),
                     point.GetZ() - bodyPosition.GetZ(), localGrabOffset);
 
-            mouseBodyDef = new B3BodyDef();
-            mouseBodyPosition = new B3Vec3(targetPoint[0], targetPoint[1], targetPoint[2]);
-            mouseBodyDef.SetType(B3.KinematicBody());
+            mouseBodyDef = box3d().createB3BodyDef();
+            mouseBodyPosition = box3d().createB3Vec3(targetPoint[0], targetPoint[1], targetPoint[2]);
+            mouseBodyDef.SetType(box3d().KinematicBody());
             mouseBodyDef.SetPosition(mouseBodyPosition);
             mouseBodyDef.SetEnableSleep(false);
             mouseBodyDef.SetIsAwake(true);
@@ -126,8 +127,8 @@ public final class Box3DBodyDragController {
             }
             mouseBodyId = mouseBody.GetId();
 
-            mouseJointDef = new B3MotorJointDef();
-            localJointPosition = new B3Vec3(localGrabOffset[0], localGrabOffset[1], localGrabOffset[2]);
+            mouseJointDef = box3d().createB3MotorJointDef();
+            localJointPosition = box3d().createB3Vec3(localGrabOffset[0], localGrabOffset[1], localGrabOffset[2]);
             mouseJointDef.SetBodyIdA(mouseBodyId);
             mouseJointDef.SetBodyIdB(bodyId);
             mouseJointDef.SetLocalPositionB(localJointPosition);
@@ -185,7 +186,7 @@ public final class Box3DBodyDragController {
             return;
         }
 
-        B3Joint mouseJoint = new B3Joint(mouseJointId);
+        B3Joint mouseJoint = box3d().createB3Joint(mouseJointId);
         B3Body mouseBody = null;
         B3Vec3 target = null;
         B3Quat rotation = null;
@@ -194,13 +195,13 @@ public final class Box3DBodyDragController {
                 end();
                 return;
             }
-            mouseBody = new B3Body(mouseBodyId);
+            mouseBody = box3d().createB3Body(mouseBodyId);
             if(!mouseBody.IsValid()) {
                 end();
                 return;
             }
-            target = new B3Vec3(targetPoint[0], targetPoint[1], targetPoint[2]);
-            rotation = new B3Quat(0.0f, 0.0f, 0.0f, 1.0f);
+            target = box3d().createB3Vec3(targetPoint[0], targetPoint[1], targetPoint[2]);
+            rotation = box3d().createB3Quat(0.0f, 0.0f, 0.0f, 1.0f);
             mouseBody.SetTargetTransform(target, rotation, timeStep, true);
         }
         finally {
@@ -210,7 +211,7 @@ public final class Box3DBodyDragController {
 
     public void end() {
         if(mouseJointId != 0L) {
-            B3Joint mouseJoint = new B3Joint(mouseJointId);
+            B3Joint mouseJoint = box3d().createB3Joint(mouseJointId);
             try {
                 if(mouseJoint.IsValid()) {
                     mouseJoint.Destroy(true);
@@ -221,10 +222,10 @@ public final class Box3DBodyDragController {
             }
         }
         if(mouseBodyId != 0L) {
-            B3Body mouseBody = new B3Body(mouseBodyId);
+            B3Body mouseBody = box3d().createB3Body(mouseBodyId);
             try {
                 if(mouseBody.IsValid()) {
-                    mouseBody.Destroy();
+                    mouseBody.DestroyHandle();
                 }
             }
             finally {
@@ -290,14 +291,6 @@ public final class Box3DBodyDragController {
     }
 
     private static void dispose(NativeObject... objects) {
-        if(objects == null) {
-            return;
-        }
-        for(int i = 0; i < objects.length; i++) {
-            NativeObject object = objects[i];
-            if(object != null && object.native_hasOwnership() && !object.isDisposed()) {
-                object.dispose();
-            }
-        }
+        com.github.xpenatan.jparser.api.Box3DDisposer.disposeOwned(objects);
     }
 }

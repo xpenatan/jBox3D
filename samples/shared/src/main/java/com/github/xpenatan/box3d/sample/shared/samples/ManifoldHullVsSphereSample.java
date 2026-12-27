@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3Collision;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3LocalManifold;
 import com.github.xpenatan.box3d.B3Quat;
@@ -14,10 +15,10 @@ final class ManifoldHullVsSphereSample extends ManifoldSampleBase {
     private final B3Sphere sphere;
 
     ManifoldHullVsSphereSample() {
-        hull = B3Hull.CreateBox(2.0f, 0.5f, 0.5f);
-        B3Vec3 center = new B3Vec3();
-        sphere = new B3Sphere(center, 1.0f);
-        B3Quat identity = new B3Quat();
+        hull = box3d().CreateBox(2.0f, 0.5f, 0.5f);
+        B3Vec3 center = box3d().createB3Vec3();
+        sphere = box3d().createB3Sphere(center, 1.0f);
+        B3Quat identity = box3d().createB3Quat();
         setTransform(transformA, 0.0f, 0.0f, 0.0f, identity);
         setTransform(transformB, 1.5f, 0.0f, 0.0f, identity);
         dispose(identity, center);
@@ -37,8 +38,8 @@ final class ManifoldHullVsSphereSample extends ManifoldSampleBase {
 
     private void drawFrame() {
         clearFrame();
-        B3Transform transformBtoA = B3Transform.InvMul(transformA, transformB);
-        B3LocalManifold manifold = B3Collision.CollideHullAndSphere(64, hull, sphere, transformBtoA);
+        B3Transform transformBtoA = box3d().InvMul(transformA, transformB);
+        B3LocalManifold manifold = box3d().CollideHullAndSphere(64, hull, sphere, transformBtoA);
         drawHull(transformA, hull, 0x00FFFF);
         drawSphere(transformB, sphere, 0x008000, 1.0f);
         drawRegularManifold(manifold);

@@ -8,7 +8,7 @@ import com.github.xpenatan.box3d.B3Transform;
 import com.github.xpenatan.box3d.B3Vec3;
 
 /**
- * Allocation-free conversions between Box3D and libGDX math types.
+ * Conversions between Box3D and libGDX math types.
  * <p>
  * Every method writes into a caller-owned output object and returns that same object for chaining.
  */
@@ -37,7 +37,12 @@ public final class GdxBox3DConverter {
         requireNonNull(source, "source");
         requireNonNull(out, "out");
         B3Vec3 vector = source.GetV();
-        return out.set(vector.GetX(), vector.GetY(), vector.GetZ(), source.GetS());
+        try {
+            return out.set(vector.GetX(), vector.GetY(), vector.GetZ(), source.GetS());
+        }
+        finally {
+            vector.dispose();
+        }
     }
 
     /** Converts a libGDX quaternion into a reusable Box3D quaternion. */
@@ -55,10 +60,17 @@ public final class GdxBox3DConverter {
         B3Vec3 position = source.GetP();
         B3Quat rotation = source.GetQ();
         B3Vec3 vector = rotation.GetV();
-        return out.set(
-                position.GetX(), position.GetY(), position.GetZ(),
-                vector.GetX(), vector.GetY(), vector.GetZ(), rotation.GetS(),
-                1.0f, 1.0f, 1.0f);
+        try {
+            return out.set(
+                    position.GetX(), position.GetY(), position.GetZ(),
+                    vector.GetX(), vector.GetY(), vector.GetZ(), rotation.GetS(),
+                    1.0f, 1.0f, 1.0f);
+        }
+        finally {
+            vector.dispose();
+            rotation.dispose();
+            position.dispose();
+        }
     }
 
     /** Writes a libGDX position and rotation into a reusable Box3D transform. */
@@ -69,10 +81,12 @@ public final class GdxBox3DConverter {
         B3Vec3 outPosition = out.GetP();
         outPosition.Set(position.x, position.y, position.z);
         out.SetP(outPosition);
+        outPosition.dispose();
 
         B3Quat outRotation = out.GetQ();
         outRotation.Set(rotation.x, rotation.y, rotation.z, rotation.w);
         out.SetQ(outRotation);
+        outRotation.dispose();
         return out;
     }
 

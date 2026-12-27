@@ -1,36 +1,25 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
-import com.github.xpenatan.box3d.B3Capsule;
 import com.github.xpenatan.box3d.B3DistanceJointDef;
-import com.github.xpenatan.box3d.B3FilterJointDef;
 import com.github.xpenatan.box3d.B3Hull;
-import com.github.xpenatan.box3d.B3MotionLocks;
-import com.github.xpenatan.box3d.B3MotorJointDef;
-import com.github.xpenatan.box3d.B3ParallelJointDef;
 import com.github.xpenatan.box3d.B3PrismaticJointDef;
-import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3RevoluteJointDef;
-import com.github.xpenatan.box3d.B3Shape;
 import com.github.xpenatan.box3d.B3ShapeDef;
-import com.github.xpenatan.box3d.B3Sphere;
-import com.github.xpenatan.box3d.B3SphericalJointDef;
-import com.github.xpenatan.box3d.B3Transform;
-import com.github.xpenatan.box3d.B3Vec3;
 import com.github.xpenatan.box3d.B3WeldJointDef;
-import com.github.xpenatan.box3d.B3WheelJointDef;
 
 final class MotionLocksSample extends AbstractBox3DSample {
     private final B3Body[] bodies = new B3Body[4];
 
     MotionLocksSample() {
         addGroundBox(20.0f);
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
 
         B3ShapeDef shapeDef = shapeDef(1.0f, 0.6f, 0.0f, 0.0f);
-        B3Hull box = B3Hull.CreateBox(1.0f, 1.0f, 0.5f);
+        B3Hull box = box3d().CreateBox(1.0f, 1.0f, 0.5f);
 
         createDistanceRow(ground, shapeDef, box, 0, -12.5f, 10.0f);
         createPrismaticRow(ground, shapeDef, box, 1, -7.5f, 10.0f);
@@ -42,7 +31,7 @@ final class MotionLocksSample extends AbstractBox3DSample {
 
     private void createDistanceRow(B3Body ground, B3ShapeDef shapeDef, B3Hull box, int index, float x, float y) {
         B3Body body = createLockBody(shapeDef, box, index, x, y);
-        B3DistanceJointDef jointDef = new B3DistanceJointDef();
+        B3DistanceJointDef jointDef = box3d().createB3DistanceJointDef();
         jointDef.SetBodyIdA(ground.GetId());
         jointDef.SetBodyIdB(body.GetId());
         JointSampleUtil.setLocalPositionA(jointDef, x, y + 3.0f, 0.0f);
@@ -57,7 +46,7 @@ final class MotionLocksSample extends AbstractBox3DSample {
 
     private void createPrismaticRow(B3Body ground, B3ShapeDef shapeDef, B3Hull box, int index, float x, float y) {
         B3Body body = createLockBody(shapeDef, box, index, x, y);
-        B3PrismaticJointDef jointDef = new B3PrismaticJointDef();
+        B3PrismaticJointDef jointDef = box3d().createB3PrismaticJointDef();
         jointDef.SetBodyIdA(ground.GetId());
         jointDef.SetBodyIdB(body.GetId());
         JointSampleUtil.setLocalPositionA(jointDef, x - 1.0f, y, 0.0f);
@@ -71,7 +60,7 @@ final class MotionLocksSample extends AbstractBox3DSample {
 
     private void createRevoluteRow(B3Body ground, B3ShapeDef shapeDef, B3Hull box, int index, float x, float y) {
         B3Body body = createLockBody(shapeDef, box, index, x, y);
-        B3RevoluteJointDef jointDef = new B3RevoluteJointDef();
+        B3RevoluteJointDef jointDef = box3d().createB3RevoluteJointDef();
         jointDef.SetBodyIdA(ground.GetId());
         jointDef.SetBodyIdB(body.GetId());
         JointSampleUtil.setLocalPositionA(jointDef, x - 1.0f, y, 0.0f);
@@ -85,7 +74,7 @@ final class MotionLocksSample extends AbstractBox3DSample {
 
     private void createWeldRow(B3Body ground, B3ShapeDef shapeDef, B3Hull box, int index, float x, float y) {
         B3Body body = createLockBody(shapeDef, box, index, x, y);
-        B3WeldJointDef jointDef = new B3WeldJointDef();
+        B3WeldJointDef jointDef = box3d().createB3WeldJointDef();
         jointDef.SetBodyIdA(ground.GetId());
         jointDef.SetBodyIdB(body.GetId());
         JointSampleUtil.setLocalPositionA(jointDef, x - 1.0f, y, 0.0f);
@@ -100,7 +89,7 @@ final class MotionLocksSample extends AbstractBox3DSample {
     }
 
     private B3Body createLockBody(B3ShapeDef shapeDef, B3Hull box, int index, float x, float y) {
-        B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), x, y, 0.0f, null);
+        B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), x, y, 0.0f, null);
         bodyDef.SetEnableSleep(false);
         B3Body body = world().CreateBody(bodyDef);
         dispose(body.CreateHullShape(shapeDef, box));

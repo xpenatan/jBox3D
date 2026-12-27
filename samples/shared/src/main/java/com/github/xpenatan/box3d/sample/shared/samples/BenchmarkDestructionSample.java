@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3ExplosionDef;
@@ -24,16 +25,16 @@ final class BenchmarkDestructionSample extends AbstractBox3DSample {
 
     BenchmarkDestructionSample() {
         super(0, BODY_CAPACITY, 0, BODY_CAPACITY, 50_000);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        gridMesh = B3Mesh.CreateGrid(40, 40, 1.0f, 0, true);
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        B3Vec3 unitScale = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        gridMesh = box3d().CreateGrid(40, 40, 1.0f, 0, true);
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        B3Vec3 unitScale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         dispose(ground.CreateMeshShape(shapeDef, gridMesh, unitScale), ground, unitScale, shapeDef);
 
-        explosionDef = new B3ExplosionDef();
+        explosionDef = box3d().createB3ExplosionDef();
         explosionDef.SetRadius(EXTENT);
         explosionDef.SetFalloff(0.5f * EXTENT);
-        B3Vec3 explosionPosition = new B3Vec3(0.0f, 2.0f * EXTENT, 0.0f);
+        B3Vec3 explosionPosition = box3d().createB3Vec3(0.0f, 2.0f * EXTENT, 0.0f);
         explosionDef.SetPosition(explosionPosition);
         explosionDef.SetImpulsePerArea(1000.0f);
         dispose(explosionPosition);
@@ -42,9 +43,9 @@ final class BenchmarkDestructionSample extends AbstractBox3DSample {
 
     private void destroyBodies() {
         for(int i = 0; i < bodyCount; ++i) {
-            B3Body body = new B3Body(bodyIds[i]);
+            B3Body body = box3d().createB3Body(bodyIds[i]);
             if(body.IsValid()) {
-                body.Destroy();
+                body.DestroyHandle();
             }
             dispose(body);
             bodyIds[i] = 0L;
@@ -53,11 +54,11 @@ final class BenchmarkDestructionSample extends AbstractBox3DSample {
 
     private void spawn() {
         float a = EXTENT / GRID_COUNT;
-        B3Hull box = B3Hull.CreateBox(0.8f * a, 0.8f * a, 0.8f * a);
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Vec3 position = new B3Vec3();
+        B3Hull box = box3d().CreateBox(0.8f * a, 0.8f * a, 0.8f * a);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Vec3 position = box3d().createB3Vec3();
         bodyCount = 0;
         for(int i = 0; i < GRID_COUNT; ++i) {
             for(int j = 0; j < GRID_COUNT; ++j) {

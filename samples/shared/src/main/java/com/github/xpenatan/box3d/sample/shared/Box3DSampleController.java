@@ -54,11 +54,11 @@ public final class Box3DSampleController {
 
     public void render(float deltaSeconds) {
         ensureSampleReady();
-        if(sample != null) {
-            stepSample(deltaSeconds);
-            host.renderBox3D(sample.world());
+        if(sample == null) {
+            return;
         }
-
+        stepSample(deltaSeconds);
+        host.renderBox3D(sample.world());
         renderedFrames++;
         if(exitAfterFrames > 0L && renderedFrames >= exitAfterFrames) {
             host.requestExit();

@@ -55,7 +55,7 @@ public final class GdxGlSampleRenderer implements Box3DGdxSampleRenderer {
 
     @Override
     public B3DebugDrawEm debugDraw() {
-        return renderer;
+        return renderer.debugDraw;
     }
 
     @Override

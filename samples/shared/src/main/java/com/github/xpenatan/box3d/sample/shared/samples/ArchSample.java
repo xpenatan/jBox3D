@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Hull;
 
 final class ArchSample extends AbstractBox3DSample {
@@ -49,7 +50,7 @@ final class ArchSample extends AbstractBox3DSample {
 
     private void addVoussoir(float[][] vertices) {
         B3Hull hull = createHull(vertices);
-        addHull(hull, B3.DynamicBody(), 0.0f, 0.0f, 0.0f, null, 200.0f, 0.6f, 0.0f, 0.0f);
+        addHull(hull, box3d().DynamicBody(), 0.0f, 0.0f, 0.0f, null, 200.0f, 0.6f, 0.0f, 0.0f);
         dispose(hull);
     }
 

@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 
 /** Exact default scene from World/Far Pyramid. */
@@ -8,7 +9,7 @@ final class FarPyramidSample extends AbstractBox3DSample {
     private static final float OFFSET = 10_000_000.0f;
 
     FarPyramidSample() {
-        B3Body ground = createBody(B3.StaticBody(), OFFSET, -1.0f, 0.0f, null);
+        B3Body ground = createBody(box3d().StaticBody(), OFFSET, -1.0f, 0.0f, null);
         addBoxShape(ground, 400.0f, 1.0f, 400.0f, 0.0f, 0.0f, 0.0f, null, 0.0f, 0.6f, 0.0f, 0.0f);
         dispose(ground);
         int baseCount = 40;

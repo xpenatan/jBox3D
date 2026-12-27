@@ -1,9 +1,10 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
-import com.github.xpenatan.box3d.B3CustomFilterEm;
+import com.github.xpenatan.box3d.B3CustomFilterImplCustom;
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3SensorBeginTouchEvent;
 import com.github.xpenatan.box3d.B3SensorEndTouchEvent;
@@ -53,7 +54,7 @@ final class BenchmarkSensorSample extends AbstractBox3DSample {
             B3SensorBeginTouchEvent event = events.GetBeginEvent(i);
             SensorData sensor = sensors.get(event.GetSensorShapeId());
             if(sensor != null && sensor.active) {
-                B3Shape visitorShape = new B3Shape(event.GetVisitorShapeId());
+                B3Shape visitorShape = box3d().createB3Shape(event.GetVisitorShapeId());
                 zombies.add(visitorShape.GetBodyId());
                 dispose(visitorShape);
             }
@@ -69,7 +70,7 @@ final class BenchmarkSensorSample extends AbstractBox3DSample {
         int endCount = events.GetEndCount();
         for(int i = 0; i < endCount; ++i) {
             B3SensorEndTouchEvent event = events.GetEndEvent(i);
-            B3Shape visitorShape = new B3Shape(event.GetVisitorShapeId());
+            B3Shape visitorShape = box3d().createB3Shape(event.GetVisitorShapeId());
             if(visitorShape.IsValid()) {
                 B3SurfaceMaterial material = visitorShape.GetSurfaceMaterial();
                 material.SetCustomColor(0);
@@ -81,8 +82,8 @@ final class BenchmarkSensorSample extends AbstractBox3DSample {
         dispose(events);
 
         for(Long bodyId : zombies) {
-            B3Body body = new B3Body(bodyId.longValue());
-            body.Destroy();
+            B3Body body = box3d().createB3Body(bodyId.longValue());
+            body.DestroyHandle();
             dispose(body);
         }
 
@@ -94,19 +95,13 @@ final class BenchmarkSensorSample extends AbstractBox3DSample {
         maxEndCount = Math.max(maxEndCount, endCount);
     }
 
-    @Override
-    public void dispose() {
-        super.dispose();
-        dispose(filter);
-    }
-
     private void createActiveSensors() {
         float gridSize = 3.0f;
-        B3Hull box = B3Hull.CreateCube(0.48f * gridSize);
-        B3BodyDef bodyDef = new B3BodyDef();
+        B3Hull box = box3d().CreateCube(0.48f * gridSize);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
         B3ShapeDef shapeDef = sensorShapeDef(METALLIC_DARK_GRAY);
         SensorData activeSensor = new SensorData(0, true);
-        B3Vec3 position = new B3Vec3();
+        B3Vec3 position = box3d().createB3Vec3();
 
         float x = -40.0f * gridSize;
         for(int i = 0; i < 81; ++i) {
@@ -124,9 +119,9 @@ final class BenchmarkSensorSample extends AbstractBox3DSample {
     private void createPassiveSensors() {
         float shift = 5.0f;
         float xCenter = 0.5f * shift * COLUMN_COUNT;
-        B3BodyDef bodyDef = new B3BodyDef();
-        B3Hull box = B3Hull.CreateCube(0.5f);
-        B3Vec3 position = new B3Vec3();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        B3Hull box = box3d().CreateCube(0.5f);
+        B3Vec3 position = box3d().createB3Vec3();
 
         for(int row = 0; row < ROW_COUNT; ++row) {
             SensorData sensorData = new SensorData(row, false);
@@ -149,17 +144,17 @@ final class BenchmarkSensorSample extends AbstractBox3DSample {
     private void createRow(float y) {
         float shift = 5.0f;
         float xCenter = 0.5f * shift * COLUMN_COUNT;
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
         bodyDef.SetGravityScale(0.0f);
-        B3Vec3 velocity = new B3Vec3(0.0f, -5.0f, 0.0f);
+        B3Vec3 velocity = box3d().createB3Vec3(0.0f, -5.0f, 0.0f);
         bodyDef.SetLinearVelocity(velocity);
 
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetEnableSensorEvents(true);
-        B3Vec3 center = new B3Vec3();
-        B3Sphere sphere = new B3Sphere(center, 0.5f);
-        B3Vec3 position = new B3Vec3();
+        B3Vec3 center = box3d().createB3Vec3();
+        B3Sphere sphere = box3d().createB3Sphere(center, 0.5f);
+        B3Vec3 position = box3d().createB3Vec3();
         for(int i = 0; i < COLUMN_COUNT; ++i) {
             float yOffset = random.nextFloat(-1.0f, 1.0f);
             position.Set(shift * i - xCenter, y + yOffset, 0.0f);
@@ -171,7 +166,7 @@ final class BenchmarkSensorSample extends AbstractBox3DSample {
     }
 
     private static B3ShapeDef sensorShapeDef(int color) {
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetIsSensor(true);
         shapeDef.SetEnableSensorEvents(true);
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
@@ -182,16 +177,16 @@ final class BenchmarkSensorSample extends AbstractBox3DSample {
     }
 
     private static void setShapeColor(long shapeId, int color) {
-        B3Shape shape = new B3Shape(shapeId);
+        B3Shape shape = box3d().createB3Shape(shapeId);
         B3SurfaceMaterial material = shape.GetSurfaceMaterial();
         material.SetCustomColor(color);
         shape.SetSurfaceMaterial(material);
         dispose(material, shape);
     }
 
-    private final class SensorFilter extends B3CustomFilterEm {
+    private final class SensorFilter implements B3CustomFilterImplCustom {
         @Override
-        protected boolean Filter(long shapeIdA, long shapeIdB) {
+        public boolean Filter(long shapeIdA, long shapeIdB) {
             SensorData sensor = sensors.get(shapeIdA);
             if(sensor == null) {
                 sensor = sensors.get(shapeIdB);

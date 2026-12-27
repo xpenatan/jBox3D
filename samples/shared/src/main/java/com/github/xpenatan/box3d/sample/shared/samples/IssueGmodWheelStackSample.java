@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -34,15 +35,15 @@ final class IssueGmodWheelStackSample extends AbstractBox3DSample {
         for(int hullIndex = 0; hullIndex < HULL_COUNT; hullIndex++) {
             int offset = hullIndex == 0 ? 0 : 29 + (hullIndex - 1) * 8;
             int count = hullIndex == 0 ? 29 : 8;
-            B3Vec3Array points = new B3Vec3Array(count);
+            B3Vec3Array points = box3d().createB3Vec3Array(count);
             for(int pointIndex = 0; pointIndex < count; pointIndex++) {
                 float[] coordinates = sourceVertices[offset + pointIndex];
-                B3Vec3 point = new B3Vec3(coordinates[0], coordinates[1], coordinates[2]);
+                B3Vec3 point = box3d().createB3Vec3(coordinates[0], coordinates[1], coordinates[2]);
                 points.SetValue(pointIndex, point);
                 dispose(point);
             }
 
-            B3Hull hull = B3Hull.CreateFromPoints(points, count);
+            B3Hull hull = box3d().CreateFromPoints(points, count);
             dispose(points);
             if(!hull.IsValid()) {
                 dispose(hull);
@@ -59,31 +60,31 @@ final class IssueGmodWheelStackSample extends AbstractBox3DSample {
             }
         }
 
-        B3Vec3Array wrappingArray = new B3Vec3Array(wrappingPoints.size());
+        B3Vec3Array wrappingArray = box3d().createB3Vec3Array(wrappingPoints.size());
         for(int pointIndex = 0; pointIndex < wrappingPoints.size(); pointIndex++) {
             float[] coordinates = wrappingPoints.get(pointIndex);
-            B3Vec3 point = new B3Vec3(coordinates[0], coordinates[1], coordinates[2]);
+            B3Vec3 point = box3d().createB3Vec3(coordinates[0], coordinates[1], coordinates[2]);
             wrappingArray.SetValue(pointIndex, point);
             dispose(point);
         }
-        B3Hull wheelHull = B3Hull.CreateFromPoints(wrappingArray, wrappingPoints.size());
+        B3Hull wheelHull = box3d().CreateFromPoints(wrappingArray, wrappingPoints.size());
         dispose(wrappingArray);
         if(!wheelHull.IsValid()) {
             dispose(wheelHull);
             throw new IllegalStateException("Box3D rejected the metal_wheel1 wrapping hull");
         }
 
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetFriction(0.6f);
 
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
         float height = 0.171f;
         float spacing = height + 0.006f;
         float startY = 0.5f * height + 0.004f;
         for(int wheelIndex = 0; wheelIndex < WHEEL_COUNT; wheelIndex++) {
-            B3Vec3 position = new B3Vec3(0.0f, startY + wheelIndex * spacing, 0.0f);
+            B3Vec3 position = box3d().createB3Vec3(0.0f, startY + wheelIndex * spacing, 0.0f);
             bodyDef.SetPosition(position);
             B3Body body = world().CreateBody(bodyDef);
             dispose(body.CreateHullShape(shapeDef, wheelHull), body, position);

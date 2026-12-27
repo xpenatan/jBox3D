@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Capsule;
@@ -21,20 +22,20 @@ final class BenchmarkChainsSample extends AbstractBox3DSample {
     private float noiseZ;
 
     BenchmarkChainsSample() {
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        mesh = B3Mesh.CreateWave(80, 80, 1.0f, 0.5f, 0.05f, 0.01f);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Vec3 unitScale = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        mesh = box3d().CreateWave(80, 80, 1.0f, 0.5f, 0.05f, 0.01f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Vec3 unitScale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         dispose(ground.CreateMeshShape(shapeDef, mesh, unitScale), ground, unitScale);
 
         float linkRadius = 0.125f;
         float linkExtent = 0.25f;
-        B3Vec3 center1 = new B3Vec3(0.0f, -linkExtent, 0.0f);
-        B3Vec3 center2 = new B3Vec3(0.0f, linkExtent, 0.0f);
-        B3Capsule capsule = new B3Capsule(center1, center2, linkRadius);
-        B3BodyDef bodyDef = new B3BodyDef();
+        B3Vec3 center1 = box3d().createB3Vec3(0.0f, -linkExtent, 0.0f);
+        B3Vec3 center2 = box3d().createB3Vec3(0.0f, linkExtent, 0.0f);
+        B3Capsule capsule = box3d().createB3Capsule(center1, center2, linkRadius);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
         bodyDef.SetEnableSleep(false);
-        B3SphericalJointDef jointDef = new B3SphericalJointDef();
+        B3SphericalJointDef jointDef = box3d().createB3SphericalJointDef();
         jointDef.SetLocalPositionA(center1);
         jointDef.SetLocalPositionB(center2);
         jointDef.SetEnableSpring(true);
@@ -42,7 +43,7 @@ final class BenchmarkChainsSample extends AbstractBox3DSample {
         jointDef.SetDampingRatio(0.7f);
         jointDef.SetEnableMotor(true);
         jointDef.SetMaxMotorTorque(1.0f);
-        B3Vec3 position = new B3Vec3();
+        B3Vec3 position = box3d().createB3Vec3();
         int shapeIndex = 0;
         float x = -GRID_COUNT;
         for(int rowIndex = 0; rowIndex < GRID_COUNT; ++rowIndex) {
@@ -52,7 +53,7 @@ final class BenchmarkChainsSample extends AbstractBox3DSample {
                 for(int i = 0; i < 4; ++i) {
                     position.Set(x, (1.0f - 2.0f * i) * linkExtent + 3.0f, z);
                     bodyDef.SetPosition(position);
-                    bodyDef.SetType(i == 0 ? B3.StaticBody() : B3.DynamicBody());
+                    bodyDef.SetType(i == 0 ? box3d().StaticBody() : box3d().DynamicBody());
                     B3Body body = world().CreateBody(bodyDef);
                     long bodyId = body.GetId();
                     B3Shape shape = body.CreateCapsuleShape(shapeDef, capsule);
@@ -76,9 +77,9 @@ final class BenchmarkChainsSample extends AbstractBox3DSample {
 
     @Override
     public void step(float deltaSeconds) {
-        B3Vec3 wind = new B3Vec3(20.0f * (1.0f + noiseX), 20.0f * noiseY, 20.0f * noiseZ);
+        B3Vec3 wind = box3d().createB3Vec3(20.0f * (1.0f + noiseX), 20.0f * noiseY, 20.0f * noiseZ);
         for(long shapeId : shapeIds) {
-            B3Shape shape = new B3Shape(shapeId);
+            B3Shape shape = box3d().createB3Shape(shapeId);
             shape.ApplyWind(wind, 1.0f, 1.0f, 20.0f, false);
             dispose(shape);
         }

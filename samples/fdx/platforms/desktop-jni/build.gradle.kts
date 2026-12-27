@@ -6,7 +6,6 @@ plugins {
 }
 
 val box3dRuntimeName = "jni"
-val box3dRuntimeProject = ":box3d:desktop:jni"
 val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
 
 java {
@@ -32,61 +31,37 @@ val wgpuJniRuntimeClasspath = configurations.create("wgpuJniRuntimeClasspath") {
     }
 }
 
-val box3dRuntimeClasspath = configurations.create("box3dRuntimeClasspath") {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
-
 val d3d12RuntimeClasspath = files()
+
+val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dDesktopJni.get() else project(":box3d:desktop:jni")
 
 dependencies {
     implementation(project(":samples:fdx:core"))
     implementation(libs.bundles.fdxDesktopCore)
     implementation(libs.fdxD3D12Core)
+    implementation(box3dRuntime)
 
     glRuntimeClasspath(libs.fdxGlDesktop)
     vulkanRuntimeClasspath(libs.fdxVulkanDesktop)
     wgpuJniRuntimeClasspath(libs.fdxWGPUDesktopJni)
-    box3dRuntimeClasspath(project(box3dRuntimeProject))
 }
 
 val sampleMainClass = "com.github.xpenatan.box3d.sample.fdx.desktop.Box3DFdxDesktopLauncher"
 
 fun Task.configureRuntimeInputs(providerClasspath: FileCollection) {
-    if(!examplesUseMavenArtifacts) {
-        dependsOn("$box3dRuntimeProject:jar")
-    }
     inputs.files(providerClasspath)
-    inputs.files(box3dRuntimeClasspath)
 }
 
 fun JavaExec.configureSampleRun(descriptionText: String, graphics: String, graphicsLabel: String, providerClasspath: FileCollection) {
     group = "samples"
     description = descriptionText
     mainClass.set(sampleMainClass)
-    classpath = box3dRuntimeClasspath + sourceSets["main"].runtimeClasspath + providerClasspath
+    classpath = sourceSets["main"].runtimeClasspath + providerClasspath
     systemProperty("jbox3d.sample.graphics", graphics)
     systemProperty("jbox3d.sample.graphicsLabel", graphicsLabel)
-    System.getProperty("jbox3d.sample.exitAfterFrames")?.takeIf { it.isNotBlank() }?.let {
-        systemProperty("jbox3d.sample.exitAfterFrames", it)
-    }
-    System.getProperty("jbox3d.sample.visible")?.takeIf { it.isNotBlank() }?.let {
-        systemProperty("jbox3d.sample.visible", it)
-    }
-    listOf(
-        "jbox3d.sample.sample",
-        "jbox3d.sample.sampleIndex",
-        "jbox3d.sample.validateAll",
-        "jbox3d.sample.autoThrowAfterFrames",
-        "jbox3d.sample.screenshot",
-        "jbox3d.sample.screenshotAfterFrames",
-        "jbox3d.sample.debugView",
-        "jbox3d.sample.workers"
-    ).forEach { property ->
-        System.getProperty(property)?.takeIf { it.isNotBlank() }?.let {
-            systemProperty(property, it)
-        }
-    }
+    systemProperties(System.getProperties().stringPropertyNames()
+        .filter { it.startsWith("jbox3d.sample.") && !it.startsWith("jbox3d.sample.graphics") }
+        .associateWith { System.getProperty(it) })
 }
 
 fun JavaExec.useJava25Launcher() {

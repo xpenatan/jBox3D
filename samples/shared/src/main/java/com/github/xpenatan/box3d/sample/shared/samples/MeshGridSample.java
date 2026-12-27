@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -14,17 +15,17 @@ final class MeshGridSample extends AbstractBox3DSample {
     private final B3Mesh gridMesh;
 
     MeshGridSample() {
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        gridMesh = B3Mesh.CreateGrid(20, 20, 1.0f, 0, true);
-        B3ShapeDef groundDef = new B3ShapeDef();
-        B3Vec3 scale = new B3Vec3(2.0f, 2.0f, 2.0f);
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        gridMesh = box3d().CreateGrid(20, 20, 1.0f, 0, true);
+        B3ShapeDef groundDef = box3d().createB3ShapeDef();
+        B3Vec3 scale = box3d().createB3Vec3(2.0f, 2.0f, 2.0f);
         dispose(ground.CreateMeshShape(groundDef, gridMesh, scale), ground, groundDef);
 
-        B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), 0.1f, 1.0f, -0.1f, null);
+        B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), 0.1f, 1.0f, -0.1f, null);
         bodyDef.SetAngularDamping(0.1f);
         B3Body body = world().CreateBody(bodyDef);
-        B3Hull cylinder = B3Hull.CreateCylinder(1.0f, 0.25f, 0.0f, 15);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3Hull cylinder = box3d().CreateCylinder(1.0f, 0.25f, 0.0f, 15);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetRollingResistance(0.02f);
         shapeDef.SetBaseMaterial(material);

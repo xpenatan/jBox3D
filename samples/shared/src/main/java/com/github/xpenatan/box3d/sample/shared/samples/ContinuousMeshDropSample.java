@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Filter;
@@ -28,13 +29,13 @@ final class ContinuousMeshDropSample extends AbstractBox3DSample {
     }
 
     private void createGround() {
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        groundMesh = B3Mesh.CreateWave(40, 40, 1.0f, 0.5f, 0.1f, 0.2f);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Filter filter = new B3Filter();
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        groundMesh = box3d().CreateWave(40, 40, 1.0f, 0.5f, 0.1f, 0.2f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Filter filter = box3d().createB3Filter();
         filter.SetCategoryBits(1L);
         shapeDef.SetFilter(filter);
-        B3Vec3 scale = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3Vec3 scale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         dispose(ground.CreateMeshShape(shapeDef, groundMesh, scale));
 
         float extent = 20.0f;
@@ -48,13 +49,13 @@ final class ContinuousMeshDropSample extends AbstractBox3DSample {
 
     private void generateBoxes() {
         SampleRandom random = new SampleRandom((int)System.nanoTime());
-        B3Hull box = B3Hull.CreateBox(0.02f, 0.2f, 0.04f);
+        B3Hull box = box3d().CreateBox(0.02f, 0.2f, 0.04f);
         B3ShapeDef shapeDef = shapeDef(1.0f, 0.6f, 0.0f, 0.1f);
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3Vec3 position = new B3Vec3();
-        B3Vec3 linearVelocity = new B3Vec3();
-        B3Vec3 angularVelocity = new B3Vec3();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3Vec3 position = box3d().createB3Vec3();
+        B3Vec3 linearVelocity = box3d().createB3Vec3();
+        B3Vec3 angularVelocity = box3d().createB3Vec3();
         for(int i = 0; i < GRID_COUNT; i++) {
             for(int j = 0; j < GRID_COUNT; j++) {
                 linearVelocity.Set(random.nextFloat(-1.0f, 1.0f), random.nextFloat(-1.0f, 1.0f),
@@ -75,10 +76,10 @@ final class ContinuousMeshDropSample extends AbstractBox3DSample {
 
     private static void addWall(B3Body body, B3ShapeDef shapeDef, float x, float y, float z, float halfWidth,
             float halfHeight, float halfDepth) {
-        B3Vec3 position = new B3Vec3(x, y, z);
-        B3Quat rotation = new B3Quat();
-        B3Transform transform = new B3Transform(position, rotation);
-        B3Hull wall = B3Hull.CreateTransformedBox(halfWidth, halfHeight, halfDepth, transform);
+        B3Vec3 position = box3d().createB3Vec3(x, y, z);
+        B3Quat rotation = box3d().createB3Quat();
+        B3Transform transform = box3d().createB3Transform(position, rotation);
+        B3Hull wall = box3d().CreateTransformedBox(halfWidth, halfHeight, halfDepth, transform);
         dispose(body.CreateHullShape(shapeDef, wall), wall, transform, rotation, position);
     }
 }

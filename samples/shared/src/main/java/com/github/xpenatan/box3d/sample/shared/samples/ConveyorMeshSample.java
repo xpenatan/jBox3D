@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -31,7 +32,7 @@ final class ConveyorMeshSample extends AbstractBox3DSample {
     }
 
     private void createConveyor() {
-        mesh = B3Mesh.CreateFromObj(SampleAssets.readUtf8("data/meshes/conveyor.obj"),
+        mesh = box3d().CreateFromObj(SampleAssets.readUtf8("data/meshes/conveyor.obj"),
                 1.0f, false, true, true, true, 0.002f);
         if(!mesh.IsValid() || mesh.GetTriangleCount() <= 46) {
             dispose(mesh);
@@ -58,10 +59,10 @@ final class ConveyorMeshSample extends AbstractBox3DSample {
                 { -0.75f, 0.0f, -0.4f },
                 { 0.0f, 0.0f, -1.3f }
         };
-        B3SurfaceMaterialArray materials = new B3SurfaceMaterialArray(velocities.length);
+        B3SurfaceMaterialArray materials = box3d().createB3SurfaceMaterialArray(velocities.length);
         for(int i = 0; i < velocities.length; i++) {
-            B3SurfaceMaterial material = new B3SurfaceMaterial();
-            B3Vec3 tangentVelocity = new B3Vec3(2.0f * velocities[i][0], 2.0f * velocities[i][1],
+            B3SurfaceMaterial material = box3d().createB3SurfaceMaterial();
+            B3Vec3 tangentVelocity = box3d().createB3Vec3(2.0f * velocities[i][0], 2.0f * velocities[i][1],
                     2.0f * velocities[i][2]);
             material.SetFriction(0.8f);
             material.SetTangentVelocity(tangentVelocity);
@@ -71,10 +72,10 @@ final class ConveyorMeshSample extends AbstractBox3DSample {
         }
 
         B3Quat rotation = rotationY(0.5f * (float)Math.PI);
-        B3BodyDef bodyDef = bodyDef(B3.StaticBody(), 0.0f, 0.5f, 6.0f, rotation);
+        B3BodyDef bodyDef = bodyDef(box3d().StaticBody(), 0.0f, 0.5f, 6.0f, rotation);
         B3Body body = world().CreateBody(bodyDef);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Vec3 scale = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Vec3 scale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         dispose(body.CreateMeshShapeWithMaterials(shapeDef, mesh, scale, materials));
         dispose(scale, shapeDef, bodyDef, rotation, materials);
     }
@@ -85,10 +86,10 @@ final class ConveyorMeshSample extends AbstractBox3DSample {
     }
 
     private void createCylinders() {
-        B3Hull cylinder = B3Hull.CreateCylinder(0.3f, 0.15f, 0.0f, 32);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3Hull cylinder = box3d().CreateCylinder(0.3f, 0.15f, 0.0f, 32);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         for(int i = 0; i < 20; i++) {
-            B3Body body = createBody(B3.DynamicBody(), -8.5f + 0.9f * i, 1.5f, -5.5f, null);
+            B3Body body = createBody(box3d().DynamicBody(), -8.5f + 0.9f * i, 1.5f, -5.5f, null);
             dispose(body.CreateHullShape(shapeDef, cylinder));
         }
         dispose(shapeDef, cylinder);

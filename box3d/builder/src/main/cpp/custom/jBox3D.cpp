@@ -425,16 +425,16 @@ B3Vec3 B3Quat::RotateVector(const B3Vec3& vector) const {
     return B3Vec3(b3RotateVector(value, vector.value));
 }
 
-B3Quat* B3Quat::ComputeBetweenUnitVectors(const B3Vec3& from, const B3Vec3& to) {
-    return new B3Quat(b3ComputeQuatBetweenUnitVectors(from.value, to.value));
+B3Quat B3Quat::ComputeBetweenUnitVectors(const B3Vec3& from, const B3Vec3& to) {
+    return B3Quat(b3ComputeQuatBetweenUnitVectors(from.value, to.value));
 }
 
-B3Quat* B3Quat::Mul(const B3Quat& a, const B3Quat& b) {
-    return new B3Quat(b3MulQuat(a.value, b.value));
+B3Quat B3Quat::Mul(const B3Quat& a, const B3Quat& b) {
+    return B3Quat(b3MulQuat(a.value, b.value));
 }
 
-B3Quat* B3Quat::InvMul(const B3Quat& a, const B3Quat& b) {
-    return new B3Quat(b3InvMulQuat(a.value, b.value));
+B3Quat B3Quat::InvMul(const B3Quat& a, const B3Quat& b) {
+    return B3Quat(b3InvMulQuat(a.value, b.value));
 }
 
 B3Transform::B3Transform() : value(b3Transform_identity) {
@@ -466,8 +466,8 @@ B3Vec3 B3Transform::TransformPoint(const B3Vec3& point) const {
     return B3Vec3(b3TransformPoint(value, point.value));
 }
 
-B3Transform* B3Transform::InvMul(const B3Transform& a, const B3Transform& b) {
-    return new B3Transform(b3InvMulTransforms(a.value, b.value));
+B3Transform B3Transform::InvMul(const B3Transform& a, const B3Transform& b) {
+    return B3Transform(b3InvMulTransforms(a.value, b.value));
 }
 
 B3Matrix3::B3Matrix3() : value(b3Mat3_zero) {
@@ -2756,11 +2756,11 @@ bool B3ContactId::IsValid() const {
     return !IsNull() && b3Contact_IsValid(Load());
 }
 
-B3ContactData* B3ContactId::GetData() const {
+B3ContactData B3ContactId::GetData() const {
     if(!IsValid()) {
-        return new B3ContactData();
+        return B3ContactData();
     }
-    return new B3ContactData(b3Contact_GetData(Load()));
+    return B3ContactData(b3Contact_GetData(Load()));
 }
 
 b3ContactId B3ContactId::Load() const {
@@ -3171,8 +3171,8 @@ B3Recording::~B3Recording() {
     Destroy();
 }
 
-B3Recording* B3Recording::Load(const char* path) {
-    return new B3Recording(b3LoadRecordingFromFile(path != nullptr ? path : ""));
+B3Recording B3Recording::Load(const char* path) {
+    return B3Recording(b3LoadRecordingFromFile(path != nullptr ? path : ""));
 }
 
 bool B3Recording::IsValid() const { return m_recording != nullptr; }
@@ -3188,9 +3188,9 @@ int B3Recording::GetSize() const {
     return m_recording != nullptr ? b3Recording_GetSize(m_recording) : 0;
 }
 
-B3ByteArray* B3Recording::GetData() const {
-    if(m_recording == nullptr) return new B3ByteArray();
-    return new B3ByteArray(b3Recording_GetData(m_recording), b3Recording_GetSize(m_recording));
+B3ByteArray B3Recording::GetData() const {
+    if(m_recording == nullptr) return B3ByteArray();
+    return B3ByteArray(b3Recording_GetData(m_recording), b3Recording_GetSize(m_recording));
 }
 
 bool B3Recording::Save(const char* path) const {
@@ -3236,7 +3236,7 @@ B3Vec3 B3RecQueryInfo::GetTranslation() const { return B3Vec3(m_translation); }
 int B3RecQueryInfo::GetHitCount() const { return m_hitCount; }
 long long B3RecQueryInfo::GetKey() const { return static_cast<long long>(m_key); }
 long long B3RecQueryInfo::GetId() const { return static_cast<long long>(m_id); }
-void B3RecQueryInfo::GetName(NativeString& name) const { name = m_name; }
+const char* B3RecQueryInfo::GetName() const { return m_name.c_str(); }
 
 B3RecQueryHit::B3RecQueryHit() : m_value{} {
 }
@@ -3273,8 +3273,8 @@ bool B3RecPlayer::StepFrame() { return m_player != nullptr && b3RecPlayer_StepFr
 void B3RecPlayer::SubStepFrame() { if(m_player != nullptr) b3RecPlayer_SubStepFrame(m_player); }
 void B3RecPlayer::Restart() { if(m_player != nullptr) b3RecPlayer_Restart(m_player); }
 void B3RecPlayer::SeekFrame(int targetFrame) { if(m_player != nullptr) b3RecPlayer_SeekFrame(m_player, targetFrame); }
-B3World* B3RecPlayer::GetWorld() const {
-    return new B3World(m_player != nullptr ? b3RecPlayer_GetWorldId(m_player) : b3_nullWorldId, false);
+B3World B3RecPlayer::GetWorld() const {
+    return B3World(m_player != nullptr ? b3RecPlayer_GetWorldId(m_player) : b3_nullWorldId, false);
 }
 long long B3RecPlayer::GetWorldId() const {
     return static_cast<long long>(b3StoreWorldId(m_player != nullptr ? b3RecPlayer_GetWorldId(m_player) : b3_nullWorldId));
@@ -3375,52 +3375,52 @@ B3Hull::~B3Hull() {
     Destroy();
 }
 
-B3Hull* B3Hull::CreateBox(float hx, float hy, float hz) {
-    return new B3Hull(b3MakeBoxHull(hx, hy, hz));
+B3Hull B3Hull::CreateBox(float hx, float hy, float hz) {
+    return B3Hull(b3MakeBoxHull(hx, hy, hz));
 }
 
-B3Hull* B3Hull::CreateOffsetBox(float hx, float hy, float hz, const B3Vec3& offset) {
-    return new B3Hull(b3MakeOffsetBoxHull(hx, hy, hz, offset.value));
+B3Hull B3Hull::CreateOffsetBox(float hx, float hy, float hz, const B3Vec3& offset) {
+    return B3Hull(b3MakeOffsetBoxHull(hx, hy, hz, offset.value));
 }
 
-B3Hull* B3Hull::CreateTransformedBox(float hx, float hy, float hz, const B3Transform& transform) {
-    return new B3Hull(b3MakeTransformedBoxHull(hx, hy, hz, transform.value));
+B3Hull B3Hull::CreateTransformedBox(float hx, float hy, float hz, const B3Transform& transform) {
+    return B3Hull(b3MakeTransformedBoxHull(hx, hy, hz, transform.value));
 }
 
-B3Hull* B3Hull::CreateScaledBox(const B3Vec3& halfWidths, const B3Transform& transform, const B3Vec3& postScale) {
-    return new B3Hull(b3MakeScaledBoxHull(halfWidths.value, transform.value, postScale.value));
+B3Hull B3Hull::CreateScaledBox(const B3Vec3& halfWidths, const B3Transform& transform, const B3Vec3& postScale) {
+    return B3Hull(b3MakeScaledBoxHull(halfWidths.value, transform.value, postScale.value));
 }
 
-B3Hull* B3Hull::CreateCube(float halfWidth) {
-    return new B3Hull(b3MakeCubeHull(halfWidth));
+B3Hull B3Hull::CreateCube(float halfWidth) {
+    return B3Hull(b3MakeCubeHull(halfWidth));
 }
 
-B3Hull* B3Hull::CreateCylinder(float height, float radius, float yOffset, int sides) {
-    return new B3Hull(b3CreateCylinder(height, radius, yOffset, sides));
+B3Hull B3Hull::CreateCylinder(float height, float radius, float yOffset, int sides) {
+    return B3Hull(b3CreateCylinder(height, radius, yOffset, sides));
 }
 
-B3Hull* B3Hull::CreateCone(float height, float radius1, float radius2, int slices) {
-    return new B3Hull(b3CreateCone(height, radius1, radius2, slices));
+B3Hull B3Hull::CreateCone(float height, float radius1, float radius2, int slices) {
+    return B3Hull(b3CreateCone(height, radius1, radius2, slices));
 }
 
-B3Hull* B3Hull::CreateRock(float radius) {
-    return new B3Hull(b3CreateRock(radius));
+B3Hull B3Hull::CreateRock(float radius) {
+    return B3Hull(b3CreateRock(radius));
 }
 
-B3Hull* B3Hull::CreateFromPoints(const B3Vec3Array& points, int maxVertexCount) {
+B3Hull B3Hull::CreateFromPoints(const B3Vec3Array& points, int maxVertexCount) {
     int pointCount = points.GetSize();
     if(pointCount < 4 || maxVertexCount < 4) {
-        return new B3Hull();
+        return B3Hull();
     }
-    return new B3Hull(b3CreateHull(points.GetData(), pointCount, maxVertexCount));
+    return B3Hull(b3CreateHull(points.GetData(), pointCount, maxVertexCount));
 }
 
-B3Hull* B3Hull::CloneAndTransform(const B3Hull& hull, const B3Transform& transform, const B3Vec3& scale) {
+B3Hull B3Hull::CloneAndTransform(const B3Hull& hull, const B3Transform& transform, const B3Vec3& scale) {
     const b3HullData* source = hull.GetHandle();
     if(source == nullptr) {
-        return new B3Hull();
+        return B3Hull();
     }
-    return new B3Hull(b3CloneAndTransformHull(source, transform.value, scale.value));
+    return B3Hull(b3CloneAndTransformHull(source, transform.value, scale.value));
 }
 
 bool B3Hull::IsValid() const {
@@ -3805,23 +3805,23 @@ float B3TreeClosestResult::GetMinDistanceSquared() const { return m_minDistanceS
 
 B3TreeQueryCallbackEm::B3TreeQueryCallbackEm() = default;
 B3TreeQueryCallbackEm::~B3TreeQueryCallbackEm() = default;
-bool B3TreeQueryCallbackEm::Query(int, long long) { return true; }
+bool B3TreeQueryCallbackEm::Query(int, int64_t) { return true; }
 
 B3TreeClosestCallbackEm::B3TreeClosestCallbackEm() = default;
 B3TreeClosestCallbackEm::~B3TreeClosestCallbackEm() = default;
-float B3TreeClosestCallbackEm::QueryClosest(float distanceSquaredMin, int, long long) {
+float B3TreeClosestCallbackEm::QueryClosest(float distanceSquaredMin, int, int64_t) {
     return distanceSquaredMin;
 }
 
 B3TreeRayCastCallbackEm::B3TreeRayCastCallbackEm() = default;
 B3TreeRayCastCallbackEm::~B3TreeRayCastCallbackEm() = default;
-float B3TreeRayCastCallbackEm::RayCast(const B3RayCastInput& input, int, long long) {
+float B3TreeRayCastCallbackEm::RayCast(const B3RayCastInput& input, int, int64_t) {
     return input.value.maxFraction;
 }
 
 B3TreeBoxCastCallbackEm::B3TreeBoxCastCallbackEm() = default;
 B3TreeBoxCastCallbackEm::~B3TreeBoxCastCallbackEm() = default;
-float B3TreeBoxCastCallbackEm::BoxCast(const B3BoxCastInput& input, int, long long) {
+float B3TreeBoxCastCallbackEm::BoxCast(const B3BoxCastInput& input, int, int64_t) {
     return input.value.maxFraction;
 }
 
@@ -3840,8 +3840,8 @@ B3DynamicTree::~B3DynamicTree() {
     Destroy();
 }
 
-B3DynamicTree* B3DynamicTree::Load(const char* fileName, float scale) {
-    return new B3DynamicTree(b3DynamicTree_Load(fileName != nullptr ? fileName : "", scale));
+B3DynamicTree B3DynamicTree::Load(const char* fileName, float scale) {
+    return B3DynamicTree(b3DynamicTree_Load(fileName != nullptr ? fileName : "", scale));
 }
 
 bool B3DynamicTree::IsValid() const {
@@ -4277,129 +4277,129 @@ B3CastOutput B3Collision::ShapeCastCompound(const B3Compound& compound, const B3
     return B3CastOutput(b3ShapeCastCompound(data, &input));
 }
 
-B3LocalManifold* B3Collision::CollideSpheres(int capacity, const B3Sphere& sphereA, const B3Sphere& sphereB,
+B3LocalManifold B3Collision::CollideSpheres(int capacity, const B3Sphere& sphereA, const B3Sphere& sphereB,
                                               const B3Transform& transformBtoA) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
-    b3CollideSpheres(manifold->GetHandle(), manifold->GetCapacity(), &sphereA.value, &sphereB.value, transformBtoA.value);
+    B3LocalManifold manifold(capacity);
+    b3CollideSpheres(manifold.GetHandle(), manifold.GetCapacity(), &sphereA.value, &sphereB.value, transformBtoA.value);
     return manifold;
 }
 
-B3LocalManifold* B3Collision::CollideCapsuleAndSphere(int capacity, const B3Capsule& capsuleA,
+B3LocalManifold B3Collision::CollideCapsuleAndSphere(int capacity, const B3Capsule& capsuleA,
                                                        const B3Sphere& sphereB, const B3Transform& transformBtoA) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
-    b3CollideCapsuleAndSphere(manifold->GetHandle(), manifold->GetCapacity(), &capsuleA.value, &sphereB.value,
+    B3LocalManifold manifold(capacity);
+    b3CollideCapsuleAndSphere(manifold.GetHandle(), manifold.GetCapacity(), &capsuleA.value, &sphereB.value,
                               transformBtoA.value);
     return manifold;
 }
 
-B3LocalManifold* B3Collision::CollideHullAndSphere(int capacity, const B3Hull& hullA, const B3Sphere& sphereB,
+B3LocalManifold B3Collision::CollideHullAndSphere(int capacity, const B3Hull& hullA, const B3Sphere& sphereB,
                                                     const B3Transform& transformBtoA) {
     B3SimplexCache cache;
     return CollideHullAndSphereWithCache(capacity, hullA, sphereB, transformBtoA, cache);
 }
 
-B3LocalManifold* B3Collision::CollideHullAndSphereWithCache(int capacity, const B3Hull& hullA,
+B3LocalManifold B3Collision::CollideHullAndSphereWithCache(int capacity, const B3Hull& hullA,
                                                              const B3Sphere& sphereB,
                                                              const B3Transform& transformBtoA,
                                                              B3SimplexCache& cache) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
+    B3LocalManifold manifold(capacity);
     const b3HullData* hull = hullA.GetHandle();
     if(hull != nullptr) {
-        b3CollideHullAndSphere(manifold->GetHandle(), manifold->GetCapacity(), hull, &sphereB.value,
+        b3CollideHullAndSphere(manifold.GetHandle(), manifold.GetCapacity(), hull, &sphereB.value,
                                transformBtoA.value, &cache.value);
     }
     return manifold;
 }
 
-B3LocalManifold* B3Collision::CollideCapsules(int capacity, const B3Capsule& capsuleA,
+B3LocalManifold B3Collision::CollideCapsules(int capacity, const B3Capsule& capsuleA,
                                                const B3Capsule& capsuleB, const B3Transform& transformBtoA) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
-    b3CollideCapsules(manifold->GetHandle(), manifold->GetCapacity(), &capsuleA.value, &capsuleB.value,
+    B3LocalManifold manifold(capacity);
+    b3CollideCapsules(manifold.GetHandle(), manifold.GetCapacity(), &capsuleA.value, &capsuleB.value,
                       transformBtoA.value);
     return manifold;
 }
 
-B3LocalManifold* B3Collision::CollideHullAndCapsule(int capacity, const B3Hull& hullA,
+B3LocalManifold B3Collision::CollideHullAndCapsule(int capacity, const B3Hull& hullA,
                                                      const B3Capsule& capsuleB, const B3Transform& transformBtoA) {
     B3SimplexCache cache;
     return CollideHullAndCapsuleWithCache(capacity, hullA, capsuleB, transformBtoA, cache);
 }
 
-B3LocalManifold* B3Collision::CollideHullAndCapsuleWithCache(int capacity, const B3Hull& hullA,
+B3LocalManifold B3Collision::CollideHullAndCapsuleWithCache(int capacity, const B3Hull& hullA,
                                                               const B3Capsule& capsuleB,
                                                               const B3Transform& transformBtoA,
                                                               B3SimplexCache& cache) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
+    B3LocalManifold manifold(capacity);
     const b3HullData* hull = hullA.GetHandle();
     if(hull != nullptr) {
-        b3CollideHullAndCapsule(manifold->GetHandle(), manifold->GetCapacity(), hull, &capsuleB.value,
+        b3CollideHullAndCapsule(manifold.GetHandle(), manifold.GetCapacity(), hull, &capsuleB.value,
                                 transformBtoA.value, &cache.value);
     }
     return manifold;
 }
 
-B3LocalManifold* B3Collision::CollideHulls(int capacity, const B3Hull& hullA, const B3Hull& hullB,
+B3LocalManifold B3Collision::CollideHulls(int capacity, const B3Hull& hullA, const B3Hull& hullB,
                                             const B3Transform& transformBtoA) {
     B3SATCache cache;
     return CollideHullsWithCache(capacity, hullA, hullB, transformBtoA, cache);
 }
 
-B3LocalManifold* B3Collision::CollideHullsWithCache(int capacity, const B3Hull& hullA, const B3Hull& hullB,
+B3LocalManifold B3Collision::CollideHullsWithCache(int capacity, const B3Hull& hullA, const B3Hull& hullB,
                                                      const B3Transform& transformBtoA, B3SATCache& cache) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
+    B3LocalManifold manifold(capacity);
     const b3HullData* a = hullA.GetHandle();
     const b3HullData* b = hullB.GetHandle();
     if(a != nullptr && b != nullptr) {
-        b3CollideHulls(manifold->GetHandle(), manifold->GetCapacity(), a, b, transformBtoA.value, &cache.value);
+        b3CollideHulls(manifold.GetHandle(), manifold.GetCapacity(), a, b, transformBtoA.value, &cache.value);
     }
     return manifold;
 }
 
-B3LocalManifold* B3Collision::CollideTriangleAndSphere(int capacity, const B3Vec3Array& triangleA,
+B3LocalManifold B3Collision::CollideTriangleAndSphere(int capacity, const B3Vec3Array& triangleA,
                                                         const B3Sphere& sphereB) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
+    B3LocalManifold manifold(capacity);
     const b3Vec3* triangle = getTriangle(triangleA);
     if(triangle != nullptr) {
-        b3CollideTriangleAndSphere(manifold->GetHandle(), manifold->GetCapacity(), triangle, &sphereB.value);
+        b3CollideTriangleAndSphere(manifold.GetHandle(), manifold.GetCapacity(), triangle, &sphereB.value);
     }
     return manifold;
 }
 
-B3LocalManifold* B3Collision::CollideTriangleAndCapsule(int capacity, const B3Vec3Array& triangleA,
+B3LocalManifold B3Collision::CollideTriangleAndCapsule(int capacity, const B3Vec3Array& triangleA,
                                                          const B3Capsule& capsuleB) {
     B3SimplexCache cache;
     return CollideTriangleAndCapsuleWithCache(capacity, triangleA, capsuleB, cache);
 }
 
-B3LocalManifold* B3Collision::CollideTriangleAndCapsuleWithCache(int capacity,
+B3LocalManifold B3Collision::CollideTriangleAndCapsuleWithCache(int capacity,
                                                                   const B3Vec3Array& triangleA,
                                                                   const B3Capsule& capsuleB,
                                                                   B3SimplexCache& cache) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
+    B3LocalManifold manifold(capacity);
     const b3Vec3* triangle = getTriangle(triangleA);
     if(triangle != nullptr) {
-        b3CollideTriangleAndCapsule(manifold->GetHandle(), manifold->GetCapacity(), triangle, &capsuleB.value,
+        b3CollideTriangleAndCapsule(manifold.GetHandle(), manifold.GetCapacity(), triangle, &capsuleB.value,
                                     &cache.value);
     }
     return manifold;
 }
 
-B3LocalManifold* B3Collision::CollideTriangleAndHull(int capacity, const B3Vec3Array& triangleA,
+B3LocalManifold B3Collision::CollideTriangleAndHull(int capacity, const B3Vec3Array& triangleA,
                                                       int triangleFlags, const B3Hull& hullB,
                                                       bool enableSpeculative) {
     B3SATCache cache;
     return CollideTriangleAndHullWithCache(capacity, triangleA, triangleFlags, hullB, cache, enableSpeculative);
 }
 
-B3LocalManifold* B3Collision::CollideTriangleAndHullWithCache(int capacity,
+B3LocalManifold B3Collision::CollideTriangleAndHullWithCache(int capacity,
                                                                const B3Vec3Array& triangleA,
                                                                int triangleFlags, const B3Hull& hullB,
                                                                B3SATCache& cache, bool enableSpeculative) {
-    B3LocalManifold* manifold = new B3LocalManifold(capacity);
+    B3LocalManifold manifold(capacity);
     const b3Vec3* triangle = getTriangle(triangleA);
     const b3HullData* hull = hullB.GetHandle();
     if(triangle != nullptr && hull != nullptr) {
-        b3CollideTriangleAndHull(manifold->GetHandle(), manifold->GetCapacity(), triangle[0], triangle[1], triangle[2],
+        b3CollideTriangleAndHull(manifold.GetHandle(), manifold.GetCapacity(), triangle[0], triangle[1], triangle[2],
                                  triangleFlags, hull, &cache.value, enableSpeculative);
     }
     return manifold;
@@ -4587,51 +4587,51 @@ B3Mesh::~B3Mesh() {
     Destroy();
 }
 
-B3Mesh* B3Mesh::CreateFromDef(const B3MeshDef& def) {
-    return new B3Mesh(def.CreateMeshData());
+B3Mesh B3Mesh::CreateFromDef(const B3MeshDef& def) {
+    return B3Mesh(def.CreateMeshData());
 }
 
-B3Mesh* B3Mesh::CreateFromDefWithDiagnostics(const B3MeshDef& def,
+B3Mesh B3Mesh::CreateFromDefWithDiagnostics(const B3MeshDef& def,
                                               B3IntArray& degenerateTriangleIndices) {
-    return new B3Mesh(def.CreateMeshData(degenerateTriangleIndices));
+    return B3Mesh(def.CreateMeshData(degenerateTriangleIndices));
 }
 
-B3Mesh* B3Mesh::CreateBox(const B3Vec3& center, const B3Vec3& extents, bool identifyEdges) {
-    return new B3Mesh(b3CreateBoxMesh(center.value, extents.value, identifyEdges));
+B3Mesh B3Mesh::CreateBox(const B3Vec3& center, const B3Vec3& extents, bool identifyEdges) {
+    return B3Mesh(b3CreateBoxMesh(center.value, extents.value, identifyEdges));
 }
 
-B3Mesh* B3Mesh::CreateHollowBox(const B3Vec3& center, const B3Vec3& extents) {
-    return new B3Mesh(b3CreateHollowBoxMesh(center.value, extents.value));
+B3Mesh B3Mesh::CreateHollowBox(const B3Vec3& center, const B3Vec3& extents) {
+    return B3Mesh(b3CreateHollowBoxMesh(center.value, extents.value));
 }
 
-B3Mesh* B3Mesh::CreatePlatform(const B3Vec3& center, float height, float topWidth, float bottomWidth) {
-    return new B3Mesh(b3CreatePlatformMesh(center.value, height, topWidth, bottomWidth));
+B3Mesh B3Mesh::CreatePlatform(const B3Vec3& center, float height, float topWidth, float bottomWidth) {
+    return B3Mesh(b3CreatePlatformMesh(center.value, height, topWidth, bottomWidth));
 }
 
-B3Mesh* B3Mesh::CreateGrid(int xCount, int zCount, float cellWidth, int materialCount, bool identifyEdges) {
-    return new B3Mesh(b3CreateGridMesh(xCount, zCount, cellWidth, materialCount, identifyEdges));
+B3Mesh B3Mesh::CreateGrid(int xCount, int zCount, float cellWidth, int materialCount, bool identifyEdges) {
+    return B3Mesh(b3CreateGridMesh(xCount, zCount, cellWidth, materialCount, identifyEdges));
 }
 
-B3Mesh* B3Mesh::CreateWave(int xCount, int zCount, float cellWidth, float amplitude, float rowFrequency,
+B3Mesh B3Mesh::CreateWave(int xCount, int zCount, float cellWidth, float amplitude, float rowFrequency,
                            float columnFrequency) {
-    return new B3Mesh(b3CreateWaveMesh(xCount, zCount, cellWidth, amplitude, rowFrequency, columnFrequency));
+    return B3Mesh(b3CreateWaveMesh(xCount, zCount, cellWidth, amplitude, rowFrequency, columnFrequency));
 }
 
-B3Mesh* B3Mesh::CreateTorus(int radialResolution, int tubularResolution, float radius, float thickness) {
-    return new B3Mesh(b3CreateTorusMesh(radialResolution, tubularResolution, radius, thickness));
+B3Mesh B3Mesh::CreateTorus(int radialResolution, int tubularResolution, float radius, float thickness) {
+    return B3Mesh(b3CreateTorusMesh(radialResolution, tubularResolution, radius, thickness));
 }
 
-B3Mesh* B3Mesh::CreateFromObj(const char* objText, float scale, bool zUp, bool useMedianSplit,
+B3Mesh B3Mesh::CreateFromObj(const char* objText, float scale, bool zUp, bool useMedianSplit,
                               bool identifyEdges, bool weldVertices, float weldTolerance) {
     if(objText == nullptr) {
-        return new B3Mesh();
+        return B3Mesh();
     }
 
     tinyobj::ObjReaderConfig config;
     config.triangulate = true;
     tinyobj::ObjReader reader;
     if(reader.ParseFromString(objText, "", config) == false) {
-        return new B3Mesh();
+        return B3Mesh();
     }
 
     const tinyobj::attrib_t& attrib = reader.GetAttrib();
@@ -4666,7 +4666,7 @@ B3Mesh* B3Mesh::CreateFromObj(const char* objText, float scale, bool zUp, bool u
         }
     }
 
-    return new B3Mesh(def.CreateMeshData());
+    return B3Mesh(def.CreateMeshData());
 }
 
 bool B3Mesh::IsValid() const { return m_mesh != nullptr; }
@@ -4766,11 +4766,11 @@ int B3Mesh::GetTriangleFlags(int triangleIndex) const {
 }
 B3Vec3 B3Mesh::GetScale() const { return B3Vec3(m_scale); }
 int B3Mesh::GetTreeHeight() const { return m_mesh != nullptr ? b3GetHeight(m_mesh) : 0; }
-B3MeshQueryResult* B3Mesh::Query(const B3AABB& bounds) const {
-    B3MeshQueryResult* result = new B3MeshQueryResult();
+B3MeshQueryResult B3Mesh::Query(const B3AABB& bounds) const {
+    B3MeshQueryResult result;
     if(m_mesh != nullptr) {
         b3Mesh mesh{m_mesh, m_scale};
-        b3QueryMesh(&mesh, bounds.value, meshQueryCallback, result);
+        b3QueryMesh(&mesh, bounds.value, meshQueryCallback, &result);
     }
     return result;
 }
@@ -4849,23 +4849,23 @@ B3HeightField::~B3HeightField() {
     Destroy();
 }
 
-B3HeightField* B3HeightField::CreateFromDef(const B3HeightFieldDef& source) {
+B3HeightField B3HeightField::CreateFromDef(const B3HeightFieldDef& source) {
     b3HeightFieldDef def = source.GetValue();
-    return new B3HeightField(b3CreateHeightField(&def));
+    return B3HeightField(b3CreateHeightField(&def));
 }
 
-B3HeightField* B3HeightField::CreateGrid(int rowCount, int columnCount, const B3Vec3& scale, bool makeHoles) {
-    return new B3HeightField(b3CreateGrid(rowCount, columnCount, scale.value, makeHoles));
+B3HeightField B3HeightField::CreateGrid(int rowCount, int columnCount, const B3Vec3& scale, bool makeHoles) {
+    return B3HeightField(b3CreateGrid(rowCount, columnCount, scale.value, makeHoles));
 }
 
-B3HeightField* B3HeightField::CreateWave(int rowCount, int columnCount, const B3Vec3& scale, float rowFrequency,
+B3HeightField B3HeightField::CreateWave(int rowCount, int columnCount, const B3Vec3& scale, float rowFrequency,
                                          float columnFrequency, bool makeHoles) {
-    return new B3HeightField(b3CreateWave(rowCount, columnCount, scale.value, rowFrequency, columnFrequency,
+    return B3HeightField(b3CreateWave(rowCount, columnCount, scale.value, rowFrequency, columnFrequency,
                                           makeHoles));
 }
 
-B3HeightField* B3HeightField::Load(const char* fileName) {
-    return new B3HeightField(b3LoadHeightField(fileName != nullptr ? fileName : ""));
+B3HeightField B3HeightField::Load(const char* fileName) {
+    return B3HeightField(b3LoadHeightField(fileName != nullptr ? fileName : ""));
 }
 
 bool B3HeightField::IsValid() const { return m_heightField != nullptr; }
@@ -5028,21 +5028,19 @@ B3Compound::~B3Compound() {
     Destroy();
 }
 
-B3Compound* B3Compound::CreateFromDef(const B3CompoundDef& def) {
-    return new B3Compound(def.CreateCompoundData());
+B3Compound B3Compound::CreateFromDef(const B3CompoundDef& def) {
+    return B3Compound(def.CreateCompoundData());
 }
 
-B3Compound* B3Compound::CreateFromBytes(const B3ByteArray& bytes) {
-    B3Compound* result = new B3Compound();
-    if(bytes.GetData() == nullptr || bytes.GetSize() <= 0) {
-        return result;
-    }
-    result->m_serializedStorage.assign(bytes.GetData(), bytes.GetData() + bytes.GetSize());
-    result->m_compound = b3ConvertBytesToCompound(result->m_serializedStorage.data(), bytes.GetSize());
-    if(result->m_compound == nullptr) {
-        result->m_serializedStorage.clear();
-    }
-    return result;
+B3Compound B3Compound::CreateFromBytes(const B3ByteArray& bytes) {
+    return B3Compound(bytes);
+}
+
+B3Compound::B3Compound(const B3ByteArray& bytes) : B3Compound() {
+    if(bytes.GetData() == nullptr || bytes.GetSize() <= 0) return;
+    m_serializedStorage.assign(bytes.GetData(), bytes.GetData() + bytes.GetSize());
+    m_compound = b3ConvertBytesToCompound(m_serializedStorage.data(), bytes.GetSize());
+    if(m_compound == nullptr) m_serializedStorage.clear();
 }
 
 bool B3Compound::IsValid() const { return m_compound != nullptr; }
@@ -5072,9 +5070,9 @@ int B3Compound::GetCapsuleMaterialIndex(int index) const {
     if(m_compound == nullptr || index < 0 || index >= m_compound->capsuleCount) return -1;
     return b3GetCompoundCapsule(m_compound, index).materialIndex;
 }
-B3Hull* B3Compound::GetHull(int index) const {
-    if(m_compound == nullptr || index < 0 || index >= m_compound->hullCount) return new B3Hull();
-    return new B3Hull(b3GetCompoundHull(m_compound, index).hull, false);
+B3Hull B3Compound::GetHull(int index) const {
+    if(m_compound == nullptr || index < 0 || index >= m_compound->hullCount) return B3Hull();
+    return B3Hull(b3GetCompoundHull(m_compound, index).hull, false);
 }
 B3Transform B3Compound::GetHullTransform(int index) const {
     if(m_compound == nullptr || index < 0 || index >= m_compound->hullCount) return B3Transform();
@@ -5084,10 +5082,10 @@ int B3Compound::GetHullMaterialIndex(int index) const {
     if(m_compound == nullptr || index < 0 || index >= m_compound->hullCount) return -1;
     return b3GetCompoundHull(m_compound, index).materialIndex;
 }
-B3Mesh* B3Compound::GetMesh(int index) const {
-    if(m_compound == nullptr || index < 0 || index >= m_compound->meshCount) return new B3Mesh();
+B3Mesh B3Compound::GetMesh(int index) const {
+    if(m_compound == nullptr || index < 0 || index >= m_compound->meshCount) return B3Mesh();
     b3CompoundMesh child = b3GetCompoundMesh(m_compound, index);
-    return new B3Mesh(b3Mesh{child.meshData, child.scale});
+    return B3Mesh(b3Mesh{child.meshData, child.scale});
 }
 B3Transform B3Compound::GetMeshTransform(int index) const {
     if(m_compound == nullptr || index < 0 || index >= m_compound->meshCount) return B3Transform();
@@ -5114,11 +5112,11 @@ void B3Compound::QueryWithCallback(const B3AABB& bounds, B3CompoundQueryCallback
     if(m_compound == nullptr || callback == nullptr) return;
     b3QueryCompound(m_compound, bounds.value, compoundQueryCallback, callback);
 }
-B3ByteArray* B3Compound::ToBytes() {
-    if(m_compound == nullptr) return new B3ByteArray();
+B3ByteArray B3Compound::ToBytes() {
+    if(m_compound == nullptr) return B3ByteArray();
     int byteCount = m_compound->byteCount;
     uint8_t* bytes = b3ConvertCompoundToBytes(m_compound);
-    B3ByteArray* result = new B3ByteArray(bytes, byteCount);
+    B3ByteArray result(bytes, byteCount);
     m_compound = b3ConvertBytesToCompound(bytes, byteCount);
     return result;
 }
@@ -5156,9 +5154,9 @@ void B3Body::SetType(int type) {
     b3Body_SetType(m_bodyId, static_cast<b3BodyType>(type));
 }
 
-void B3Body::GetName(NativeString& name) const {
+const char* B3Body::GetName() const {
     const char* value = b3Body_GetName(m_bodyId);
-    name = value != nullptr ? value : "";
+    return value != nullptr ? value : "";
 }
 
 void B3Body::SetName(const char* name) {
@@ -5475,12 +5473,12 @@ int B3Body::GetContactCapacity() const {
     return b3Body_GetContactCapacity(m_bodyId);
 }
 
-B3ContactDataArray* B3Body::GetContactData() const {
+B3ContactDataArray B3Body::GetContactData() const {
     int capacity = b3Body_GetContactCapacity(m_bodyId);
     std::vector<b3ContactData> values(static_cast<size_t>(capacity > 0 ? capacity : 0));
     int count = capacity > 0 ? b3Body_GetContactData(m_bodyId, values.data(), capacity) : 0;
     values.resize(static_cast<size_t>(count > 0 ? count : 0));
-    return new B3ContactDataArray(values);
+    return B3ContactDataArray(values);
 }
 
 B3AABB B3Body::ComputeAABB() const {
@@ -5524,53 +5522,53 @@ bool B3Body::OverlapShape(const B3Vec3& origin, const B3ShapeProxy& proxy, const
                                b3MakeWorldTransform(bodyTransform.value));
 }
 
-B3MoverCollision* B3Body::CollideMover(const B3Vec3& origin, const B3Capsule& mover,
+B3MoverCollision B3Body::CollideMover(const B3Vec3& origin, const B3Capsule& mover,
                                         const B3QueryFilter& filter, const B3Transform& bodyTransform,
                                         int capacity) const {
-    B3MoverCollision* collision = new B3MoverCollision();
+    B3MoverCollision collision;
     if(capacity <= 0) {
         return collision;
     }
-    collision->m_results.resize(static_cast<size_t>(capacity));
-    int count = b3Body_CollideMover(m_bodyId, collision->m_results.data(), capacity, origin.value, &mover.value,
+    collision.m_results.resize(static_cast<size_t>(capacity));
+    int count = b3Body_CollideMover(m_bodyId, collision.m_results.data(), capacity, origin.value, &mover.value,
                                     filter.value, b3MakeWorldTransform(bodyTransform.value));
     count = b3MaxInt(0, b3MinInt(count, capacity));
-    collision->m_results.resize(static_cast<size_t>(count));
+    collision.m_results.resize(static_cast<size_t>(count));
     return collision;
 }
 
-B3Shape* B3Body::CreateSphereShape(const B3ShapeDef& def, const B3Sphere& sphere) {
-    return new B3Shape(b3CreateSphereShape(m_bodyId, &def.value, &sphere.value));
+B3Shape B3Body::CreateSphereShape(const B3ShapeDef& def, const B3Sphere& sphere) {
+    return B3Shape(b3CreateSphereShape(m_bodyId, &def.value, &sphere.value));
 }
 
-B3Shape* B3Body::CreateCapsuleShape(const B3ShapeDef& def, const B3Capsule& capsule) {
-    return new B3Shape(b3CreateCapsuleShape(m_bodyId, &def.value, &capsule.value));
+B3Shape B3Body::CreateCapsuleShape(const B3ShapeDef& def, const B3Capsule& capsule) {
+    return B3Shape(b3CreateCapsuleShape(m_bodyId, &def.value, &capsule.value));
 }
 
-B3Shape* B3Body::CreateHullShape(const B3ShapeDef& def, const B3Hull& hull) {
+B3Shape B3Body::CreateHullShape(const B3ShapeDef& def, const B3Hull& hull) {
     const b3HullData* hullData = hull.GetHandle();
-    return new B3Shape(hullData != nullptr ? b3CreateHullShape(m_bodyId, &def.value, hullData) : b3_nullShapeId);
+    return B3Shape(hullData != nullptr ? b3CreateHullShape(m_bodyId, &def.value, hullData) : b3_nullShapeId);
 }
 
-B3Shape* B3Body::CreateTransformedHullShape(const B3ShapeDef& def, const B3Hull& hull,
+B3Shape B3Body::CreateTransformedHullShape(const B3ShapeDef& def, const B3Hull& hull,
                                              const B3Transform& transform, const B3Vec3& scale) {
     const b3HullData* hullData = hull.GetHandle();
-    return new B3Shape(hullData != nullptr
+    return B3Shape(hullData != nullptr
         ? b3CreateTransformedHullShape(m_bodyId, &def.value, hullData, transform.value, scale.value)
         : b3_nullShapeId);
 }
 
-B3Shape* B3Body::CreateMeshShape(const B3ShapeDef& def, const B3Mesh& mesh, const B3Vec3& scale) {
+B3Shape B3Body::CreateMeshShape(const B3ShapeDef& def, const B3Mesh& mesh, const B3Vec3& scale) {
     const b3MeshData* meshData = mesh.GetHandle();
-    return new B3Shape(meshData != nullptr ? b3CreateMeshShape(m_bodyId, &def.value, meshData, scale.value)
+    return B3Shape(meshData != nullptr ? b3CreateMeshShape(m_bodyId, &def.value, meshData, scale.value)
                                            : b3_nullShapeId);
 }
 
-B3Shape* B3Body::CreateMeshShapeWithMaterials(const B3ShapeDef& def, const B3Mesh& mesh, const B3Vec3& scale,
+B3Shape B3Body::CreateMeshShapeWithMaterials(const B3ShapeDef& def, const B3Mesh& mesh, const B3Vec3& scale,
                                                const B3SurfaceMaterialArray& materials) {
     const b3MeshData* meshData = mesh.GetHandle();
     if(meshData == nullptr) {
-        return new B3Shape(b3_nullShapeId);
+        return B3Shape(b3_nullShapeId);
     }
     b3ShapeDef shapeDef = def.value;
     std::vector<b3SurfaceMaterial> materialCopy;
@@ -5584,16 +5582,16 @@ B3Shape* B3Body::CreateMeshShapeWithMaterials(const B3ShapeDef& def, const B3Mes
         shapeDef.materials = nullptr;
         shapeDef.materialCount = 0;
     }
-    return new B3Shape(b3CreateMeshShape(m_bodyId, &shapeDef, meshData, scale.value));
+    return B3Shape(b3CreateMeshShape(m_bodyId, &shapeDef, meshData, scale.value));
 }
 
-B3Shape* B3Body::CreateHeightFieldShape(const B3ShapeDef& def, const B3HeightField& heightField) {
-    return new B3Shape(b3CreateHeightFieldShape(m_bodyId, &def.value, heightField.GetHandle()));
+B3Shape B3Body::CreateHeightFieldShape(const B3ShapeDef& def, const B3HeightField& heightField) {
+    return B3Shape(b3CreateHeightFieldShape(m_bodyId, &def.value, heightField.GetHandle()));
 }
 
-B3Shape* B3Body::CreateBakedCompoundShape(B3ShapeDef& def, const B3Compound& compound) {
+B3Shape B3Body::CreateBakedCompoundShape(B3ShapeDef& def, const B3Compound& compound) {
     const b3CompoundData* compoundData = compound.GetHandle();
-    return new B3Shape(compoundData != nullptr ? b3CreateBakedCompoundShape(m_bodyId, &def.value, compoundData)
+    return B3Shape(compoundData != nullptr ? b3CreateBakedCompoundShape(m_bodyId, &def.value, compoundData)
                                                : b3_nullShapeId);
 }
 
@@ -6429,9 +6427,9 @@ bool B3Shape::IsSensor() const {
     return b3Shape_IsSensor(m_shapeId);
 }
 
-void B3Shape::GetName(NativeString& name) const {
+const char* B3Shape::GetName() const {
     const char* value = b3Shape_GetName(m_shapeId);
-    name = value != nullptr ? value : "";
+    return value != nullptr ? value : "";
 }
 
 void B3Shape::SetName(const char* name) {
@@ -6551,17 +6549,17 @@ void B3Shape::SetCapsule(const B3Capsule& capsule) {
     b3Shape_SetCapsule(m_shapeId, &capsule.value);
 }
 
-B3Hull* B3Shape::GetHull() const {
+B3Hull B3Shape::GetHull() const {
     const b3HullData* hull = b3Shape_GetHull(m_shapeId);
-    return new B3Hull(hull != nullptr ? b3CloneHull(hull) : nullptr);
+    return B3Hull(hull != nullptr ? b3CloneHull(hull) : nullptr);
 }
 
-B3Mesh* B3Shape::GetMesh() const {
-    return new B3Mesh(b3Shape_GetMesh(m_shapeId));
+B3Mesh B3Shape::GetMesh() const {
+    return B3Mesh(b3Shape_GetMesh(m_shapeId));
 }
 
-B3HeightField* B3Shape::GetHeightField() const {
-    return new B3HeightField(b3Shape_GetHeightField(m_shapeId), false);
+B3HeightField B3Shape::GetHeightField() const {
+    return B3HeightField(b3Shape_GetHeightField(m_shapeId), false);
 }
 
 void B3Shape::SetHull(const B3Hull& hull) {
@@ -6582,12 +6580,12 @@ int B3Shape::GetContactCapacity() const {
     return b3Shape_GetContactCapacity(m_shapeId);
 }
 
-B3ContactDataArray* B3Shape::GetContactData() const {
+B3ContactDataArray B3Shape::GetContactData() const {
     int capacity = b3Shape_GetContactCapacity(m_shapeId);
     std::vector<b3ContactData> values(static_cast<size_t>(capacity > 0 ? capacity : 0));
     int count = capacity > 0 ? b3Shape_GetContactData(m_shapeId, values.data(), capacity) : 0;
     values.resize(static_cast<size_t>(count > 0 ? count : 0));
-    return new B3ContactDataArray(values);
+    return B3ContactDataArray(values);
 }
 
 int B3Shape::GetSensorCapacity() const {
@@ -6833,51 +6831,59 @@ bool B3DebugDrawEm::DrawCompoundChild(const b3CompoundData*, int childIndex, voi
     return true;
 }
 
-void B3DebugDrawEm::DrawShape(B3DebugShape*, const B3Transform&, int) {
+void B3DebugDrawEm::DrawShape(B3DebugShape* shape, const B3Transform& transform, int color) {
+    if(m_listener) m_listener->DrawShape(shape, transform, color);
 }
 
-void B3DebugDrawEm::DrawSegment(const B3Vec3&, const B3Vec3&, int) {
+void B3DebugDrawEm::DrawSegment(const B3Vec3& p1, const B3Vec3& p2, int color) {
+    if(m_listener) m_listener->DrawSegment(p1, p2, color);
 }
 
-void B3DebugDrawEm::DrawTransform(const B3Transform&) {
+void B3DebugDrawEm::DrawTransform(const B3Transform& transform) {
+    if(m_listener) m_listener->DrawTransform(transform);
 }
 
-void B3DebugDrawEm::DrawPoint(const B3Vec3&, float, int) {
+void B3DebugDrawEm::DrawPoint(const B3Vec3& p, float size, int color) {
+    if(m_listener) m_listener->DrawPoint(p, size, color);
 }
 
-void B3DebugDrawEm::DrawSphere(const B3Vec3&, float, int, float) {
+void B3DebugDrawEm::DrawSphere(const B3Vec3& p, float radius, int color, float alpha) {
+    if(m_listener) m_listener->DrawSphere(p, radius, color, alpha);
 }
 
-void B3DebugDrawEm::DrawCapsule(const B3Vec3&, const B3Vec3&, float, int, float) {
+void B3DebugDrawEm::DrawCapsule(const B3Vec3& p1, const B3Vec3& p2, float radius, int color, float alpha) {
+    if(m_listener) m_listener->DrawCapsule(p1, p2, radius, color, alpha);
 }
 
-void B3DebugDrawEm::DrawBounds(const B3AABB&, int) {
+void B3DebugDrawEm::DrawBounds(const B3AABB& aabb, int color) {
+    if(m_listener) m_listener->DrawBounds(aabb, color);
 }
 
-void B3DebugDrawEm::DrawBox(const B3Vec3&, const B3Transform&, int) {
+void B3DebugDrawEm::DrawBox(const B3Vec3& extents, const B3Transform& transform, int color) {
+    if(m_listener) m_listener->DrawBox(extents, transform, color);
 }
 
 B3CustomFilterEm::B3CustomFilterEm() = default;
 
 B3CustomFilterEm::~B3CustomFilterEm() = default;
 
-bool B3CustomFilterEm::Filter(long long, long long) {
+bool B3CustomFilterEm::Filter(int64_t, int64_t) {
     return true;
 }
 
 B3PreSolveCallbackEm::B3PreSolveCallbackEm() = default;
 B3PreSolveCallbackEm::~B3PreSolveCallbackEm() = default;
-bool B3PreSolveCallbackEm::PreSolve(long long, long long, const B3Vec3&, const B3Vec3&) { return true; }
+bool B3PreSolveCallbackEm::PreSolve(int64_t, int64_t, const B3Vec3&, const B3Vec3&) { return true; }
 
 B3FrictionCallbackEm::B3FrictionCallbackEm() = default;
 B3FrictionCallbackEm::~B3FrictionCallbackEm() = default;
-float B3FrictionCallbackEm::MixFriction(float frictionA, long long, float frictionB, long long) {
+float B3FrictionCallbackEm::MixFriction(float frictionA, int64_t, float frictionB, int64_t) {
     return std::sqrt(frictionA * frictionB);
 }
 
 B3RestitutionCallbackEm::B3RestitutionCallbackEm() = default;
 B3RestitutionCallbackEm::~B3RestitutionCallbackEm() = default;
-float B3RestitutionCallbackEm::MixRestitution(float restitutionA, long long, float restitutionB, long long) {
+float B3RestitutionCallbackEm::MixRestitution(float restitutionA, int64_t, float restitutionB, int64_t) {
     return restitutionA > restitutionB ? restitutionA : restitutionB;
 }
 
@@ -6907,20 +6913,20 @@ float B3CastResultCallbackEm::ReportHit(const B3CastResult& result) {
 
 B3OverlapResultCallbackEm::B3OverlapResultCallbackEm() = default;
 B3OverlapResultCallbackEm::~B3OverlapResultCallbackEm() = default;
-bool B3OverlapResultCallbackEm::ReportShape(long long) { return true; }
+bool B3OverlapResultCallbackEm::ReportShape(int64_t) { return true; }
 
 B3MoverFilterCallbackEm::B3MoverFilterCallbackEm() = default;
 B3MoverFilterCallbackEm::~B3MoverFilterCallbackEm() = default;
-bool B3MoverFilterCallbackEm::Filter(long long) { return true; }
+bool B3MoverFilterCallbackEm::Filter(int64_t) { return true; }
 
 B3PlaneResultCallbackEm::B3PlaneResultCallbackEm() = default;
 B3PlaneResultCallbackEm::~B3PlaneResultCallbackEm() = default;
-bool B3PlaneResultCallbackEm::ReportPlanes(long long, const B3MoverCollision&) { return true; }
+bool B3PlaneResultCallbackEm::ReportPlanes(int64_t, const B3MoverCollision&) { return true; }
 
 B3AllocatorEm::B3AllocatorEm() = default;
 B3AllocatorEm::~B3AllocatorEm() = default;
-long long B3AllocatorEm::Allocate(int size, int alignment) { return B3::AllocateMemory(size, alignment); }
-void B3AllocatorEm::Free(long long address) { B3::FreeMemory(address); }
+int64_t B3AllocatorEm::Allocate(int size, int alignment) { return B3::AllocateMemory(size, alignment); }
+void B3AllocatorEm::Free(int64_t address) { B3::FreeMemory(address); }
 
 B3AssertCallbackEm::B3AssertCallbackEm() = default;
 B3AssertCallbackEm::~B3AssertCallbackEm() = default;
@@ -7109,14 +7115,17 @@ void B3World::StopRecording() {
 }
 
 void B3World::SetCustomFilterCallback(B3CustomFilterEm* callback) {
+    if(!IsValid()) return;
     b3World_SetCustomFilterCallback(m_worldId, callback != nullptr ? customFilterCallback : nullptr, callback);
 }
 
 void B3World::SetPreSolveCallback(B3PreSolveCallbackEm* callback) {
+    if(!IsValid()) return;
     b3World_SetPreSolveCallback(m_worldId, callback != nullptr ? preSolveCallback : nullptr, callback);
 }
 
 void B3World::SetFrictionCallback(B3FrictionCallbackEm* callback) {
+    if(!IsValid()) return;
     int callbackSlot = getWorldCallbackSlot(m_worldId);
     if(callbackSlot < 0) return;
     g_frictionCallbacks[callbackSlot] = callback;
@@ -7124,6 +7133,7 @@ void B3World::SetFrictionCallback(B3FrictionCallbackEm* callback) {
 }
 
 void B3World::SetRestitutionCallback(B3RestitutionCallbackEm* callback) {
+    if(!IsValid()) return;
     int callbackSlot = getWorldCallbackSlot(m_worldId);
     if(callbackSlot < 0) return;
     g_restitutionCallbacks[callbackSlot] = callback;
@@ -7217,60 +7227,60 @@ void B3World::DrawDebugOverlay(B3DebugDrawEm* draw) const {
     }
 }
 
-B3Body* B3World::CreateBody(const B3BodyDef& def) {
-    return new B3Body(b3CreateBody(m_worldId, &def.value));
+B3Body B3World::CreateBody(const B3BodyDef& def) {
+    return B3Body(b3CreateBody(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreateDistanceJoint(const B3DistanceJointDef& def) {
-    return new B3Joint(b3CreateDistanceJoint(m_worldId, &def.value));
+B3Joint B3World::CreateDistanceJoint(const B3DistanceJointDef& def) {
+    return B3Joint(b3CreateDistanceJoint(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreateMotorJoint(const B3MotorJointDef& def) {
-    return new B3Joint(b3CreateMotorJoint(m_worldId, &def.value));
+B3Joint B3World::CreateMotorJoint(const B3MotorJointDef& def) {
+    return B3Joint(b3CreateMotorJoint(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreateParallelJoint(const B3ParallelJointDef& def) {
-    return new B3Joint(b3CreateParallelJoint(m_worldId, &def.value));
+B3Joint B3World::CreateParallelJoint(const B3ParallelJointDef& def) {
+    return B3Joint(b3CreateParallelJoint(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreatePrismaticJoint(const B3PrismaticJointDef& def) {
-    return new B3Joint(b3CreatePrismaticJoint(m_worldId, &def.value));
+B3Joint B3World::CreatePrismaticJoint(const B3PrismaticJointDef& def) {
+    return B3Joint(b3CreatePrismaticJoint(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreateSphericalJoint(const B3SphericalJointDef& def) {
-    return new B3Joint(b3CreateSphericalJoint(m_worldId, &def.value));
+B3Joint B3World::CreateSphericalJoint(const B3SphericalJointDef& def) {
+    return B3Joint(b3CreateSphericalJoint(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreateRevoluteJoint(const B3RevoluteJointDef& def) {
-    return new B3Joint(b3CreateRevoluteJoint(m_worldId, &def.value));
+B3Joint B3World::CreateRevoluteJoint(const B3RevoluteJointDef& def) {
+    return B3Joint(b3CreateRevoluteJoint(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreateWeldJoint(const B3WeldJointDef& def) {
-    return new B3Joint(b3CreateWeldJoint(m_worldId, &def.value));
+B3Joint B3World::CreateWeldJoint(const B3WeldJointDef& def) {
+    return B3Joint(b3CreateWeldJoint(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreateFilterJoint(const B3FilterJointDef& def) {
-    return new B3Joint(b3CreateFilterJoint(m_worldId, &def.value));
+B3Joint B3World::CreateFilterJoint(const B3FilterJointDef& def) {
+    return B3Joint(b3CreateFilterJoint(m_worldId, &def.value));
 }
 
-B3Joint* B3World::CreateWheelJoint(const B3WheelJointDef& def) {
-    return new B3Joint(b3CreateWheelJoint(m_worldId, &def.value));
+B3Joint B3World::CreateWheelJoint(const B3WheelJointDef& def) {
+    return B3Joint(b3CreateWheelJoint(m_worldId, &def.value));
 }
 
-B3BodyEvents* B3World::GetBodyEvents() const {
-    return new B3BodyEvents(b3World_GetBodyEvents(m_worldId));
+B3BodyEvents B3World::GetBodyEvents() const {
+    return B3BodyEvents(b3World_GetBodyEvents(m_worldId));
 }
 
-B3JointEvents* B3World::GetJointEvents() const {
-    return new B3JointEvents(b3World_GetJointEvents(m_worldId));
+B3JointEvents B3World::GetJointEvents() const {
+    return B3JointEvents(b3World_GetJointEvents(m_worldId));
 }
 
-B3SensorEvents* B3World::GetSensorEvents() const {
-    return new B3SensorEvents(b3World_GetSensorEvents(m_worldId));
+B3SensorEvents B3World::GetSensorEvents() const {
+    return B3SensorEvents(b3World_GetSensorEvents(m_worldId));
 }
 
-B3ContactEvents* B3World::GetContactEvents() const {
-    return new B3ContactEvents(b3World_GetContactEvents(m_worldId));
+B3ContactEvents B3World::GetContactEvents() const {
+    return B3ContactEvents(b3World_GetContactEvents(m_worldId));
 }
 
 B3RayResult B3World::CastRayClosest(const B3Vec3& origin, const B3Vec3& translation, const B3QueryFilter& filter) const {
@@ -7397,18 +7407,18 @@ B3TreeStats B3World::OverlapShapeWithCallback(const B3Vec3& origin, const B3Shap
                                              overlapResultCallback, callback));
 }
 
-B3MoverCollision* B3World::CollideMover(const B3Vec3& origin, const B3Capsule& mover,
+B3MoverCollision B3World::CollideMover(const B3Vec3& origin, const B3Capsule& mover,
                                          const B3QueryFilter& filter, int capacity) const {
-    B3MoverCollision* collision = new B3MoverCollision();
+    B3MoverCollision collision;
     if(capacity <= 0) {
         return collision;
     }
 
-    collision->m_results.reserve(static_cast<size_t>(capacity));
+    collision.m_results.reserve(static_cast<size_t>(capacity));
     struct Context {
         B3MoverCollision* collision;
         int capacity;
-    } context{collision, capacity};
+    } context{&collision, capacity};
 
     auto callback = [](b3ShapeId shapeId, const b3PlaneResult* results, int count, void* rawContext) -> bool {
         Context* context = static_cast<Context*>(rawContext);

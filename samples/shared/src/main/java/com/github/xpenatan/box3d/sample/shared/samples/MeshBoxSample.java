@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3Mesh;
 import com.github.xpenatan.box3d.B3Quat;
@@ -14,12 +15,12 @@ final class MeshBoxSample extends AbstractBox3DSample {
     MeshBoxSample() {
         addGroundBox(20.0f);
         B3Quat rotation = rotationY(0.25f * (float)Math.PI);
-        B3Body meshBody = createBody(B3.StaticBody(), 0.0f, -1.0f, 0.0f, rotation);
-        B3Vec3 center = new B3Vec3(0.0f, 1.0f, 0.0f);
-        B3Vec3 extents = new B3Vec3(1.0f, 1.0f, 1.0f);
-        B3Vec3 one = new B3Vec3(1.0f, 1.0f, 1.0f);
-        boxMesh = B3Mesh.CreateBox(center, extents, true);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3Body meshBody = createBody(box3d().StaticBody(), 0.0f, -1.0f, 0.0f, rotation);
+        B3Vec3 center = box3d().createB3Vec3(0.0f, 1.0f, 0.0f);
+        B3Vec3 extents = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
+        B3Vec3 one = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
+        boxMesh = box3d().CreateBox(center, extents, true);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         dispose(meshBody.CreateMeshShape(shapeDef, boxMesh, one), meshBody, shapeDef);
         addDynamicBox(0.0f, 1.5f, 0.0f, 0.5f, 0.5f, 0.5f);
         dispose(one, extents, center, rotation);

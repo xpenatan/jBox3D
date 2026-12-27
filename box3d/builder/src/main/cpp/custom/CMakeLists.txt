@@ -1,0 +1,28 @@
+# The generated ABI translation unit includes jBox3D.h and its implementation.
+file(GLOB sources CONFIGURE_DEPENDS "${BOX3D_SOURCE}/src/*.c")
+if(EMSCRIPTEN)
+    list(REMOVE_ITEM sources "${BOX3D_SOURCE}/src/timer.c")
+    list(APPEND sources box3d_web_timer.c)
+endif()
+
+add_library(box3d_impl OBJECT ${sources} box3d_dump.c)
+target_compile_features(box3d_impl PRIVATE c_std_17)
+target_compile_definitions(box3d_impl PUBLIC B3_ENABLE_ASSERT)
+target_include_directories(box3d_impl PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}" "${BOX3D_SOURCE}" "${BOX3D_SOURCE}/include" "${BOX3D_SOURCE}/src")
+if(MSVC)
+    target_compile_definitions(box3d_impl PUBLIC NOMINMAX)
+    target_compile_options(box3d_impl PUBLIC /Zc:preprocessor /bigobj)
+else()
+    target_compile_options(box3d_impl PUBLIC -ffp-contract=off)
+endif()
+if(ANDROID_ABI STREQUAL "armeabi-v7a")
+    target_compile_definitions(box3d_impl PUBLIC BOX3D_DISABLE_SIMD)
+elseif(EMSCRIPTEN)
+    # Keep explicit SIMD but avoid the LLVM SLP selector crash in shape.c.
+    target_compile_options(box3d_impl PUBLIC -fno-slp-vectorize -msimd128 -msse2)
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/exports.json" "${JP_WEB_EXPORTS}")
+    target_link_options(box3d_impl INTERFACE "-sEXPORTED_FUNCTIONS=@${CMAKE_CURRENT_BINARY_DIR}/exports.json")
+elseif(UNIX)
+    target_link_libraries(box3d_impl PUBLIC m)
+endif()

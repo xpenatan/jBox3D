@@ -1,8 +1,9 @@
 package com.github.xpenatan.box3d.sample.shared;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3AABB;
-import com.github.xpenatan.box3d.B3DebugDrawEm;
+import com.github.xpenatan.box3d.B3DebugRenderer;
 import com.github.xpenatan.box3d.B3DebugShape;
 import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3QueryFilter;
@@ -11,20 +12,20 @@ import com.github.xpenatan.box3d.B3Vec3;
 import com.github.xpenatan.box3d.B3World;
 
 /** Counts the actual Box3D debug-draw output used by the visual sample validation. */
-public final class Box3DVisualProbe extends B3DebugDrawEm {
+public final class Box3DVisualProbe extends B3DebugRenderer {
     private static final int MAX_DRAW_QUERY_SHAPES = 2048;
     private static final int MAX_DRAW_QUERY_SPLITS = 32;
 
-    private final B3Vec3 queryLower = new B3Vec3();
-    private final B3Vec3 queryUpper = new B3Vec3();
-    private final B3AABB queryBounds = new B3AABB(queryLower, queryUpper);
-    private final B3QueryFilter queryFilter = new B3QueryFilter();
+    private final B3Vec3 queryLower = box3d().createB3Vec3();
+    private final B3Vec3 queryUpper = box3d().createB3Vec3();
+    private final B3AABB queryBounds = box3d().createB3AABB(queryLower, queryUpper);
+    private final B3QueryFilter queryFilter = box3d().createB3QueryFilter();
     private int primitiveCount;
     private boolean finite;
 
     public Box3DVisualProbe() {
-        SetDrawShapes(true);
-        SetDrawJoints(true);
+        debugDraw.SetDrawShapes(true);
+        debugDraw.SetDrawJoints(true);
     }
 
     public int inspect(B3World world) {
@@ -101,8 +102,8 @@ public final class Box3DVisualProbe extends B3DebugDrawEm {
         // Drawing the complete bounds of a million-body benchmark can exhaust the
         // browser heap. The adaptive query above still asks Box3D to emit real draw
         // primitives, but confines that proof to a populated part of the world.
-        SetDrawingBounds(queryBounds);
-        DrawWorld(world, B3.DefaultMaskBits());
+        debugDraw.SetDrawingBounds(queryBounds);
+        debugDraw.DrawWorld(world, box3d().DefaultMaskBits());
         return primitiveCount;
     }
 
@@ -118,7 +119,7 @@ public final class Box3DVisualProbe extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawShape(B3DebugShape shape, B3Transform transform, int color) {
+    public void DrawShape(B3DebugShape shape, B3Transform transform, int color) {
         primitiveCount++;
         check(transform);
         B3Vec3 scale = shape.GetScale();
@@ -126,34 +127,34 @@ public final class Box3DVisualProbe extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawSegment(B3Vec3 p1, B3Vec3 p2, int color) {
+    public void DrawSegment(B3Vec3 p1, B3Vec3 p2, int color) {
         primitiveCount++;
         check(p1);
         check(p2);
     }
 
     @Override
-    protected void DrawTransform(B3Transform transform) {
+    public void DrawTransform(B3Transform transform) {
         primitiveCount++;
         check(transform);
     }
 
     @Override
-    protected void DrawPoint(B3Vec3 point, float size, int color) {
+    public void DrawPoint(B3Vec3 point, float size, int color) {
         primitiveCount++;
         check(point);
         finite &= Float.isFinite(size);
     }
 
     @Override
-    protected void DrawSphere(B3Vec3 point, float radius, int color, float alpha) {
+    public void DrawSphere(B3Vec3 point, float radius, int color, float alpha) {
         primitiveCount++;
         check(point);
         finite &= Float.isFinite(radius) && Float.isFinite(alpha);
     }
 
     @Override
-    protected void DrawCapsule(B3Vec3 p1, B3Vec3 p2, float radius, int color, float alpha) {
+    public void DrawCapsule(B3Vec3 p1, B3Vec3 p2, float radius, int color, float alpha) {
         primitiveCount++;
         check(p1);
         check(p2);
@@ -161,7 +162,7 @@ public final class Box3DVisualProbe extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawBounds(B3AABB bounds, int color) {
+    public void DrawBounds(B3AABB bounds, int color) {
         primitiveCount++;
         B3Vec3 lower = bounds.GetLowerBound();
         B3Vec3 upper = bounds.GetUpperBound();
@@ -170,7 +171,7 @@ public final class Box3DVisualProbe extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawBox(B3Vec3 extents, B3Transform transform, int color) {
+    public void DrawBox(B3Vec3 extents, B3Transform transform, int color) {
         primitiveCount++;
         check(extents);
         check(transform);

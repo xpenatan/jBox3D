@@ -34,3 +34,11 @@ publishing {
         }
     }
 }
+
+sourceSets.test {
+    java.srcDir(rootProject.file("box3d/base/src/support/java"))
+}
+
+tasks.test {
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}

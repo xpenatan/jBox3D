@@ -5,57 +5,41 @@ plugins {
     alias(libs.plugins.androidApplication)
 }
 
-val gdxNativeClassifiers = linkedMapOf(
-    "armeabi-v7a" to "natives-armeabi-v7a",
-    "arm64-v8a" to "natives-arm64-v8a",
-    "x86" to "natives-x86",
-    "x86_64" to "natives-x86_64"
-)
-val gdxNativeConfigurations = gdxNativeClassifiers.keys.associateWith { abi ->
-    configurations.create("gdxNatives${abi.replace("-", "").replace("_", "")}") {
-        isCanBeConsumed = false
-        isCanBeResolved = true
-    }
-}
+val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
 val stagedGdxJniLibsDir = layout.buildDirectory.dir("generated/gdxJniLibs")
 val sharedSampleResourcesDir = project(":samples:shared").layout.buildDirectory.dir("resources/main")
 
-val stageGdxJniLibs = tasks.register<Copy>("stageGdxJniLibs") {
-    gdxNativeConfigurations.forEach { (abi, configuration) ->
-        from(configuration.incoming.artifactView { }.files.elements.map { files ->
-            files.map { zipTree(it.asFile) }
+val gdxNativeJars = configurations.create("androidNatives") {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+val stageGdxJniLibs = tasks.register<Sync>("stageGdxJniLibs") {
+    fun includeNative(abi: String) {
+        from(gdxNativeJars.incoming.files.elements.map { files ->
+            zipTree(files.single { it.asFile.name.endsWith("-natives-$abi.jar") }.asFile)
         }) {
-            include("*.so")
+            include("libgdx.so")
             into(abi)
         }
     }
+    includeNative("arm64-v8a")
+    includeNative("armeabi-v7a")
+    includeNative("x86")
+    includeNative("x86_64")
     into(stagedGdxJniLibsDir)
-    doFirst {
-        delete(stagedGdxJniLibsDir)
-    }
-    doLast {
-        val missing = gdxNativeClassifiers.keys.filter { abi ->
-            !stagedGdxJniLibsDir.get().file("$abi/libgdx.so").asFile.isFile
-        }
-        if(missing.isNotEmpty()) {
-            throw GradleException(
-                "Missing libGDX Android native libraries for ABI(s): ${missing.joinToString()}"
-            )
-        }
-    }
 }
+
+val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dAndroidJni.get() else project(":box3d:android:jni")
 
 dependencies {
     implementation(project(":samples:gdx:gl:core"))
-    implementation(project(":box3d:android:jni"))
+    implementation(box3dRuntime)
     implementation(libs.gdxBackendAndroid)
 
-    gdxNativeClassifiers.forEach { (abi, classifier) ->
-        add(
-            gdxNativeConfigurations.getValue(abi).name,
-            variantOf(libs.gdxPlatform) { classifier(classifier) }
-        )
-    }
+    gdxNativeJars(variantOf(libs.gdxPlatform) { classifier("natives-arm64-v8a") })
+    gdxNativeJars(variantOf(libs.gdxPlatform) { classifier("natives-armeabi-v7a") })
+    gdxNativeJars(variantOf(libs.gdxPlatform) { classifier("natives-x86") })
+    gdxNativeJars(variantOf(libs.gdxPlatform) { classifier("natives-x86_64") })
 }
 
 android {

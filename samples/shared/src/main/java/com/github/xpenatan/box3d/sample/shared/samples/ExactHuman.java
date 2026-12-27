@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Capsule;
@@ -145,9 +146,9 @@ final class ExactHuman {
         ExactHuman human = new ExactHuman(world);
         human.frictionTorque = frictionTorque;
 
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetRollingResistance(0.2f);
         B3Filter filter = shapeDef.GetFilter();
@@ -156,7 +157,7 @@ final class ExactHuman {
 
         for(int index = 0; index < BONE_COUNT; index++) {
             BoneDef bone = BONES[index];
-            B3Vec3 position = new B3Vec3(x + bone.reference[0], y + bone.reference[1], z + bone.reference[2]);
+            B3Vec3 position = box3d().createB3Vec3(x + bone.reference[0], y + bone.reference[1], z + bone.reference[2]);
             B3Quat rotation = quaternion(bone.reference);
             bodyDef.SetPosition(position);
             bodyDef.SetRotation(rotation);
@@ -169,9 +170,9 @@ final class ExactHuman {
             shapeDef.SetFilter(filter);
             material.SetCustomColor(colorize ? colorFor(bone.colorRole, skinColor) : 0);
             shapeDef.SetBaseMaterial(material);
-            B3Vec3 center1 = new B3Vec3(bone.capsule[0], bone.capsule[1], bone.capsule[2]);
-            B3Vec3 center2 = new B3Vec3(bone.capsule[3], bone.capsule[4], bone.capsule[5]);
-            B3Capsule capsule = new B3Capsule(center1, center2, bone.capsule[6]);
+            B3Vec3 center1 = box3d().createB3Vec3(bone.capsule[0], bone.capsule[1], bone.capsule[2]);
+            B3Vec3 center2 = box3d().createB3Vec3(bone.capsule[3], bone.capsule[4], bone.capsule[5]);
+            B3Capsule capsule = box3d().createB3Capsule(center1, center2, bone.capsule[6]);
             AbstractBox3DSample.dispose(body.CreateCapsuleShape(shapeDef, capsule), capsule, center2, center1,
                     body, rotation, position);
         }
@@ -182,7 +183,7 @@ final class ExactHuman {
             B3Transform localFrameB = transform(bone.localFrameB, true);
             B3Joint joint;
             if(bone.jointType == REVOLUTE) {
-                B3RevoluteJointDef jointDef = new B3RevoluteJointDef();
+                B3RevoluteJointDef jointDef = box3d().createB3RevoluteJointDef();
                 jointDef.SetBodyIdA(human.bodyIds[bone.parent]);
                 jointDef.SetBodyIdB(human.bodyIds[index]);
                 jointDef.SetLocalFrameA(localFrameA);
@@ -199,7 +200,7 @@ final class ExactHuman {
                 AbstractBox3DSample.dispose(jointDef);
             }
             else {
-                B3SphericalJointDef jointDef = new B3SphericalJointDef();
+                B3SphericalJointDef jointDef = box3d().createB3SphericalJointDef();
                 jointDef.SetBodyIdA(human.bodyIds[bone.parent]);
                 jointDef.SetBodyIdB(human.bodyIds[index]);
                 jointDef.SetLocalFrameA(localFrameA);
@@ -221,7 +222,7 @@ final class ExactHuman {
             AbstractBox3DSample.dispose(joint, localFrameB, localFrameA);
         }
 
-        B3FilterJointDef filterDef = new B3FilterJointDef();
+        B3FilterJointDef filterDef = box3d().createB3FilterJointDef();
         filterDef.SetBodyIdA(human.bodyIds[THIGH_L]);
         filterDef.SetBodyIdB(human.bodyIds[THIGH_R]);
         B3Joint filterJoint = world.CreateFilterJoint(filterDef);
@@ -239,9 +240,9 @@ final class ExactHuman {
     }
 
     void setVelocity(float x, float y, float z) {
-        B3Vec3 velocity = new B3Vec3(x, y, z);
+        B3Vec3 velocity = box3d().createB3Vec3(x, y, z);
         for(long bodyId : bodyIds) {
-            B3Body body = new B3Body(bodyId);
+            B3Body body = box3d().createB3Body(bodyId);
             body.SetLinearVelocity(velocity);
             AbstractBox3DSample.dispose(body);
         }
@@ -250,15 +251,15 @@ final class ExactHuman {
 
     void setBullet(boolean bullet) {
         for(long bodyId : bodyIds) {
-            B3Body body = new B3Body(bodyId);
+            B3Body body = box3d().createB3Body(bodyId);
             body.SetBullet(bullet);
             AbstractBox3DSample.dispose(body);
         }
     }
 
     void applyAngularImpulse(int boneIndex, float x, float y, float z) {
-        B3Body body = new B3Body(bodyIds[boneIndex]);
-        B3Vec3 impulse = new B3Vec3(x, y, z);
+        B3Body body = box3d().createB3Body(bodyIds[boneIndex]);
+        B3Vec3 impulse = box3d().createB3Vec3(x, y, z);
         body.ApplyAngularImpulse(impulse, true);
         AbstractBox3DSample.dispose(impulse, body);
     }
@@ -266,7 +267,7 @@ final class ExactHuman {
     void setJointFrictionTorque(float torque) {
         frictionTorque = torque;
         for(int index = 1; index < BONE_COUNT; index++) {
-            B3Joint joint = new B3Joint(jointIds[index]);
+            B3Joint joint = box3d().createB3Joint(jointIds[index]);
             if(jointTypes[index] == REVOLUTE) {
                 joint.SetRevoluteMaxMotorTorque(jointFrictions[index] * torque);
             }
@@ -279,7 +280,7 @@ final class ExactHuman {
 
     void setJointSpringHertz(float hertz) {
         for(int index = 1; index < BONE_COUNT; index++) {
-            B3Joint joint = new B3Joint(jointIds[index]);
+            B3Joint joint = box3d().createB3Joint(jointIds[index]);
             if(jointTypes[index] == REVOLUTE) {
                 joint.SetRevoluteSpringHertz(hertz);
             }
@@ -292,7 +293,7 @@ final class ExactHuman {
 
     void setJointDampingRatio(float dampingRatio) {
         for(int index = 1; index < BONE_COUNT; index++) {
-            B3Joint joint = new B3Joint(jointIds[index]);
+            B3Joint joint = box3d().createB3Joint(jointIds[index]);
             if(jointTypes[index] == REVOLUTE) {
                 joint.SetRevoluteSpringDampingRatio(dampingRatio);
             }
@@ -306,7 +307,7 @@ final class ExactHuman {
     /** Exact port of {@code DestroyHuman} in {@code shared/human.c}. */
     void destroy() {
         if(filterJointId != 0L) {
-            B3Joint filterJoint = new B3Joint(filterJointId);
+            B3Joint filterJoint = box3d().createB3Joint(filterJointId);
             if(filterJoint.IsValid()) {
                 filterJoint.Destroy(false);
             }
@@ -315,7 +316,7 @@ final class ExactHuman {
         }
         for(int index = 1; index < BONE_COUNT; ++index) {
             if(jointIds[index] != 0L) {
-                B3Joint joint = new B3Joint(jointIds[index]);
+                B3Joint joint = box3d().createB3Joint(jointIds[index]);
                 if(joint.IsValid()) {
                     joint.Destroy(false);
                 }
@@ -325,9 +326,9 @@ final class ExactHuman {
         }
         for(int index = 0; index < BONE_COUNT; ++index) {
             if(bodyIds[index] != 0L) {
-                B3Body body = new B3Body(bodyIds[index]);
+                B3Body body = box3d().createB3Body(bodyIds[index]);
                 if(body.IsValid()) {
-                    body.Destroy();
+                    body.DestroyHandle();
                 }
                 AbstractBox3DSample.dispose(body);
                 bodyIds[index] = 0L;
@@ -336,18 +337,18 @@ final class ExactHuman {
     }
 
     void createParallelAnchors() {
-        B3BodyDef anchorDef = new B3BodyDef();
-        anchorDef.SetType(B3.KinematicBody());
-        B3Vec3 axisZ = new B3Vec3(0.0f, 0.0f, 1.0f);
-        B3Vec3 axisY = new B3Vec3(0.0f, 1.0f, 0.0f);
-        B3Quat worldFrame = B3Quat.ComputeBetweenUnitVectors(axisZ, axisY);
-        B3ParallelJointDef jointDef = new B3ParallelJointDef();
+        B3BodyDef anchorDef = box3d().createB3BodyDef();
+        anchorDef.SetType(box3d().KinematicBody());
+        B3Vec3 axisZ = box3d().createB3Vec3(0.0f, 0.0f, 1.0f);
+        B3Vec3 axisY = box3d().createB3Vec3(0.0f, 1.0f, 0.0f);
+        B3Quat worldFrame = box3d().ComputeBetweenUnitVectors(axisZ, axisY);
+        B3ParallelJointDef jointDef = box3d().createB3ParallelJointDef();
         jointDef.SetHertz(8.0f);
         jointDef.SetDampingRatio(1.0f);
         jointDef.SetMaxTorque(800.0f);
 
         for(long bodyId : bodyIds) {
-            B3Body body = new B3Body(bodyId);
+            B3Body body = box3d().createB3Body(bodyId);
             B3Transform bodyTransform = body.GetTransform();
             B3Vec3 position = bodyTransform.GetP();
             B3Quat rotation = bodyTransform.GetQ();
@@ -355,9 +356,9 @@ final class ExactHuman {
             anchorDef.SetRotation(rotation);
             B3Body anchor = world.CreateBody(anchorDef);
 
-            B3Quat frameRotation = B3Quat.InvMul(rotation, worldFrame);
-            B3Vec3 localPosition = new B3Vec3(0.0f, 0.0f, 0.0f);
-            B3Transform localFrame = new B3Transform(localPosition, frameRotation);
+            B3Quat frameRotation = box3d().InvMul(rotation, worldFrame);
+            B3Vec3 localPosition = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+            B3Transform localFrame = box3d().createB3Transform(localPosition, frameRotation);
             jointDef.SetBodyIdA(anchor.GetId());
             jointDef.SetBodyIdB(bodyId);
             jointDef.SetLocalFrameA(localFrame);
@@ -379,18 +380,18 @@ final class ExactHuman {
     }
 
     private static B3Transform transform(float[] values, boolean normalize) {
-        B3Vec3 position = new B3Vec3(values[0], values[1], values[2]);
+        B3Vec3 position = box3d().createB3Vec3(values[0], values[1], values[2]);
         B3Quat rotation = quaternion(values);
         if(normalize) {
             rotation.Normalize();
         }
-        B3Transform transform = new B3Transform(position, rotation);
+        B3Transform transform = box3d().createB3Transform(position, rotation);
         AbstractBox3DSample.dispose(rotation, position);
         return transform;
     }
 
     private static B3Quat quaternion(float[] values) {
-        return new B3Quat(values[3], values[4], values[5], values[6]);
+        return box3d().createB3Quat(values[3], values[4], values[5], values[6]);
     }
 
     private static BoneDef bone(int parent, int jointType, float[] reference, float[] capsule,

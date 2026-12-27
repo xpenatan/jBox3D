@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3Mesh;
 import com.github.xpenatan.box3d.B3Quat;
@@ -15,15 +16,15 @@ final class RagdollInclineSample extends AbstractBox3DSample {
     private boolean motorized = true;
 
     RagdollInclineSample() {
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        groundMesh = B3Mesh.CreateGrid(4, 4, 2.0f, 1, true);
-        B3Vec3 unitScale = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        groundMesh = box3d().CreateGrid(4, 4, 2.0f, 1, true);
+        B3Vec3 unitScale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         B3Quat inclineRotation = rotationZ(-0.2f * (float)Math.PI);
-        B3Body incline = createBody(B3.StaticBody(), -10.0f, 2.0f, 0.0f, inclineRotation);
+        B3Body incline = createBody(box3d().StaticBody(), -10.0f, 2.0f, 0.0f, inclineRotation);
         dispose(incline.CreateMeshShape(shapeDef, groundMesh, unitScale), incline, inclineRotation);
 
-        B3Body floor = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        B3Vec3 floorScale = new B3Vec3(4.0f, 4.0f, 4.0f);
+        B3Body floor = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        B3Vec3 floorScale = box3d().createB3Vec3(4.0f, 4.0f, 4.0f);
         dispose(floor.CreateMeshShape(shapeDef, groundMesh, floorScale), floorScale, floor,
                 unitScale, shapeDef);
 

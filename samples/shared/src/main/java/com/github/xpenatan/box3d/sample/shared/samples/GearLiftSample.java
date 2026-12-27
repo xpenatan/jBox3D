@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Capsule;
@@ -67,7 +68,7 @@ final class GearLiftSample extends AbstractBox3DSample {
     GearLiftSample() {
         dispose(addGroundBox(20.0f));
 
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
         createMesh(ground);
 
         B3Hull diskNear = makeZCylinder(GEAR_RADIUS, -GEAR_Z - GEAR_HALF_DEPTH,
@@ -82,7 +83,7 @@ final class GearLiftSample extends AbstractBox3DSample {
                 diskNear, diskFar, axle);
         dispose(axle, diskFar, diskNear);
 
-        B3RevoluteJointDef driverDef = new B3RevoluteJointDef();
+        B3RevoluteJointDef driverDef = box3d().createB3RevoluteJointDef();
         driverDef.SetBodyIdA(ground.GetId());
         driverDef.SetBodyIdB(driver.GetId());
         setLocalPointA(driverDef, ground, -4.25f, 9.75f, 0.0f);
@@ -92,7 +93,7 @@ final class GearLiftSample extends AbstractBox3DSample {
         driverDef.SetMotorSpeed(-0.3f);
         dispose(world().CreateRevoluteJoint(driverDef), driverDef);
 
-        B3RevoluteJointDef followerDef = new B3RevoluteJointDef();
+        B3RevoluteJointDef followerDef = box3d().createB3RevoluteJointDef();
         followerDef.SetBodyIdA(ground.GetId());
         followerDef.SetBodyIdB(follower.GetId());
         B3Vec3 followerPoint = localPoint(ground, -2.25f, 10.75f, 0.0f);
@@ -125,7 +126,7 @@ final class GearLiftSample extends AbstractBox3DSample {
     }
 
     private void createMesh(B3Body ground) {
-        B3MeshDef meshDef = new B3MeshDef(64, 124);
+        B3MeshDef meshDef = box3d().createB3MeshDef(64, 124);
         float zMin = -2.0f;
         float zMax = 2.0f;
         for(float[] point : STAIRWELL) {
@@ -148,15 +149,15 @@ final class GearLiftSample extends AbstractBox3DSample {
             pushCap(meshDef, CAP_TRIANGLES[i], CAP_TRIANGLES[i + 1], CAP_TRIANGLES[i + 2], 0, false);
         }
         meshDef.SetIdentifyEdges(true);
-        mesh = B3Mesh.CreateFromDef(meshDef);
+        mesh = box3d().CreateFromDef(meshDef);
 
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetCustomColor(DARK_SEA_GREEN);
         shapeDef.SetBaseMaterial(material);
-        B3SurfaceMaterialArray materials = new B3SurfaceMaterialArray(1);
+        B3SurfaceMaterialArray materials = box3d().createB3SurfaceMaterialArray(1);
         materials.SetValue(0, material);
-        B3Vec3 scale = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3Vec3 scale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         dispose(ground.CreateMeshShapeWithMaterials(shapeDef, mesh, scale, materials));
 
         float lowerX = STAIRWELL[0][0];
@@ -170,18 +171,18 @@ final class GearLiftSample extends AbstractBox3DSample {
             upperY = Math.max(upperY, STAIRWELL[i][1]);
         }
         float wallHalfThick = 0.05f;
-        B3Vec3 wallCenter = new B3Vec3(0.5f * (lowerX + upperX), 0.5f * (lowerY + upperY),
+        B3Vec3 wallCenter = box3d().createB3Vec3(0.5f * (lowerX + upperX), 0.5f * (lowerY + upperY),
                 -zMax - wallHalfThick);
-        B3Quat identity = new B3Quat();
-        B3Transform wallTransform = new B3Transform(wallCenter, identity);
-        B3Hull wall = B3Hull.CreateTransformedBox(0.5f * (upperX - lowerX), 0.5f * (upperY - lowerY),
+        B3Quat identity = box3d().createB3Quat();
+        B3Transform wallTransform = box3d().createB3Transform(wallCenter, identity);
+        B3Hull wall = box3d().CreateTransformedBox(0.5f * (upperX - lowerX), 0.5f * (upperY - lowerY),
                 wallHalfThick, wallTransform);
         dispose(ground.CreateHullShape(shapeDef, wall));
         dispose(wall, wallTransform, identity, wallCenter, scale, materials, material, shapeDef, meshDef);
     }
 
     private static void addVertex(B3MeshDef meshDef, float x, float y, float z) {
-        B3Vec3 vertex = new B3Vec3(x, y, z);
+        B3Vec3 vertex = box3d().createB3Vec3(x, y, z);
         meshDef.AddVertex(vertex);
         dispose(vertex);
     }
@@ -217,8 +218,8 @@ final class GearLiftSample extends AbstractBox3DSample {
 
     private B3Body buildGearBody(float x, float y, float toothCenterRadius, B3Hull diskNear, B3Hull diskFar,
             B3Hull axle) {
-        B3Body body = createBody(B3.DynamicBody(), x, y, 0.0f, null);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3Body body = createBody(box3d().DynamicBody(), x, y, 0.0f, null);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetFriction(0.1f);
         material.SetCustomColor(SADDLE_BROWN);
@@ -236,7 +237,7 @@ final class GearLiftSample extends AbstractBox3DSample {
     }
 
     private void addTeeth(B3Body body, float centerRadius, float zCenter) {
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetFriction(0.1f);
         material.SetCustomColor(GRAY);
@@ -275,15 +276,15 @@ final class GearLiftSample extends AbstractBox3DSample {
     }
 
     private B3Body createChain(B3Body topBody, float attachX, float attachY, float attachZ) {
-        B3Vec3 center1 = new B3Vec3(0.0f, -LINK_HALF_LENGTH, 0.0f);
-        B3Vec3 center2 = new B3Vec3(0.0f, LINK_HALF_LENGTH, 0.0f);
-        B3Capsule capsule = new B3Capsule(center1, center2, LINK_RADIUS);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3Vec3 center1 = box3d().createB3Vec3(0.0f, -LINK_HALF_LENGTH, 0.0f);
+        B3Vec3 center2 = box3d().createB3Vec3(0.0f, LINK_HALF_LENGTH, 0.0f);
+        B3Capsule capsule = box3d().createB3Capsule(center1, center2, LINK_RADIUS);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetCustomColor(LIGHT_STEEL_BLUE);
         shapeDef.SetBaseMaterial(material);
 
-        B3RevoluteJointDef jointDef = new B3RevoluteJointDef();
+        B3RevoluteJointDef jointDef = box3d().createB3RevoluteJointDef();
         jointDef.SetMaxMotorTorque(0.05f);
         jointDef.SetEnableMotor(true);
         jointDef.SetDrawScale(0.2f);
@@ -291,7 +292,7 @@ final class GearLiftSample extends AbstractBox3DSample {
         float y = attachY - LINK_HALF_LENGTH;
         B3Body previous = topBody;
         for(int i = 0; i < LINK_COUNT; i++) {
-            B3Body body = createBody(B3.DynamicBody(), attachX, y, attachZ, null);
+            B3Body body = createBody(box3d().DynamicBody(), attachX, y, attachZ, null);
             dispose(body.CreateCapsuleShape(shapeDef, capsule));
 
             float pivotY = y + LINK_HALF_LENGTH;
@@ -315,20 +316,20 @@ final class GearLiftSample extends AbstractBox3DSample {
     }
 
     private void createDoor(B3Body ground, float x, float y, B3Body nearLink, B3Body farLink) {
-        B3Body door = createBody(B3.DynamicBody(), x, y, 0.0f, null);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3Body door = createBody(box3d().DynamicBody(), x, y, 0.0f, null);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetDensity(0.5f);
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetFriction(0.1f);
         material.SetCustomColor(METALLIC_DARK_CYAN);
         shapeDef.SetBaseMaterial(material);
-        B3Hull box = B3Hull.CreateBox(0.05f, DOOR_HALF_HEIGHT, DOOR_HALF_DEPTH);
+        B3Hull box = box3d().CreateBox(0.05f, DOOR_HALF_HEIGHT, DOOR_HALF_DEPTH);
         dispose(door.CreateHullShape(shapeDef, box));
 
         B3Body[] links = { nearLink, farLink };
         float[] depths = { -GEAR_Z, GEAR_Z };
         for(int i = 0; i < links.length; i++) {
-            B3RevoluteJointDef jointDef = new B3RevoluteJointDef();
+            B3RevoluteJointDef jointDef = box3d().createB3RevoluteJointDef();
             jointDef.SetBodyIdA(links[i].GetId());
             jointDef.SetBodyIdB(door.GetId());
             B3Vec3 localA = localPoint(links[i], x, y + DOOR_HALF_HEIGHT, depths[i]);
@@ -339,14 +340,14 @@ final class GearLiftSample extends AbstractBox3DSample {
             dispose(world().CreateRevoluteJoint(jointDef), localA, jointDef);
         }
 
-        B3PrismaticJointDef slideDef = new B3PrismaticJointDef();
+        B3PrismaticJointDef slideDef = box3d().createB3PrismaticJointDef();
         slideDef.SetBodyIdA(ground.GetId());
         slideDef.SetBodyIdB(door.GetId());
         B3Vec3 localGround = localPoint(ground, x, y, 0.0f);
-        B3Vec3 localDoor = new B3Vec3(0.0f, 0.0f, 0.0f);
+        B3Vec3 localDoor = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
         B3Quat slideAxis = rotationZ(0.5f * PI);
-        B3Transform frameA = new B3Transform(localGround, slideAxis);
-        B3Transform frameB = new B3Transform(localDoor, slideAxis);
+        B3Transform frameA = box3d().createB3Transform(localGround, slideAxis);
+        B3Transform frameB = box3d().createB3Transform(localDoor, slideAxis);
         slideDef.SetLocalFrameA(frameA);
         slideDef.SetLocalFrameB(frameB);
         slideDef.SetMaxMotorForce(200.0f);
@@ -358,18 +359,18 @@ final class GearLiftSample extends AbstractBox3DSample {
 
     private void createDebris() {
         SampleRandom random = new SampleRandom();
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetRollingResistance(0.3f);
-        B3Hull rock = B3Hull.CreateRock(ROCK_RADIUS);
+        B3Hull rock = box3d().CreateRock(ROCK_RADIUS);
 
         float x = -5.0f;
         for(int i = 0; i < 12; i++) {
             float y = 6.5f - 0.25f * i;
             for(int j = 0; j < 10; j++) {
-                B3Vec3 position = new B3Vec3(x, y, random.nextFloat(-1.65f, 0.35f));
+                B3Vec3 position = box3d().createB3Vec3(x, y, random.nextFloat(-1.65f, 0.35f));
                 B3Quat rotation = random.nextQuaternion();
                 bodyDef.SetPosition(position);
                 bodyDef.SetRotation(rotation);
@@ -386,7 +387,7 @@ final class GearLiftSample extends AbstractBox3DSample {
     }
 
     private static B3Vec3 localPoint(B3Body body, float x, float y, float z) {
-        B3Vec3 worldPoint = new B3Vec3(x, y, z);
+        B3Vec3 worldPoint = box3d().createB3Vec3(x, y, z);
         B3Vec3 localPoint = body.GetLocalPoint(worldPoint);
         dispose(worldPoint);
         return localPoint;

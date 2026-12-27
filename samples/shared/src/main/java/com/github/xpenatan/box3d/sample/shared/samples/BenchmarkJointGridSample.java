@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Filter;
@@ -17,23 +18,23 @@ final class BenchmarkJointGridSample extends AbstractBox3DSample {
         long[] bodies = new long[n * n];
         int index = 0;
 
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3Filter filter = shapeDef.GetFilter();
         filter.SetCategoryBits(2L);
         filter.SetMaskBits(0xFFFF_FFFDL);
         shapeDef.SetFilter(filter);
-        B3Vec3 center = new B3Vec3(0.0f, 0.0f, 0.0f);
-        B3Sphere sphere = new B3Sphere(center, 0.4f);
-        B3SphericalJointDef jointDef = new B3SphericalJointDef();
-        B3Vec3 localA = new B3Vec3();
-        B3Vec3 localB = new B3Vec3();
-        B3BodyDef bodyDef = new B3BodyDef();
+        B3Vec3 center = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        B3Sphere sphere = box3d().createB3Sphere(center, 0.4f);
+        B3SphericalJointDef jointDef = box3d().createB3SphericalJointDef();
+        B3Vec3 localA = box3d().createB3Vec3();
+        B3Vec3 localB = box3d().createB3Vec3();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
         bodyDef.SetEnableSleep(false);
-        B3Vec3 position = new B3Vec3();
+        B3Vec3 position = box3d().createB3Vec3();
 
         for(int k = 0; k < n; ++k) {
             for(int i = 0; i < n; ++i) {
-                bodyDef.SetType(i == 0 ? B3.StaticBody() : B3.DynamicBody());
+                bodyDef.SetType(i == 0 ? box3d().StaticBody() : box3d().DynamicBody());
                 position.Set(k, -i, 0.0f);
                 bodyDef.SetPosition(position);
                 B3Body body = world().CreateBody(bodyDef);

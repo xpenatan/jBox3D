@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -16,14 +17,14 @@ final class MeshVoxelSample extends AbstractBox3DSample {
     private final B3Mesh mesh;
 
     MeshVoxelSample() {
-        mesh = B3Mesh.CreateFromObj(SampleAssets.readUtf8("data/meshes/collision_mesh_01.obj"),
+        mesh = box3d().CreateFromObj(SampleAssets.readUtf8("data/meshes/collision_mesh_01.obj"),
                 0.01f, true, true, true, true, 0.002f);
         if(!mesh.IsValid()) {
             throw new IllegalStateException("Box3D could not create data/meshes/collision_mesh_01.obj");
         }
-        B3Body ground = createBody(B3.StaticBody(), 5000.0f, 3500.0f, -7000.0f, null);
-        B3ShapeDef groundDef = new B3ShapeDef();
-        B3Vec3 one = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3Body ground = createBody(box3d().StaticBody(), 5000.0f, 3500.0f, -7000.0f, null);
+        B3ShapeDef groundDef = box3d().createB3ShapeDef();
+        B3Vec3 one = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         dispose(ground.CreateMeshShape(groundDef, mesh, one), ground, groundDef, one);
 
         float[][] source = {
@@ -36,21 +37,21 @@ final class MeshVoxelSample extends AbstractBox3DSample {
                 {-14.7180958f, 4.46204281f, 236.801331f}, {-23.9796677f, -14.8484812f, 235.527039f},
                 {4.61085415f, -4.83788204f, 237.248611f}, {-6.76476669f, -14.0281992f, 23.1910706f}
         };
-        B3Vec3Array points = new B3Vec3Array(source.length);
+        B3Vec3Array points = box3d().createB3Vec3Array(source.length);
         for(int i = 0; i < source.length; i++) {
-            B3Vec3 point = new B3Vec3(0.01f * source[i][1], 0.01f * source[i][2], 0.01f * source[i][0]);
+            B3Vec3 point = box3d().createB3Vec3(0.01f * source[i][1], 0.01f * source[i][2], 0.01f * source[i][0]);
             points.SetValue(i, point);
             dispose(point);
         }
-        B3Hull hull = B3Hull.CreateFromPoints(points, 16);
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3Vec3 position = new B3Vec3(5020.27734f, 3506.22559f, -6986.48584f);
-        B3Quat rotation = new B3Quat(0.664546967f, 0.669287264f, 0.135021493f, 0.303646326f);
+        B3Hull hull = box3d().CreateFromPoints(points, 16);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3Vec3 position = box3d().createB3Vec3(5020.27734f, 3506.22559f, -6986.48584f);
+        B3Quat rotation = box3d().createB3Quat(0.664546967f, 0.669287264f, 0.135021493f, 0.303646326f);
         bodyDef.SetPosition(position);
         bodyDef.SetRotation(rotation);
         B3Body body = world().CreateBody(bodyDef);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetRollingResistance(0.1f);
         shapeDef.SetBaseMaterial(material);

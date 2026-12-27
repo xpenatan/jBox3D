@@ -1,105 +1,64 @@
-import com.github.xpenatan.jParser.builder.targets.AndroidTarget
-import com.github.xpenatan.jParser.builder.targets.SourceLanguage
-import com.github.xpenatan.jParser.gradle.JParserTargets
-import java.io.File
+import com.github.xpenatan.jparser.gradle.NativeBuild
 import java.security.MessageDigest
 
 plugins {
-    id("java-library")
     alias(libs.plugins.jParser)
 }
 
-fun File.normalizedPath(): String {
-    return absolutePath.replace('\\', '/')
-}
-
-val downloadBuildDir = file("../download/build")
-val box3dSourceRoot = File(downloadBuildDir, "box3d-source")
-val box3dIncludeDir = File(box3dSourceRoot, "include")
-val box3dPrivateSourceDir = File(box3dSourceRoot, "src")
+version = project(":box3d:core").version
+val box3dSourceRoot = file("../download/build/box3d-source")
+val box3dIncludeDir = box3dSourceRoot.resolve("include")
 val box3dCustomSourceDir = file("src/main/cpp/custom")
-val box3dSourcePattern = "${box3dPrivateSourceDir.normalizedPath()}/*.c"
-val box3dTimerSource = File(box3dPrivateSourceDir, "timer.c")
-val box3dWebTimerSource = File(box3dCustomSourceDir, "box3d_web_timer.c")
-val box3dDumpSource = File(box3dCustomSourceDir, "box3d_dump.c")
-val box3dWrapperSource = File(box3dCustomSourceDir, "jBox3D.cpp")
+val box3dDumpSource = box3dCustomSourceDir.resolve("box3d_dump.c")
+val box3dWrapperSource = box3dCustomSourceDir.resolve("jBox3D.cpp")
 val box3dIdlSource = file("src/main/cpp/box3d.idl")
 
-fun patchGeneratedTaskSchedulerWrappers() {
-    val generatedRoots = listOf(
-        file("../core/src/main/java"),
-        file("../shared/jni/src/main/java"),
-        file("../desktop/ffm/src/main/java"),
-        file("../shared/c/src/main/java"),
-        file("../web/wasm/src/main/java/gen/web")
-    )
-    val schedulerFiles = generatedRoots
-        .filter(File::isDirectory)
-        .flatMap { root -> root.walkTopDown().filter { it.name == "B3TaskSchedulerEm.java" }.toList() }
-
-    schedulerFiles.forEach { schedulerFile ->
-        var generated = schedulerFile.readText()
-        if(generated.contains("taskWrappers")) {
-            return@forEach
+jParser {
+    shared {
+        libName.set("box3d")
+        packageName.set("com.github.xpenatan.box3d")
+        facadeName.set("JBox3D")
+        mavenGroup.set(libs.versions.jbox3dGroup)
+        apiArtifact.set("core")
+        idlFile.set(box3dIdlSource)
+        nativeHeader.set("jBox3D.h")
+        cppSourcePath(box3dCustomSourceDir)
+        baseSourceDir.set(file("../base/src/bindings/java"))
+        cmake("-DBOX3D_SOURCE=${box3dSourceRoot.invariantSeparatorsPath}")
+        cmake("-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_POSITION_INDEPENDENT_CODE=ON")
+        android {
+            architectures("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            androidNdkToolchain()
+            cmake("-G", "Ninja", "-DANDROID_ABI=@ARCH@", "-DANDROID_PLATFORM=android-${libs.versions.androidMinSdk.get()}")
         }
-
-        val classDeclaration = "public class B3TaskSchedulerEm extends NativeObject {"
-        check(generated.contains(classDeclaration)) {
-            "The generated task scheduler class declaration changed in ${schedulerFile.normalizedPath()}"
+        web {
+            emscriptenToolchain()
+            cmake("-G", "Ninja")
         }
-        generated = generated.replace(
-            classDeclaration,
-            "$classDeclaration\n\n" +
-                "    private final java.util.Map<Long, B3Task> taskWrappers = " +
-                "java.util.Collections.synchronizedMap(new java.util.HashMap<>());"
-        )
-        generated = generated.replace(
-            Regex("""(?m)^\s*static private B3Task B3Task_TEMP_STATIC_GEN_[01];\r?\n(?:\r?\n)?"""),
-            ""
-        )
+    }
 
-        val enqueuePattern = Regex(
-            """(?ms)^    private void internal_Enqueue\((long|int) task_addr, (String taskName_addr|java\.lang\.foreign\.MemorySegment taskName_addr_seg)\) \{.*?^    \}"""
-        )
-        val enqueueMatch = enqueuePattern.find(generated)
-            ?: error("The generated Enqueue callback changed in ${schedulerFile.normalizedPath()}")
-        val addressType = enqueueMatch.groupValues[1]
-        val taskNameParameter = enqueueMatch.groupValues[2]
-        val taskNameConversion = if(taskNameParameter.endsWith("taskName_addr_seg")) {
-            "        String taskName_addr = taskName_addr_seg.reinterpret(Long.MAX_VALUE).getString(0);\n"
-        }
-        else {
-            ""
-        }
-        generated = generated.replaceRange(
-            enqueueMatch.range,
-            "    private void internal_Enqueue($addressType task_addr, $taskNameParameter) {\n" +
-                taskNameConversion +
-                "        B3Task task = B3Task.native_new();\n" +
-                "        task.internal_reset(task_addr, false);\n" +
-                "        taskWrappers.put((long)task_addr, task);\n" +
-                "        Enqueue(task, taskName_addr);\n" +
-                "    }"
-        )
+    jni("release") {
+        cmake("-DBUILD_SHARED_LIBS=ON")
+        windows {}
+        linux {}
+        macos {}
+        android {}
+    }
 
-        val finishPattern = Regex(
-            """(?ms)^    private void internal_Finish\((long|int) task_addr\) \{.*?^    \}"""
-        )
-        val finishMatch = finishPattern.find(generated)
-            ?: error("The generated Finish callback changed in ${schedulerFile.normalizedPath()}")
-        val finishAddressType = finishMatch.groupValues[1]
-        generated = generated.replaceRange(
-            finishMatch.range,
-            "    private void internal_Finish($finishAddressType task_addr) {\n" +
-                "        B3Task task = taskWrappers.remove((long)task_addr);\n" +
-                "        if (task == null) {\n" +
-                "            task = B3Task.native_new();\n" +
-                "            task.internal_reset(task_addr, false);\n" +
-                "        }\n" +
-                "        Finish(task);\n" +
-                "    }"
-        )
-        schedulerFile.writeText(generated)
+    ffm("release") {
+        cmake("-DBUILD_SHARED_LIBS=ON")
+        windows {}
+        linux {}
+        macos {}
+    }
+
+    web("release") {
+        primaryArtifact()
+        cppFlags("-fexceptions")
+        linkerFlags("-fexceptions", "--no-entry", "-msimd128")
+        linkerFlags("-sMODULARIZE=1", "-sEXPORT_NAME=jp_box3d")
+        linkerFlags("-sALLOW_MEMORY_GROWTH=1", "-sALLOW_TABLE_GROWTH=1")
+        linkerFlags("-sEXPORTED_RUNTIME_METHODS=HEAP8,UTF8ToString,addFunction,removeFunction")
     }
 }
 
@@ -118,7 +77,7 @@ val verifyBox3dApiCoverage = tasks.register("verifyBox3dApiCoverage") {
             .flatMap { header -> apiPattern.findAll(header.readText()).map { it.groupValues[1] } }
             .toSortedSet()
         check(publicApis.isNotEmpty()) {
-            "No B3_API declarations were found under ${box3dIncludeDir.normalizedPath()}"
+            "No B3_API declarations were found under ${box3dIncludeDir.invariantSeparatorsPath}"
         }
 
         val normalizedApiSignatures = File(box3dIncludeDir, "box3d")
@@ -170,7 +129,7 @@ val verifyBox3dApiCoverage = tasks.register("verifyBox3dApiCoverage") {
         val indirectIdlAdapters = mapOf(
             "b3CreateCompound" to ("B3Compound" to "CreateFromDef"),
             "b3CreateMesh" to ("B3Mesh" to "CreateFromDef"),
-            "b3DefaultDebugDraw" to ("B3DebugDrawImplCustom" to "B3DebugDrawImplCustom"),
+            "b3DefaultDebugDraw" to ("B3DebugDrawEm" to "B3DebugDrawEm"),
             "b3GetCompoundChild" to ("B3DebugDrawEm" to "DrawWorld"),
             "b3QueryCompound" to ("B3DebugDrawEm" to "DrawWorld"),
             "b3QueryHeightField" to ("B3DebugDrawEm" to "DrawWorld")
@@ -317,274 +276,34 @@ val verifyBox3dApiCoverage = tasks.register("verifyBox3dApiCoverage") {
     }
 }
 
-java {
-    sourceCompatibility = JavaVersion.toVersion(libs.versions.javaMain.get())
-    targetCompatibility = JavaVersion.toVersion(libs.versions.javaMain.get())
-}
-
-val jParserTargetNames = listOf(
-    JParserTargets.WEB_WASM,
-    JParserTargets.WINDOWS64_JNI,
-    JParserTargets.LINUX64_JNI,
-    JParserTargets.MAC64_JNI,
-    JParserTargets.MAC_ARM_JNI,
-    JParserTargets.ANDROID_JNI,
-    JParserTargets.IOS_JNI,
-    JParserTargets.WINDOWS64_FFM,
-    JParserTargets.LINUX64_FFM,
-    JParserTargets.MAC64_FFM,
-    JParserTargets.MAC_ARM_FFM,
-    JParserTargets.WINDOWS64_TEAVM_C,
-    JParserTargets.LINUX64_TEAVM_C,
-    JParserTargets.MAC64_TEAVM_C,
-    JParserTargets.MAC_ARM_TEAVM_C,
-    JParserTargets.ANDROID_TEAVM_C
-)
-val windowsTargetNames = setOf(
-    JParserTargets.WINDOWS64_JNI,
-    JParserTargets.WINDOWS64_FFM,
-    JParserTargets.WINDOWS64_TEAVM_C
-)
-val linuxTargetNames = setOf(
-    JParserTargets.LINUX64_JNI,
-    JParserTargets.LINUX64_FFM,
-    JParserTargets.LINUX64_TEAVM_C
-)
-val androidArmV7Target = AndroidTarget.Target.armeabi_v7a
-
-jParser {
-    libName.set("box3d")
-    modulePrefix.set("")
-    modulePath(file(".."))
-    moduleBuildSuffix.set("builder")
-    moduleBaseSuffix.set("base")
-    moduleCoreSuffix.set("core")
-    moduleJNISuffix.set("shared/jni")
-    moduleFFMSuffix.set("desktop/ffm")
-    moduleWebSuffix.set("web/wasm")
-    moduleCSuffix.set("shared/c")
-    packageName.set("com.github.xpenatan.box3d")
-    cppSourcePath(box3dSourceRoot)
-    sourceLanguage.set(SourceLanguage.C)
-    cStandard.set("c17")
-
-    native {
-        dependsOn(":box3d:download:box3d_download_source")
-        headerDir(box3dIncludeDir)
-        headerDir(box3dPrivateSourceDir)
-        headerDir(box3dCustomSourceDir)
-        cppInclude(box3dSourcePattern)
-        includeDefaultSources.set(false)
-        includeCustomSources.set(false)
-
-        jParserTargetNames.forEach { targetName ->
-            target(targetName) {
-                includeDefaultSources.set(false)
-                includeCustomSources.set(false)
-                cppInclude(box3dDumpSource)
-                if(targetName in windowsTargetNames) {
-                    compileFlag("/MP2")
-                    compileFlag("/Zm200")
-                }
-                else {
-                    compileFlag("-ffp-contract=off")
-                }
-                if(targetName in linuxTargetNames) {
-                    linkerFlag("-lm")
-                }
-                if(targetName == JParserTargets.ANDROID_JNI || targetName == JParserTargets.ANDROID_TEAVM_C) {
-                    androidTarget(androidArmV7Target) {
-                        compileFlag("-DBOX3D_DISABLE_SIMD")
-                    }
-                }
-                if(targetName == JParserTargets.WEB_WASM) {
-                    cppExclude(box3dTimerSource)
-                    cppInclude(box3dWebTimerSource)
-                    // Emscripten 6.0.3's LLVM WebAssembly selector crashes on an
-                    // SLP-generated min/max pattern in shape.c. Keep -O3 and explicit
-                    // SIMD, but disable automatic SLP until the LLVM fix is released.
-                    compileFlag("-fno-slp-vectorize")
-                    compileFlag("-msimd128")
-                    compileFlag("-msse2")
-                    linkerFlag("-msimd128")
-                    linkerFlag("-msse2")
-                }
-            }
-        }
-    }
-}
-
-tasks.matching { it.name == "jParser_build_web_wasm" }.configureEach {
-    doLast {
-        val generatedWebDir = project.file(
-            "../web/wasm/src/main/java/gen/web/com/github/xpenatan/box3d"
-        )
-        val jsBigInt = "org.teavm.jso.core.JSBigInt"
-
-        fun patchCallback(fileName: String, replacements: List<Pair<String, String>>) {
-            val callbackFile = File(generatedWebDir, fileName)
-            var generated = callbackFile.readText()
-            replacements.forEach { (before, after) ->
-                check(generated.contains(before)) {
-                    "The generated web callback signature changed in $fileName: $before"
-                }
-                generated = generated.replace(before, after)
-            }
-            callbackFile.writeText(generated)
-        }
-
-        patchCallback(
-            "B3CustomFilterEm.java",
-            listOf(
-                "public boolean Filter(int shapeIdA, int shapeIdB) {" to
-                    "public boolean Filter($jsBigInt shapeIdA, $jsBigInt shapeIdB) {",
-                "return internal_Filter(shapeIdA, shapeIdB);" to
-                    "return internal_Filter(shapeIdA.longValue(), shapeIdB.longValue());",
-                "boolean Filter(int shapeIdA, int shapeIdB);" to
-                    "boolean Filter($jsBigInt shapeIdA, $jsBigInt shapeIdB);"
-            )
-        )
-        patchCallback(
-            "B3TreeQueryCallbackEm.java",
-            listOf(
-                "public boolean Query(int proxyId, int userData) {" to
-                    "public boolean Query(int proxyId, $jsBigInt userData) {",
-                "return internal_Query(proxyId, userData);" to
-                    "return internal_Query(proxyId, userData.longValue());",
-                "boolean Query(int proxyId, int userData);" to
-                    "boolean Query(int proxyId, $jsBigInt userData);"
-            )
-        )
-        patchCallback(
-            "B3TreeClosestCallbackEm.java",
-            listOf(
-                "public float QueryClosest(float distanceSquaredMin, int proxyId, int userData) {" to
-                    "public float QueryClosest(float distanceSquaredMin, int proxyId, $jsBigInt userData) {",
-                "return internal_QueryClosest(distanceSquaredMin, proxyId, userData);" to
-                    "return internal_QueryClosest(distanceSquaredMin, proxyId, userData.longValue());",
-                "float QueryClosest(float distanceSquaredMin, int proxyId, int userData);" to
-                    "float QueryClosest(float distanceSquaredMin, int proxyId, $jsBigInt userData);"
-            )
-        )
-        patchCallback(
-            "B3TreeRayCastCallbackEm.java",
-            listOf(
-                "public float RayCast(int input_addr, int proxyId, int userData) {" to
-                    "public float RayCast(int input_addr, int proxyId, $jsBigInt userData) {",
-                "return internal_RayCast(input_addr, proxyId, userData);" to
-                    "return internal_RayCast(input_addr, proxyId, userData.longValue());",
-                "float RayCast(int input_addr, int proxyId, int userData);" to
-                    "float RayCast(int input_addr, int proxyId, $jsBigInt userData);"
-            )
-        )
-        patchCallback(
-            "B3TreeBoxCastCallbackEm.java",
-            listOf(
-                "public float BoxCast(int input_addr, int proxyId, int userData) {" to
-                    "public float BoxCast(int input_addr, int proxyId, $jsBigInt userData) {",
-                "return internal_BoxCast(input_addr, proxyId, userData);" to
-                    "return internal_BoxCast(input_addr, proxyId, userData.longValue());",
-                "float BoxCast(int input_addr, int proxyId, int userData);" to
-                    "float BoxCast(int input_addr, int proxyId, $jsBigInt userData);"
-            )
-        )
-        patchCallback(
-            "B3PreSolveCallbackEm.java",
-            listOf(
-                "public boolean PreSolve(int shapeIdA, int shapeIdB, int point_addr, int normal_addr) {" to
-                    "public boolean PreSolve($jsBigInt shapeIdA, $jsBigInt shapeIdB, int point_addr, int normal_addr) {",
-                "return internal_PreSolve(shapeIdA, shapeIdB, point_addr, normal_addr);" to
-                    "return internal_PreSolve(shapeIdA.longValue(), shapeIdB.longValue(), point_addr, normal_addr);",
-                "boolean PreSolve(int shapeIdA, int shapeIdB, int point_addr, int normal_addr);" to
-                    "boolean PreSolve($jsBigInt shapeIdA, $jsBigInt shapeIdB, int point_addr, int normal_addr);"
-            )
-        )
-        patchCallback(
-            "B3FrictionCallbackEm.java",
-            listOf(
-                "public float MixFriction(float frictionA, int userMaterialIdA, float frictionB, int userMaterialIdB) {" to
-                    "public float MixFriction(float frictionA, $jsBigInt userMaterialIdA, float frictionB, $jsBigInt userMaterialIdB) {",
-                "return internal_MixFriction(frictionA, userMaterialIdA, frictionB, userMaterialIdB);" to
-                    "return internal_MixFriction(frictionA, userMaterialIdA.longValue(), frictionB, userMaterialIdB.longValue());",
-                "float MixFriction(float frictionA, int userMaterialIdA, float frictionB, int userMaterialIdB);" to
-                    "float MixFriction(float frictionA, $jsBigInt userMaterialIdA, float frictionB, $jsBigInt userMaterialIdB);"
-            )
-        )
-        patchCallback(
-            "B3RestitutionCallbackEm.java",
-            listOf(
-                "public float MixRestitution(float restitutionA, int userMaterialIdA, float restitutionB, int userMaterialIdB) {" to
-                    "public float MixRestitution(float restitutionA, $jsBigInt userMaterialIdA, float restitutionB, $jsBigInt userMaterialIdB) {",
-                "return internal_MixRestitution(restitutionA, userMaterialIdA, restitutionB, userMaterialIdB);" to
-                    "return internal_MixRestitution(restitutionA, userMaterialIdA.longValue(), restitutionB, userMaterialIdB.longValue());",
-                "float MixRestitution(float restitutionA, int userMaterialIdA, float restitutionB, int userMaterialIdB);" to
-                    "float MixRestitution(float restitutionA, $jsBigInt userMaterialIdA, float restitutionB, $jsBigInt userMaterialIdB);"
-            )
-        )
-        patchCallback(
-            "B3OverlapResultCallbackEm.java",
-            listOf(
-                "public boolean ReportShape(int shapeId) {" to
-                    "public boolean ReportShape($jsBigInt shapeId) {",
-                "return internal_ReportShape(shapeId);" to
-                    "return internal_ReportShape(shapeId.longValue());",
-                "boolean ReportShape(int shapeId);" to
-                    "boolean ReportShape($jsBigInt shapeId);"
-            )
-        )
-        patchCallback(
-            "B3MoverFilterCallbackEm.java",
-            listOf(
-                "public boolean Filter(int shapeId) {" to
-                    "public boolean Filter($jsBigInt shapeId) {",
-                "return internal_Filter(shapeId);" to
-                    "return internal_Filter(shapeId.longValue());",
-                "boolean Filter(int shapeId);" to
-                    "boolean Filter($jsBigInt shapeId);"
-            )
-        )
-        patchCallback(
-            "B3PlaneResultCallbackEm.java",
-            listOf(
-                "public boolean ReportPlanes(int shapeId, int collision_addr) {" to
-                    "public boolean ReportPlanes($jsBigInt shapeId, int collision_addr) {",
-                "return internal_ReportPlanes(shapeId, collision_addr);" to
-                    "return internal_ReportPlanes(shapeId.longValue(), collision_addr);",
-                "boolean ReportPlanes(int shapeId, int collision_addr);" to
-                    "boolean ReportPlanes($jsBigInt shapeId, int collision_addr);"
-            )
-        )
-        patchCallback(
-            "B3AllocatorEm.java",
-            listOf(
-                "public long Allocate(int size, int alignment) {" to
-                    "public int Allocate(int size, int alignment) {",
-                "return internal_Allocate(size, alignment);" to
-                    "return (int)internal_Allocate(size, alignment);",
-                "public void Free(int address) {" to
-                    "public void Free($jsBigInt address) {",
-                "internal_Free(address);" to
-                    "internal_Free(address.longValue());",
-                "long Allocate(int size, int alignment);" to
-                    "int Allocate(int size, int alignment);",
-                "void Free(int address);" to
-                    "void Free($jsBigInt address);"
-            )
-        )
-    }
-}
-
-val repairGeneratedTaskSchedulerWrappers = tasks.register("repairGeneratedTaskSchedulerWrappers") {
-    group = "jParser"
-    description = "Repairs generated task callback wrappers after generation, including failed native builds."
-    doLast {
-        patchGeneratedTaskSchedulerWrappers()
-    }
-}
-
-tasks.matching { it.name.startsWith("jParser_build_") }.configureEach {
+tasks.withType<NativeBuild>().configureEach {
     dependsOn(verifyBox3dApiCoverage)
-    finalizedBy(repairGeneratedTaskSchedulerWrappers)
+    inputs.dir(box3dSourceRoot.resolve("src"))
+    inputs.dir(box3dIncludeDir)
+    inputs.file(box3dSourceRoot.resolve("samples/tiny_obj_loader.h"))
+
+    if (name.startsWith("web_")) return@configureEach
+
+    val bridge = name.substringBefore('_')
+    val target = request.map { build ->
+        val platform = build.platform
+        val library = when (platform) {
+            "windows-x86_64" -> "bin/box3d.dll"
+            "macos-x86_64", "macos-aarch64" -> "lib/libbox3d.dylib"
+            else -> "lib/libbox3d.so"
+        }
+        val path = if (platform.startsWith("android-")) {
+            "android/" + platform.removePrefix("android-")
+        } else {
+            "$bridge/META-INF/jparser/native/$platform"
+        }
+        library to layout.buildDirectory.file("staged/$path/" + library.substringAfterLast('/')).get().asFile
+    }
+    outputs.file(target.map { it.second })
+    doLast {
+        val (library, output) = target.get()
+        destination.file(library).get().asFile.copyTo(output, overwrite = true)
+    }
 }
 
 tasks.named("check") {

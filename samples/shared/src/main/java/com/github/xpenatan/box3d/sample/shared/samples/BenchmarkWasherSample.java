@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -14,16 +15,16 @@ final class BenchmarkWasherSample extends AbstractBox3DSample {
         super(16, 10_000, 16, 10_000, 60_000);
         addGroundBox(60.0f);
 
-        B3BodyDef washerDef = new B3BodyDef();
-        washerDef.SetType(B3.KinematicBody());
-        B3Vec3 washerPosition = new B3Vec3(0.0f, 21.0f, 0.0f);
-        B3Vec3 angularVelocity = new B3Vec3(0.0f, 0.0f, (float)Math.PI / 180.0f * 25.0f);
-        B3Vec3 linearVelocity = new B3Vec3(0.001f, -0.002f, 0.0f);
+        B3BodyDef washerDef = box3d().createB3BodyDef();
+        washerDef.SetType(box3d().KinematicBody());
+        B3Vec3 washerPosition = box3d().createB3Vec3(0.0f, 21.0f, 0.0f);
+        B3Vec3 angularVelocity = box3d().createB3Vec3(0.0f, 0.0f, (float)Math.PI / 180.0f * 25.0f);
+        B3Vec3 linearVelocity = box3d().createB3Vec3(0.001f, -0.002f, 0.0f);
         washerDef.SetPosition(washerPosition);
         washerDef.SetAngularVelocity(angularVelocity);
         washerDef.SetLinearVelocity(linearVelocity);
         B3Body washer = world().CreateBody(washerDef);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
 
         float r0 = 14.0f;
         float r1 = 16.0f;
@@ -32,10 +33,10 @@ final class BenchmarkWasherSample extends AbstractBox3DSample {
         B3Quat rotation = rotationZ(angle);
         B3Quat overlapRotation = rotationZ(0.1f * angle);
         B3Quat inverseOverlapRotation = rotationZ(-0.1f * angle);
-        B3Vec3 direction1 = new B3Vec3(1.0f, 0.0f, 0.0f);
+        B3Vec3 direction1 = box3d().createB3Vec3(1.0f, 0.0f, 0.0f);
         for(int i = 0; i < 36; ++i) {
             B3Vec3 direction2 = i == 35
-                    ? new B3Vec3(1.0f, 0.0f, 0.0f)
+                    ? box3d().createB3Vec3(1.0f, 0.0f, 0.0f)
                     : rotatedVector(rotation, direction1);
             B3Vec3 overlapDirection1 = rotatedVector(inverseOverlapRotation, direction1);
             B3Vec3 overlapDirection2 = rotatedVector(overlapRotation, direction2);
@@ -51,11 +52,11 @@ final class BenchmarkWasherSample extends AbstractBox3DSample {
 
         int gridCount = 20;
         float a = 0.2f;
-        B3Hull cube = B3Hull.CreateBox(a, a, a);
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3ShapeDef cubeDef = new B3ShapeDef();
-        B3Vec3 position = new B3Vec3();
+        B3Hull cube = box3d().CreateBox(a, a, a);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3ShapeDef cubeDef = box3d().createB3ShapeDef();
+        B3Vec3 position = box3d().createB3Vec3();
         float x = -2.0f * a * gridCount;
         for(int i = 0; i < gridCount; ++i) {
             float y = -2.0f * a * gridCount + 21.0f;

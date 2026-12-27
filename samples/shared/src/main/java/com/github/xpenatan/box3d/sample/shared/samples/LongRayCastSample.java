@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3HeightField;
 import com.github.xpenatan.box3d.B3Hull;
@@ -28,40 +29,40 @@ final class LongRayCastSample extends AbstractBox3DSample {
     private float phase;
 
     LongRayCastSample() {
-        B3Vec3 zeroGravity = new B3Vec3();
+        B3Vec3 zeroGravity = box3d().createB3Vec3();
         world().SetGravity(zeroGravity);
-        hull = B3Hull.CreateRock(1.0f);
-        mesh = B3Mesh.CreateWave(8, 8, 0.5f, 0.25f, 0.2f, 0.2f);
-        B3Vec3 heightScale = new B3Vec3(0.5f, 0.5f, 0.5f);
-        heightField = B3HeightField.CreateWave(9, 9, heightScale, 0.08f, 0.16f, false);
+        hull = box3d().CreateRock(1.0f);
+        mesh = box3d().CreateWave(8, 8, 0.5f, 0.25f, 0.2f, 0.2f);
+        B3Vec3 heightScale = box3d().createB3Vec3(0.5f, 0.5f, 0.5f);
+        heightField = box3d().CreateWave(9, 9, heightScale, 0.08f, 0.16f, false);
 
         for(int i = 0; i < SHAPE_COUNT; ++i) {
             targets[i][0] = (i - 2) * 5.0f;
             targets[i][1] = 2.5f;
         }
 
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Body sphereBody = createBody(B3.StaticBody(), targets[0][0], 0.0f, 0.0f, null);
-        B3Vec3 center = new B3Vec3();
-        B3Sphere sphere = new B3Sphere(center, 1.0f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Body sphereBody = createBody(box3d().StaticBody(), targets[0][0], 0.0f, 0.0f, null);
+        B3Vec3 center = box3d().createB3Vec3();
+        B3Sphere sphere = box3d().createB3Sphere(center, 1.0f);
         dispose(sphereBody.CreateSphereShape(shapeDef, sphere), sphereBody, sphere, center);
 
-        B3Body capsuleBody = createBody(B3.StaticBody(), targets[1][0], 0.0f, 0.0f, null);
-        B3Vec3 capsule1 = new B3Vec3(-1.0f, 0.0f, 0.0f);
-        B3Vec3 capsule2 = new B3Vec3(1.0f, 0.0f, 0.0f);
+        B3Body capsuleBody = createBody(box3d().StaticBody(), targets[1][0], 0.0f, 0.0f, null);
+        B3Vec3 capsule1 = box3d().createB3Vec3(-1.0f, 0.0f, 0.0f);
+        B3Vec3 capsule2 = box3d().createB3Vec3(1.0f, 0.0f, 0.0f);
         com.github.xpenatan.box3d.B3Capsule capsule =
-                new com.github.xpenatan.box3d.B3Capsule(capsule1, capsule2, 0.7f);
+                box3d().createB3Capsule(capsule1, capsule2, 0.7f);
         dispose(capsuleBody.CreateCapsuleShape(shapeDef, capsule), capsuleBody, capsule, capsule2, capsule1);
 
-        B3Body hullBody = createBody(B3.StaticBody(), targets[2][0], 0.0f, 0.0f, null);
+        B3Body hullBody = createBody(box3d().StaticBody(), targets[2][0], 0.0f, 0.0f, null);
         dispose(hullBody.CreateHullShape(shapeDef, hull), hullBody);
 
-        B3Body meshBody = createBody(B3.StaticBody(), targets[3][0], 0.0f, 0.0f, null);
-        B3Vec3 one = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3Body meshBody = createBody(box3d().StaticBody(), targets[3][0], 0.0f, 0.0f, null);
+        B3Vec3 one = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         dispose(meshBody.CreateMeshShape(shapeDef, mesh, one), meshBody, one);
 
         float extent = 0.5f * (9 - 1);
-        B3Body heightBody = createBody(B3.StaticBody(), targets[4][0] - 0.5f * extent, 0.0f,
+        B3Body heightBody = createBody(box3d().StaticBody(), targets[4][0] - 0.5f * extent, 0.0f,
                 -0.5f * extent, null);
         dispose(heightBody.CreateHeightFieldShape(shapeDef, heightField), heightBody);
         dispose(shapeDef, heightScale, zeroGravity);
@@ -93,7 +94,7 @@ final class LongRayCastSample extends AbstractBox3DSample {
                 (float)Math.cos(angle),
                 (float)Math.cos(phase) * sinAngle
         };
-        B3QueryFilter filter = new B3QueryFilter();
+        B3QueryFilter filter = box3d().createB3QueryFilter();
 
         for(int i = 0; i < SHAPE_COUNT; ++i) {
             CastHit truth = castAlong(targets[i], coneDir, 50.0f, 5.0f, filter);
@@ -147,10 +148,10 @@ final class LongRayCastSample extends AbstractBox3DSample {
     }
 
     private CastHit castAlong(float[] aim, float[] direction, float distance, float reach, B3QueryFilter filter) {
-        B3Vec3 origin = new B3Vec3(aim[0] + distance * direction[0], aim[1] + distance * direction[1],
+        B3Vec3 origin = box3d().createB3Vec3(aim[0] + distance * direction[0], aim[1] + distance * direction[1],
                 aim[2] + distance * direction[2]);
         float length = -(distance + reach);
-        B3Vec3 translation = new B3Vec3(length * direction[0], length * direction[1], length * direction[2]);
+        B3Vec3 translation = box3d().createB3Vec3(length * direction[0], length * direction[1], length * direction[2]);
         B3RayResult result = world().CastRayClosest(origin, translation, filter);
         CastHit hit = new CastHit();
         hit.hit = result.GetHit();
@@ -170,14 +171,14 @@ final class LongRayCastSample extends AbstractBox3DSample {
     }
 
     private void addPoint(float[] point, float size, int color) {
-        B3Vec3 value = new B3Vec3(point[0], point[1], point[2]);
+        B3Vec3 value = box3d().createB3Vec3(point[0], point[1], point[2]);
         world().AddDebugPoint(value, size, color);
         dispose(value);
     }
 
     private void addSegment(float x1, float y1, float z1, float x2, float y2, float z2, int color) {
-        B3Vec3 p1 = new B3Vec3(x1, y1, z1);
-        B3Vec3 p2 = new B3Vec3(x2, y2, z2);
+        B3Vec3 p1 = box3d().createB3Vec3(x1, y1, z1);
+        B3Vec3 p2 = box3d().createB3Vec3(x2, y2, z2);
         world().AddDebugSegment(p1, p2, color);
         dispose(p2, p1);
     }

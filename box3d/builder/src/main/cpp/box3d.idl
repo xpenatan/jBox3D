@@ -49,9 +49,9 @@ interface B3Quat {
     void Set(float x, float y, float z, float w);
     void Normalize();
     [Value] B3Vec3 RotateVector([Const, Ref] B3Vec3 vector);
-    static B3Quat ComputeBetweenUnitVectors([Const, Ref] B3Vec3 from, [Const, Ref] B3Vec3 to); //[-NEW_OBJECT]
-    static B3Quat Mul([Const, Ref] B3Quat a, [Const, Ref] B3Quat b); //[-NEW_OBJECT]
-    static B3Quat InvMul([Const, Ref] B3Quat a, [Const, Ref] B3Quat b); //[-NEW_OBJECT]
+    [Value] static B3Quat ComputeBetweenUnitVectors([Const, Ref] B3Vec3 from, [Const, Ref] B3Vec3 to);
+    [Value] static B3Quat Mul([Const, Ref] B3Quat a, [Const, Ref] B3Quat b);
+    [Value] static B3Quat InvMul([Const, Ref] B3Quat a, [Const, Ref] B3Quat b);
 };
 
 [Prefix="JBox3D::"]
@@ -63,7 +63,7 @@ interface B3Transform {
     [Value] B3Quat GetQ();
     void SetQ([Const, Ref] B3Quat rotation);
     [Value] B3Vec3 TransformPoint([Const, Ref] B3Vec3 point);
-    static B3Transform InvMul([Const, Ref] B3Transform a, [Const, Ref] B3Transform b); //[-NEW_OBJECT]
+    [Value] static B3Transform InvMul([Const, Ref] B3Transform a, [Const, Ref] B3Transform b);
 };
 
 [Prefix="JBox3D::"]
@@ -674,7 +674,7 @@ interface B3TaskSchedulerEm {
 };
 
 [JSImplementation="B3TaskSchedulerEm"]
-interface B3TaskSchedulerImplCustom : B3TaskSchedulerEm {
+interface B3TaskSchedulerImplCustom {
     void B3TaskSchedulerImplCustom();
     void Enqueue(B3Task task, [Const] DOMString taskName);
     void Finish(B3Task task);
@@ -801,7 +801,7 @@ interface B3ContactId {
     long GetValue2();
     boolean IsNull();
     boolean IsValid();
-    B3ContactData GetData(); //[-NEW_OBJECT]
+    [Value] B3ContactData GetData();
 };
 
 [Prefix="JBox3D::"]
@@ -957,11 +957,11 @@ interface B3ContactEvents {
 interface B3Recording {
     void B3Recording();
     void B3Recording(long byteCapacity);
-    static B3Recording Load([Const] DOMString path); //[-NEW_OBJECT]
+    [Value] static B3Recording Load([Const] DOMString path); //[-RENAME=LoadRecording]
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     long GetSize();
-    B3ByteArray GetData(); //[-NEW_OBJECT]
+    [Value] B3ByteArray GetData();
     boolean Save([Const] DOMString path);
     boolean ValidateReplay(long workerCount);
 };
@@ -988,7 +988,7 @@ interface B3RecQueryInfo {
     long GetHitCount();
     long long GetKey();
     long long GetId();
-    void GetName([Ref] NativeString name);
+    [Const] DOMString GetName();
 };
 
 [Prefix="JBox3D::"]
@@ -1005,12 +1005,12 @@ interface B3RecPlayer {
     void B3RecPlayer();
     void B3RecPlayer([Const, Ref] B3ByteArray data, long workerCount);
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     boolean StepFrame();
     void SubStepFrame();
     void Restart();
     void SeekFrame(long targetFrame);
-    B3World GetWorld(); //[-NEW_OBJECT]
+    [Value] B3World GetWorld();
     long long GetWorldId();
     long GetFrame();
     long GetFrameCount();
@@ -1045,18 +1045,18 @@ interface B3Vec3Array {
 [Prefix="JBox3D::"]
 interface B3Hull {
     void B3Hull();
-    static B3Hull CreateBox(float hx, float hy, float hz); //[-NEW_OBJECT]
-    static B3Hull CreateOffsetBox(float hx, float hy, float hz, [Const, Ref] B3Vec3 offset); //[-NEW_OBJECT]
-    static B3Hull CreateTransformedBox(float hx, float hy, float hz, [Const, Ref] B3Transform transform); //[-NEW_OBJECT]
-    static B3Hull CreateScaledBox([Const, Ref] B3Vec3 halfWidths, [Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 postScale); //[-NEW_OBJECT]
-    static B3Hull CreateCube(float halfWidth); //[-NEW_OBJECT]
-    static B3Hull CreateCylinder(float height, float radius, float yOffset, long sides); //[-NEW_OBJECT]
-    static B3Hull CreateCone(float height, float radius1, float radius2, long slices); //[-NEW_OBJECT]
-    static B3Hull CreateRock(float radius); //[-NEW_OBJECT]
-    static B3Hull CreateFromPoints([Const, Ref] B3Vec3Array points, long maxVertexCount); //[-NEW_OBJECT]
-    static B3Hull CloneAndTransform([Const, Ref] B3Hull hull, [Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 scale); //[-NEW_OBJECT]
+    [Value] static B3Hull CreateBox(float hx, float hy, float hz);
+    [Value] static B3Hull CreateOffsetBox(float hx, float hy, float hz, [Const, Ref] B3Vec3 offset);
+    [Value] static B3Hull CreateTransformedBox(float hx, float hy, float hz, [Const, Ref] B3Transform transform);
+    [Value] static B3Hull CreateScaledBox([Const, Ref] B3Vec3 halfWidths, [Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 postScale);
+    [Value] static B3Hull CreateCube(float halfWidth);
+    [Value] static B3Hull CreateCylinder(float height, float radius, float yOffset, long sides);
+    [Value] static B3Hull CreateCone(float height, float radius1, float radius2, long slices);
+    [Value] static B3Hull CreateRock(float radius);
+    [Value] static B3Hull CreateFromPoints([Const, Ref] B3Vec3Array points, long maxVertexCount);
+    [Value] static B3Hull CloneAndTransform([Const, Ref] B3Hull hull, [Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 scale);
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     long long GetVersion();
     long long GetHash();
     [Value] B3AABB GetBounds();
@@ -1227,7 +1227,7 @@ interface B3TreeQueryCallbackEm {
 };
 
 [JSImplementation="B3TreeQueryCallbackEm"]
-interface B3TreeQueryCallbackImplCustom : B3TreeQueryCallbackEm {
+interface B3TreeQueryCallbackImplCustom {
     void B3TreeQueryCallbackImplCustom();
     boolean Query(long proxyId, long long userData);
 };
@@ -1237,7 +1237,7 @@ interface B3TreeClosestCallbackEm {
 };
 
 [JSImplementation="B3TreeClosestCallbackEm"]
-interface B3TreeClosestCallbackImplCustom : B3TreeClosestCallbackEm {
+interface B3TreeClosestCallbackImplCustom {
     void B3TreeClosestCallbackImplCustom();
     float QueryClosest(float distanceSquaredMin, long proxyId, long long userData);
 };
@@ -1247,7 +1247,7 @@ interface B3TreeRayCastCallbackEm {
 };
 
 [JSImplementation="B3TreeRayCastCallbackEm"]
-interface B3TreeRayCastCallbackImplCustom : B3TreeRayCastCallbackEm {
+interface B3TreeRayCastCallbackImplCustom {
     void B3TreeRayCastCallbackImplCustom();
     float RayCast([Const, Ref] B3RayCastInput input, long proxyId, long long userData);
 };
@@ -1257,7 +1257,7 @@ interface B3TreeBoxCastCallbackEm {
 };
 
 [JSImplementation="B3TreeBoxCastCallbackEm"]
-interface B3TreeBoxCastCallbackImplCustom : B3TreeBoxCastCallbackEm {
+interface B3TreeBoxCastCallbackImplCustom {
     void B3TreeBoxCastCallbackImplCustom();
     float BoxCast([Const, Ref] B3BoxCastInput input, long proxyId, long long userData);
 };
@@ -1266,9 +1266,9 @@ interface B3TreeBoxCastCallbackImplCustom : B3TreeBoxCastCallbackEm {
 interface B3DynamicTree {
     void B3DynamicTree();
     void B3DynamicTree(long proxyCapacity);
-    static B3DynamicTree Load([Const] DOMString fileName, float scale); //[-NEW_OBJECT]
+    [Value] static B3DynamicTree Load([Const] DOMString fileName, float scale);
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     long CreateProxy([Const, Ref] B3AABB aabb, long long categoryBits, long long userData);
     void DestroyProxy(long proxyId);
     void MoveProxy(long proxyId, [Const, Ref] B3AABB aabb);
@@ -1277,10 +1277,10 @@ interface B3DynamicTree {
     long long GetCategoryBits(long proxyId);
     long long GetUserData(long proxyId);
     [Value] B3AABB GetAABB(long proxyId);
-    [Value] B3TreeStats Query([Const, Ref] B3AABB aabb, long long maskBits, boolean requireAllBits, B3TreeQueryCallbackEm callback);
-    [Value] B3TreeClosestResult QueryClosest([Const, Ref] B3Vec3 point, long long maskBits, boolean requireAllBits, B3TreeClosestCallbackEm callback, float minDistanceSquared);
-    [Value] B3TreeStats RayCast([Const, Ref] B3RayCastInput input, long long maskBits, boolean requireAllBits, B3TreeRayCastCallbackEm callback);
-    [Value] B3TreeStats BoxCast([Const, Ref] B3BoxCastInput input, long long maskBits, boolean requireAllBits, B3TreeBoxCastCallbackEm callback);
+    [Value] B3TreeStats Query([Const, Ref] B3AABB aabb, long long maskBits, boolean requireAllBits, /* @jparser Scoped */ B3TreeQueryCallbackEm callback);
+    [Value] B3TreeClosestResult QueryClosest([Const, Ref] B3Vec3 point, long long maskBits, boolean requireAllBits, /* @jparser Scoped */ B3TreeClosestCallbackEm callback, float minDistanceSquared);
+    [Value] B3TreeStats RayCast([Const, Ref] B3RayCastInput input, long long maskBits, boolean requireAllBits, /* @jparser Scoped */ B3TreeRayCastCallbackEm callback);
+    [Value] B3TreeStats BoxCast([Const, Ref] B3BoxCastInput input, long long maskBits, boolean requireAllBits, /* @jparser Scoped */ B3TreeBoxCastCallbackEm callback);
     long GetHeight();
     float GetAreaRatio();
     [Value] B3AABB GetRootBounds();
@@ -1397,20 +1397,20 @@ interface B3Collision {
     [Value] static B3CastOutput ShapeCastMesh([Const, Ref] B3Mesh mesh, [Const, Ref] B3Vec3 scale, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, float maxFraction, boolean canEncroach);
     [Value] static B3CastOutput ShapeCastHeightField([Const, Ref] B3HeightField heightField, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, float maxFraction, boolean canEncroach);
     [Value] static B3CastOutput ShapeCastCompound([Const, Ref] B3Compound compound, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, float maxFraction, boolean canEncroach);
-    static B3LocalManifold CollideSpheres(long capacity, [Const, Ref] B3Sphere sphereA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
-    static B3LocalManifold CollideCapsuleAndSphere(long capacity, [Const, Ref] B3Capsule capsuleA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
-    static B3LocalManifold CollideHullAndSphere(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
-    static B3LocalManifold CollideHullAndSphereWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SimplexCache cache); //[-NEW_OBJECT]
-    static B3LocalManifold CollideCapsules(long capacity, [Const, Ref] B3Capsule capsuleA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
-    static B3LocalManifold CollideHullAndCapsule(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
-    static B3LocalManifold CollideHullAndCapsuleWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SimplexCache cache); //[-NEW_OBJECT]
-    static B3LocalManifold CollideHulls(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Hull hullB, [Const, Ref] B3Transform transformBtoA); //[-NEW_OBJECT]
-    static B3LocalManifold CollideHullsWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Hull hullB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SATCache cache); //[-NEW_OBJECT]
-    static B3LocalManifold CollideTriangleAndSphere(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Sphere sphereB); //[-NEW_OBJECT]
-    static B3LocalManifold CollideTriangleAndCapsule(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Capsule capsuleB); //[-NEW_OBJECT]
-    static B3LocalManifold CollideTriangleAndCapsuleWithCache(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Capsule capsuleB, [Ref] B3SimplexCache cache); //[-NEW_OBJECT]
-    static B3LocalManifold CollideTriangleAndHull(long capacity, [Const, Ref] B3Vec3Array triangleA, long triangleFlags, [Const, Ref] B3Hull hullB, boolean enableSpeculative); //[-NEW_OBJECT]
-    static B3LocalManifold CollideTriangleAndHullWithCache(long capacity, [Const, Ref] B3Vec3Array triangleA, long triangleFlags, [Const, Ref] B3Hull hullB, [Ref] B3SATCache cache, boolean enableSpeculative); //[-NEW_OBJECT]
+    [Value] static B3LocalManifold CollideSpheres(long capacity, [Const, Ref] B3Sphere sphereA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA);
+    [Value] static B3LocalManifold CollideCapsuleAndSphere(long capacity, [Const, Ref] B3Capsule capsuleA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA);
+    [Value] static B3LocalManifold CollideHullAndSphere(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA);
+    [Value] static B3LocalManifold CollideHullAndSphereWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Sphere sphereB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SimplexCache cache);
+    [Value] static B3LocalManifold CollideCapsules(long capacity, [Const, Ref] B3Capsule capsuleA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA);
+    [Value] static B3LocalManifold CollideHullAndCapsule(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA);
+    [Value] static B3LocalManifold CollideHullAndCapsuleWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Capsule capsuleB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SimplexCache cache);
+    [Value] static B3LocalManifold CollideHulls(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Hull hullB, [Const, Ref] B3Transform transformBtoA);
+    [Value] static B3LocalManifold CollideHullsWithCache(long capacity, [Const, Ref] B3Hull hullA, [Const, Ref] B3Hull hullB, [Const, Ref] B3Transform transformBtoA, [Ref] B3SATCache cache);
+    [Value] static B3LocalManifold CollideTriangleAndSphere(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Sphere sphereB);
+    [Value] static B3LocalManifold CollideTriangleAndCapsule(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Capsule capsuleB);
+    [Value] static B3LocalManifold CollideTriangleAndCapsuleWithCache(long capacity, [Const, Ref] B3Vec3Array triangleA, [Const, Ref] B3Capsule capsuleB, [Ref] B3SimplexCache cache);
+    [Value] static B3LocalManifold CollideTriangleAndHull(long capacity, [Const, Ref] B3Vec3Array triangleA, long triangleFlags, [Const, Ref] B3Hull hullB, boolean enableSpeculative);
+    [Value] static B3LocalManifold CollideTriangleAndHullWithCache(long capacity, [Const, Ref] B3Vec3Array triangleA, long triangleFlags, [Const, Ref] B3Hull hullB, [Ref] B3SATCache cache, boolean enableSpeculative);
     [Value] static B3DistanceOutput ShapeDistance([Const, Ref] B3ShapeProxy proxyA, [Const, Ref] B3ShapeProxy proxyB, [Const, Ref] B3Transform transformBtoA, boolean useRadii);
     [Value] static B3DistanceOutput ShapeDistanceWithCache([Const, Ref] B3ShapeProxy proxyA, [Const, Ref] B3ShapeProxy proxyB, [Const, Ref] B3Transform transformBtoA, boolean useRadii, [Ref] B3SimplexCache cache, [Ref] B3SimplexArray simplexes);
     [Value] static B3CastOutput ShapeCast([Const, Ref] B3ShapeProxy proxyA, [Const, Ref] B3ShapeProxy proxyB, [Const, Ref] B3Transform transformBtoA, [Const, Ref] B3Vec3 translationB, float maxFraction, boolean canEncroach);
@@ -1459,7 +1459,7 @@ interface B3MeshQueryCallbackEm {
 };
 
 [JSImplementation="B3MeshQueryCallbackEm"]
-interface B3MeshQueryCallbackImplCustom : B3MeshQueryCallbackEm {
+interface B3MeshQueryCallbackImplCustom {
     void B3MeshQueryCallbackImplCustom();
     boolean ReportTriangle([Const, Ref] B3MeshTriangle triangle);
 };
@@ -1467,17 +1467,17 @@ interface B3MeshQueryCallbackImplCustom : B3MeshQueryCallbackEm {
 [Prefix="JBox3D::"]
 interface B3Mesh {
     void B3Mesh();
-    static B3Mesh CreateFromDef([Const, Ref] B3MeshDef def); //[-NEW_OBJECT]
-    static B3Mesh CreateFromDefWithDiagnostics([Const, Ref] B3MeshDef def, [Ref] B3IntArray degenerateTriangleIndices); //[-NEW_OBJECT]
-    static B3Mesh CreateFromObj([Const] DOMString objText, float scale, boolean zUp, boolean useMedianSplit, boolean identifyEdges, boolean weldVertices, float weldTolerance); //[-NEW_OBJECT]
-    static B3Mesh CreateBox([Const, Ref] B3Vec3 center, [Const, Ref] B3Vec3 extents, boolean identifyEdges); //[-NEW_OBJECT]
-    static B3Mesh CreateHollowBox([Const, Ref] B3Vec3 center, [Const, Ref] B3Vec3 extents); //[-NEW_OBJECT]
-    static B3Mesh CreatePlatform([Const, Ref] B3Vec3 center, float height, float topWidth, float bottomWidth); //[-NEW_OBJECT]
-    static B3Mesh CreateGrid(long xCount, long zCount, float cellWidth, long materialCount, boolean identifyEdges); //[-NEW_OBJECT]
-    static B3Mesh CreateWave(long xCount, long zCount, float cellWidth, float amplitude, float rowFrequency, float columnFrequency); //[-NEW_OBJECT]
-    static B3Mesh CreateTorus(long radialResolution, long tubularResolution, float radius, float thickness); //[-NEW_OBJECT]
+    [Value] static B3Mesh CreateFromDef([Const, Ref] B3MeshDef def);
+    [Value] static B3Mesh CreateFromDefWithDiagnostics([Const, Ref] B3MeshDef def, [Ref] B3IntArray degenerateTriangleIndices);
+    [Value] static B3Mesh CreateFromObj([Const] DOMString objText, float scale, boolean zUp, boolean useMedianSplit, boolean identifyEdges, boolean weldVertices, float weldTolerance);
+    [Value] static B3Mesh CreateBox([Const, Ref] B3Vec3 center, [Const, Ref] B3Vec3 extents, boolean identifyEdges);
+    [Value] static B3Mesh CreateHollowBox([Const, Ref] B3Vec3 center, [Const, Ref] B3Vec3 extents);
+    [Value] static B3Mesh CreatePlatform([Const, Ref] B3Vec3 center, float height, float topWidth, float bottomWidth);
+    [Value] static B3Mesh CreateGrid(long xCount, long zCount, float cellWidth, long materialCount, boolean identifyEdges);
+    [Value] static B3Mesh CreateWave(long xCount, long zCount, float cellWidth, float amplitude, float rowFrequency, float columnFrequency);
+    [Value] static B3Mesh CreateTorus(long radialResolution, long tubularResolution, float radius, float thickness);
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     long long GetVersion();
     long long GetHash();
     long GetByteCount();
@@ -1501,8 +1501,8 @@ interface B3Mesh {
     long GetTriangleFlags(long triangleIndex);
     [Value] B3Vec3 GetScale();
     long GetTreeHeight();
-    B3MeshQueryResult Query([Const, Ref] B3AABB bounds); //[-NEW_OBJECT]
-    void QueryWithCallback([Const, Ref] B3AABB bounds, B3MeshQueryCallbackEm callback);
+    [Value] B3MeshQueryResult Query([Const, Ref] B3AABB bounds);
+    void QueryWithCallback([Const, Ref] B3AABB bounds, /* @jparser Scoped */ B3MeshQueryCallbackEm callback);
 };
 
 [Prefix="JBox3D::"]
@@ -1528,12 +1528,12 @@ interface B3HeightFieldDef {
 [Prefix="JBox3D::"]
 interface B3HeightField {
     void B3HeightField();
-    static B3HeightField CreateFromDef([Const, Ref] B3HeightFieldDef def); //[-NEW_OBJECT]
-    static B3HeightField CreateGrid(long rowCount, long columnCount, [Const, Ref] B3Vec3 scale, boolean makeHoles); //[-NEW_OBJECT]
-    static B3HeightField CreateWave(long rowCount, long columnCount, [Const, Ref] B3Vec3 scale, float rowFrequency, float columnFrequency, boolean makeHoles); //[-NEW_OBJECT]
-    static B3HeightField Load([Const] DOMString fileName); //[-NEW_OBJECT]
+    [Value] static B3HeightField CreateFromDef([Const, Ref] B3HeightFieldDef def);
+    [Value] static B3HeightField CreateGrid(long rowCount, long columnCount, [Const, Ref] B3Vec3 scale, boolean makeHoles);
+    [Value] static B3HeightField CreateWave(long rowCount, long columnCount, [Const, Ref] B3Vec3 scale, float rowFrequency, float columnFrequency, boolean makeHoles);
+    [Value] static B3HeightField Load([Const] DOMString fileName); //[-RENAME=LoadHeightField]
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     long long GetVersion();
     long long GetHash();
     long GetByteCount();
@@ -1548,7 +1548,7 @@ interface B3HeightField {
     long GetCompressedHeight(long row, long column);
     long GetMaterialIndex(long row, long column);
     long GetTriangleFlags(long row, long column, long triangleIndex);
-    void QueryWithCallback([Const, Ref] B3AABB bounds, B3MeshQueryCallbackEm callback);
+    void QueryWithCallback([Const, Ref] B3AABB bounds, /* @jparser Scoped */ B3MeshQueryCallbackEm callback);
 };
 
 [Prefix="JBox3D::"]
@@ -1577,7 +1577,7 @@ interface B3CompoundQueryCallbackEm {
 };
 
 [JSImplementation="B3CompoundQueryCallbackEm"]
-interface B3CompoundQueryCallbackImplCustom : B3CompoundQueryCallbackEm {
+interface B3CompoundQueryCallbackImplCustom {
     void B3CompoundQueryCallbackImplCustom();
     boolean ReportChild(long childIndex);
 };
@@ -1585,10 +1585,10 @@ interface B3CompoundQueryCallbackImplCustom : B3CompoundQueryCallbackEm {
 [Prefix="JBox3D::"]
 interface B3Compound {
     void B3Compound();
-    static B3Compound CreateFromDef([Const, Ref] B3CompoundDef def); //[-NEW_OBJECT]
-    static B3Compound CreateFromBytes([Const, Ref] B3ByteArray bytes); //[-NEW_OBJECT]
+    [Value] static B3Compound CreateFromDef([Const, Ref] B3CompoundDef def);
+    [Value] static B3Compound CreateFromBytes([Const, Ref] B3ByteArray bytes);
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     long GetCapsuleCount();
     long GetHullCount();
     long GetMeshCount();
@@ -1596,17 +1596,17 @@ interface B3Compound {
     [Value] B3SurfaceMaterial GetMaterial(long index);
     [Value] B3Capsule GetCapsule(long index);
     long GetCapsuleMaterialIndex(long index);
-    B3Hull GetHull(long index); //[-NEW_OBJECT]
+    [Value] B3Hull GetHull(long index);
     [Value] B3Transform GetHullTransform(long index);
     long GetHullMaterialIndex(long index);
-    B3Mesh GetMesh(long index); //[-NEW_OBJECT]
+    [Value] B3Mesh GetMesh(long index);
     [Value] B3Transform GetMeshTransform(long index);
     [Value] B3Vec3 GetMeshScale(long index);
     long GetMeshMaterialIndex(long meshIndex, long sourceMaterialIndex);
     [Value] B3Sphere GetSphere(long index);
     long GetSphereMaterialIndex(long index);
-    void QueryWithCallback([Const, Ref] B3AABB bounds, B3CompoundQueryCallbackEm callback);
-    B3ByteArray ToBytes(); //[-NEW_OBJECT]
+    void QueryWithCallback([Const, Ref] B3AABB bounds, /* @jparser Scoped */ B3CompoundQueryCallbackEm callback);
+    [Value] B3ByteArray ToBytes();
 };
 
 [Prefix="JBox3D::"]
@@ -1615,10 +1615,10 @@ interface B3Body {
     void B3Body(long long bodyId);
     long long GetId();
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     long GetType();
     void SetType(long type);
-    void GetName([Ref] NativeString name);
+    [Const] DOMString GetName();
     void SetName([Const] DOMString name);
     [Value] B3Vec3 GetPosition();
     [Value] B3Quat GetRotation();
@@ -1688,21 +1688,21 @@ interface B3Body {
     long GetJointCount();
     long long GetJointId(long index);
     long GetContactCapacity();
-    B3ContactDataArray GetContactData(); //[-NEW_OBJECT]
+    [Value] B3ContactDataArray GetContactData();
     [Value] B3AABB ComputeAABB();
     [Value] B3Vec3 GetClosestPoint([Const, Ref] B3Vec3 target);
     float GetClosestPointDistance([Const, Ref] B3Vec3 target);
     [Value] B3RayResult CastShape([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, float maxFraction, boolean canEncroach, [Const, Ref] B3Transform bodyTransform);
     boolean OverlapShape([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3QueryFilter filter, [Const, Ref] B3Transform bodyTransform);
-    B3MoverCollision CollideMover([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3QueryFilter filter, [Const, Ref] B3Transform bodyTransform, long capacity); //[-NEW_OBJECT]
-    B3Shape CreateSphereShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Sphere sphere); //[-NEW_OBJECT]
-    B3Shape CreateCapsuleShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Capsule capsule); //[-NEW_OBJECT]
-    B3Shape CreateHullShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Hull hull); //[-NEW_OBJECT]
-    B3Shape CreateTransformedHullShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Hull hull, [Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 scale); //[-NEW_OBJECT]
-    B3Shape CreateMeshShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Mesh mesh, [Const, Ref] B3Vec3 scale); //[-NEW_OBJECT]
-    B3Shape CreateMeshShapeWithMaterials([Const, Ref] B3ShapeDef def, [Const, Ref] B3Mesh mesh, [Const, Ref] B3Vec3 scale, [Const, Ref] B3SurfaceMaterialArray materials); //[-NEW_OBJECT]
-    B3Shape CreateHeightFieldShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3HeightField heightField); //[-NEW_OBJECT]
-    B3Shape CreateBakedCompoundShape([Ref] B3ShapeDef def, [Const, Ref] B3Compound compound); //[-NEW_OBJECT]
+    [Value] B3MoverCollision CollideMover([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3QueryFilter filter, [Const, Ref] B3Transform bodyTransform, long capacity);
+    [Value] B3Shape CreateSphereShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Sphere sphere);
+    [Value] B3Shape CreateCapsuleShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Capsule capsule);
+    [Value] B3Shape CreateHullShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Hull hull);
+    [Value] B3Shape CreateTransformedHullShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Hull hull, [Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 scale);
+    [Value] B3Shape CreateMeshShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3Mesh mesh, [Const, Ref] B3Vec3 scale);
+    [Value] B3Shape CreateMeshShapeWithMaterials([Const, Ref] B3ShapeDef def, [Const, Ref] B3Mesh mesh, [Const, Ref] B3Vec3 scale, [Const, Ref] B3SurfaceMaterialArray materials);
+    [Value] B3Shape CreateHeightFieldShape([Const, Ref] B3ShapeDef def, [Const, Ref] B3HeightField heightField);
+    [Value] B3Shape CreateBakedCompoundShape([Ref] B3ShapeDef def, [Const, Ref] B3Compound compound);
 };
 
 [Prefix="JBox3D::"]
@@ -1922,7 +1922,7 @@ interface B3Shape {
     long long GetUserData();
     void SetUserData(long long userData);
     boolean IsSensor();
-    void GetName([Ref] NativeString name);
+    [Const] DOMString GetName();
     void SetName([Const] DOMString name);
     float GetDensity();
     void SetDensity(float density, boolean updateBodyMass);
@@ -1950,13 +1950,13 @@ interface B3Shape {
     void SetSphere([Const, Ref] B3Sphere sphere);
     [Value] B3Capsule GetCapsule();
     void SetCapsule([Const, Ref] B3Capsule capsule);
-    B3Hull GetHull(); //[-NEW_OBJECT]
+    [Value] B3Hull GetHull();
     void SetHull([Const, Ref] B3Hull hull);
-    B3Mesh GetMesh(); //[-NEW_OBJECT]
-    B3HeightField GetHeightField(); //[-NEW_OBJECT]
+    [Value] B3Mesh GetMesh();
+    [Value] B3HeightField GetHeightField();
     void SetMesh([Const, Ref] B3Mesh mesh, [Const, Ref] B3Vec3 scale);
     long GetContactCapacity();
-    B3ContactDataArray GetContactData(); //[-NEW_OBJECT]
+    [Value] B3ContactDataArray GetContactData();
     long GetSensorCapacity();
     long long GetSensorShapeId(long index);
     [Value] B3AABB GetAABB();
@@ -1970,7 +1970,7 @@ interface B3CustomFilterEm {
 };
 
 [JSImplementation="B3CustomFilterEm"]
-interface B3CustomFilterImplCustom : B3CustomFilterEm {
+interface B3CustomFilterImplCustom {
     void B3CustomFilterImplCustom();
     boolean Filter(long long shapeIdA, long long shapeIdB);
 };
@@ -1980,7 +1980,7 @@ interface B3PreSolveCallbackEm {
 };
 
 [JSImplementation="B3PreSolveCallbackEm"]
-interface B3PreSolveCallbackImplCustom : B3PreSolveCallbackEm {
+interface B3PreSolveCallbackImplCustom {
     void B3PreSolveCallbackImplCustom();
     boolean PreSolve(long long shapeIdA, long long shapeIdB, [Const, Ref] B3Vec3 point, [Const, Ref] B3Vec3 normal);
 };
@@ -1990,7 +1990,7 @@ interface B3FrictionCallbackEm {
 };
 
 [JSImplementation="B3FrictionCallbackEm"]
-interface B3FrictionCallbackImplCustom : B3FrictionCallbackEm {
+interface B3FrictionCallbackImplCustom {
     void B3FrictionCallbackImplCustom();
     float MixFriction(float frictionA, long long userMaterialIdA, float frictionB, long long userMaterialIdB);
 };
@@ -2000,7 +2000,7 @@ interface B3RestitutionCallbackEm {
 };
 
 [JSImplementation="B3RestitutionCallbackEm"]
-interface B3RestitutionCallbackImplCustom : B3RestitutionCallbackEm {
+interface B3RestitutionCallbackImplCustom {
     void B3RestitutionCallbackImplCustom();
     float MixRestitution(float restitutionA, long long userMaterialIdA, float restitutionB, long long userMaterialIdB);
 };
@@ -2022,7 +2022,7 @@ interface B3CastResultCallbackEm {
 };
 
 [JSImplementation="B3CastResultCallbackEm"]
-interface B3CastResultCallbackImplCustom : B3CastResultCallbackEm {
+interface B3CastResultCallbackImplCustom {
     void B3CastResultCallbackImplCustom();
     float ReportHit([Const, Ref] B3CastResult result);
 };
@@ -2032,7 +2032,7 @@ interface B3OverlapResultCallbackEm {
 };
 
 [JSImplementation="B3OverlapResultCallbackEm"]
-interface B3OverlapResultCallbackImplCustom : B3OverlapResultCallbackEm {
+interface B3OverlapResultCallbackImplCustom {
     void B3OverlapResultCallbackImplCustom();
     boolean ReportShape(long long shapeId);
 };
@@ -2042,7 +2042,7 @@ interface B3MoverFilterCallbackEm {
 };
 
 [JSImplementation="B3MoverFilterCallbackEm"]
-interface B3MoverFilterCallbackImplCustom : B3MoverFilterCallbackEm {
+interface B3MoverFilterCallbackImplCustom {
     void B3MoverFilterCallbackImplCustom();
     boolean Filter(long long shapeId);
 };
@@ -2052,7 +2052,7 @@ interface B3PlaneResultCallbackEm {
 };
 
 [JSImplementation="B3PlaneResultCallbackEm"]
-interface B3PlaneResultCallbackImplCustom : B3PlaneResultCallbackEm {
+interface B3PlaneResultCallbackImplCustom {
     void B3PlaneResultCallbackImplCustom();
     boolean ReportPlanes(long long shapeId, [Const, Ref] B3MoverCollision collision);
 };
@@ -2062,7 +2062,7 @@ interface B3AllocatorEm {
 };
 
 [JSImplementation="B3AllocatorEm"]
-interface B3AllocatorImplCustom : B3AllocatorEm {
+interface B3AllocatorImplCustom {
     void B3AllocatorImplCustom();
     long long Allocate(long size, long alignment);
     void Free(long long address);
@@ -2073,7 +2073,7 @@ interface B3AssertCallbackEm {
 };
 
 [JSImplementation="B3AssertCallbackEm"]
-interface B3AssertCallbackImplCustom : B3AssertCallbackEm {
+interface B3AssertCallbackImplCustom {
     void B3AssertCallbackImplCustom();
     boolean Assert([Const] DOMString condition, [Const] DOMString fileName, long lineNumber);
 };
@@ -2083,7 +2083,7 @@ interface B3LogCallbackEm {
 };
 
 [JSImplementation="B3LogCallbackEm"]
-interface B3LogCallbackImplCustom : B3LogCallbackEm {
+interface B3LogCallbackImplCustom {
     void B3LogCallbackImplCustom();
     void Log([Const] DOMString message);
 };
@@ -2094,7 +2094,7 @@ interface B3World {
     void B3World([Const, Ref] B3WorldDef def);
     long long GetId();
     boolean IsValid();
-    void Destroy();
+    void Destroy(); //[-RENAME=DestroyHandle]
     void Step(float timeStep, long subStepCount);
     [Value] B3AABB GetBounds();
     [Value] B3Vec3 GetGravity();
@@ -2142,39 +2142,45 @@ interface B3World {
     void AddDebugBox([Const, Ref] B3Vec3 extents, [Const, Ref] B3Transform transform, long color);
     void AddDebugHull([Const, Ref] B3Hull hull, [Const, Ref] B3Transform transform, [Const, Ref] B3Vec3 scale, long color);
     void AddDebugTriangle([Const, Ref] B3Vec3 p1, [Const, Ref] B3Vec3 p2, [Const, Ref] B3Vec3 p3, long color);
-    B3Body CreateBody([Const, Ref] B3BodyDef def); //[-NEW_OBJECT]
-    B3Joint CreateDistanceJoint([Const, Ref] B3DistanceJointDef def); //[-NEW_OBJECT]
-    B3Joint CreateMotorJoint([Const, Ref] B3MotorJointDef def); //[-NEW_OBJECT]
-    B3Joint CreateParallelJoint([Const, Ref] B3ParallelJointDef def); //[-NEW_OBJECT]
-    B3Joint CreatePrismaticJoint([Const, Ref] B3PrismaticJointDef def); //[-NEW_OBJECT]
-    B3Joint CreateSphericalJoint([Const, Ref] B3SphericalJointDef def); //[-NEW_OBJECT]
-    B3Joint CreateRevoluteJoint([Const, Ref] B3RevoluteJointDef def); //[-NEW_OBJECT]
-    B3Joint CreateWeldJoint([Const, Ref] B3WeldJointDef def); //[-NEW_OBJECT]
-    B3Joint CreateFilterJoint([Const, Ref] B3FilterJointDef def); //[-NEW_OBJECT]
-    B3Joint CreateWheelJoint([Const, Ref] B3WheelJointDef def); //[-NEW_OBJECT]
-    B3BodyEvents GetBodyEvents(); //[-NEW_OBJECT]
-    B3JointEvents GetJointEvents(); //[-NEW_OBJECT]
-    B3SensorEvents GetSensorEvents(); //[-NEW_OBJECT]
-    B3ContactEvents GetContactEvents(); //[-NEW_OBJECT]
+    [Value] B3Body CreateBody([Const, Ref] B3BodyDef def);
+    [Value] B3Joint CreateDistanceJoint([Const, Ref] B3DistanceJointDef def);
+    [Value] B3Joint CreateMotorJoint([Const, Ref] B3MotorJointDef def);
+    [Value] B3Joint CreateParallelJoint([Const, Ref] B3ParallelJointDef def);
+    [Value] B3Joint CreatePrismaticJoint([Const, Ref] B3PrismaticJointDef def);
+    [Value] B3Joint CreateSphericalJoint([Const, Ref] B3SphericalJointDef def);
+    [Value] B3Joint CreateRevoluteJoint([Const, Ref] B3RevoluteJointDef def);
+    [Value] B3Joint CreateWeldJoint([Const, Ref] B3WeldJointDef def);
+    [Value] B3Joint CreateFilterJoint([Const, Ref] B3FilterJointDef def);
+    [Value] B3Joint CreateWheelJoint([Const, Ref] B3WheelJointDef def);
+    [Value] B3BodyEvents GetBodyEvents();
+    [Value] B3JointEvents GetJointEvents();
+    [Value] B3SensorEvents GetSensorEvents();
+    [Value] B3ContactEvents GetContactEvents();
     [Value] B3RayResult CastRayClosest([Const, Ref] B3Vec3 origin, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter);
-    [Value] B3TreeStats CastRay([Const, Ref] B3Vec3 origin, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, B3CastResultCallbackEm callback);
-    [Value] B3TreeStats OverlapAABB([Const, Ref] B3AABB bounds, [Const, Ref] B3QueryFilter filter, B3OverlapResultCallbackEm callback);
+    [Value] B3TreeStats CastRay([Const, Ref] B3Vec3 origin, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, /* @jparser Scoped */ B3CastResultCallbackEm callback);
+    [Value] B3TreeStats OverlapAABB([Const, Ref] B3AABB bounds, [Const, Ref] B3QueryFilter filter, /* @jparser Scoped */ B3OverlapResultCallbackEm callback);
     long CountOverlapsAABB([Const, Ref] B3AABB bounds, [Const, Ref] B3QueryFilter filter);
     [Value] B3RayResult CastSphereClosest([Const, Ref] B3Vec3 origin, float radius, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter);
     [Value] B3RayResult CastShapeClosest([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, boolean initialOverlap);
-    [Value] B3TreeStats CastShape([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, B3CastResultCallbackEm callback);
-    [Value] B3TreeStats CastSphere([Const, Ref] B3Vec3 origin, float radius, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, B3CastResultCallbackEm callback);
+    [Value] B3TreeStats CastShape([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, /* @jparser Scoped */ B3CastResultCallbackEm callback);
+    [Value] B3TreeStats CastSphere([Const, Ref] B3Vec3 origin, float radius, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, /* @jparser Scoped */ B3CastResultCallbackEm callback);
     boolean OverlapShape([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3QueryFilter filter);
-    [Value] B3TreeStats OverlapShapeWithCallback([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3QueryFilter filter, B3OverlapResultCallbackEm callback);
-    B3MoverCollision CollideMover([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3QueryFilter filter, long capacity); //[-NEW_OBJECT]
-    void CollideMoverWithCallback([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3QueryFilter filter, B3PlaneResultCallbackEm callback);
+    [Value] B3TreeStats OverlapShapeWithCallback([Const, Ref] B3Vec3 origin, [Const, Ref] B3ShapeProxy proxy, [Const, Ref] B3QueryFilter filter, /* @jparser Scoped */ B3OverlapResultCallbackEm callback);
+    [Value] B3MoverCollision CollideMover([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3QueryFilter filter, long capacity);
+    void CollideMoverWithCallback([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3QueryFilter filter, /* @jparser Scoped */ B3PlaneResultCallbackEm callback);
     float CastMover([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter);
-    float CastMoverWithFilter([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, B3MoverFilterCallbackEm callback);
+    float CastMoverWithFilter([Const, Ref] B3Vec3 origin, [Const, Ref] B3Capsule mover, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter, /* @jparser Scoped */ B3MoverFilterCallbackEm callback);
     float CastSphereClosestFraction([Const, Ref] B3Vec3 origin, float radius, [Const, Ref] B3Vec3 translation, [Const, Ref] B3QueryFilter filter);
 };
 
 [Prefix="JBox3D::"]
+interface B3DrawListener {
+};
+
+[Prefix="JBox3D::"]
 interface B3DebugDrawEm {
+    void B3DebugDrawEm();
+    void SetListener(B3DrawListener listener);
     void DrawWorld(B3World world, long long maskBits);
     void SetDrawingBounds([Const, Ref] B3AABB bounds);
     [Value] B3AABB GetDrawingBounds();
@@ -2212,8 +2218,8 @@ interface B3DebugDrawEm {
     long GetTotalCompoundChildCount();
 };
 
-[JSImplementation="B3DebugDrawEm"]
-interface B3DebugDrawImplCustom : B3DebugDrawEm {
+[JSImplementation="B3DrawListener"]
+interface B3DebugDrawImplCustom {
     void B3DebugDrawImplCustom();
     void DrawShape(B3DebugShape shape, [Const, Ref] B3Transform transform, long color);
     void DrawSegment([Const, Ref] B3Vec3 p1, [Const, Ref] B3Vec3 p2, long color);
@@ -2267,7 +2273,7 @@ interface B3Constants {
     static long NullIndex();
     static long HashInitialValue();
     static long long DefaultCategoryBits();
-    static long long DefaultMaskBits();
+    static long long DefaultMaskBits(); //[-RENAME=ConstantDefaultMaskBits]
     static long long DynamicTreeVersion();
     static long long HullVersion();
     static long long MeshVersion();
@@ -2301,16 +2307,16 @@ interface B3Enums {
     static long RecQueryCastRayClosest();
     static long RecQueryCastMover();
     static long RecQueryCollideMover();
-    static long StaticBody();
-    static long KinematicBody();
-    static long DynamicBody();
+    static long StaticBody(); //[-RENAME=EnumStaticBody]
+    static long KinematicBody(); //[-RENAME=EnumKinematicBody]
+    static long DynamicBody(); //[-RENAME=EnumDynamicBody]
     static long BodyTypeCount();
-    static long CapsuleShape();
-    static long CompoundShape();
-    static long HeightShape();
-    static long HullShape();
-    static long MeshShape();
-    static long SphereShape();
+    static long CapsuleShape(); //[-RENAME=EnumCapsuleShape]
+    static long CompoundShape(); //[-RENAME=EnumCompoundShape]
+    static long HeightShape(); //[-RENAME=EnumHeightShape]
+    static long HullShape(); //[-RENAME=EnumHullShape]
+    static long MeshShape(); //[-RENAME=EnumMeshShape]
+    static long SphereShape(); //[-RENAME=EnumSphereShape]
     static long ShapeTypeCount();
     static long ParallelJoint();
     static long DistanceJoint();
@@ -2513,6 +2519,7 @@ interface B3Enums {
 
 [Prefix="JBox3D::"]
 interface B3 {
+    void B3();
     static boolean IsDoublePrecision();
     static long MinInt(long a, long b);
     static long MaxInt(long a, long b);
@@ -2651,9 +2658,9 @@ interface B3 {
     static float GetMilliseconds(long long ticks);
     static long long Hash(long long hash, [Const, Ref] B3ByteArray data);
     static long InternalAssert([Const] DOMString condition, [Const] DOMString fileName, long lineNumber);
-    static void SetAllocatorCallback(B3AllocatorEm callback);
-    static void SetAssertCallback(B3AssertCallbackEm callback);
-    static void SetLogCallback(B3LogCallbackEm callback);
+    void SetAllocatorCallback(B3AllocatorEm callback);
+    void SetAssertCallback(B3AssertCallbackEm callback);
+    void SetLogCallback(B3LogCallbackEm callback);
     static long long AllocateMemory(long size, long alignment);
     static void FreeMemory(long long address);
     static void Yield();

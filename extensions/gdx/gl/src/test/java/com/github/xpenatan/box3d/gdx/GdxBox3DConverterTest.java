@@ -1,5 +1,7 @@
 package com.github.xpenatan.box3d.gdx;
 
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Quaternion;
 import com.badlogic.gdx.math.Vector3;
@@ -7,8 +9,7 @@ import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3Transform;
 import com.github.xpenatan.box3d.B3Vec3;
 import com.github.xpenatan.box3d.JBox3DLoader;
-import com.github.xpenatan.jParser.api.NativeObject;
-import com.github.xpenatan.jParser.loader.JParserLibraryLoaderListener;
+import com.github.xpenatan.jparser.api.NativeObject;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -26,7 +27,7 @@ public class GdxBox3DConverterTest {
     public static void loadBox3D() throws Exception {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> error = new AtomicReference<Throwable>();
-        JBox3DLoader.init(new JParserLibraryLoaderListener() {
+        JBox3DLoader.init(new JBox3DLoader.OnLoad() {
             @Override
             public void onLoad(boolean isSuccess, Throwable throwable) {
                 if(!isSuccess) {
@@ -43,9 +44,9 @@ public class GdxBox3DConverterTest {
 
     @Test
     public void convertsVectorsBothWaysIntoReusableOutputs() {
-        B3Vec3 box3dSource = new B3Vec3(1.25f, -2.5f, 3.75f);
+        B3Vec3 box3dSource = box3d().createB3Vec3(1.25f, -2.5f, 3.75f);
         Vector3 gdxOut = new Vector3();
-        B3Vec3 box3dOut = new B3Vec3();
+        B3Vec3 box3dOut = box3d().createB3Vec3();
 
         try {
             assertSame(gdxOut, GdxBox3DConverter.toGdx(box3dSource, gdxOut));
@@ -60,9 +61,9 @@ public class GdxBox3DConverterTest {
 
     @Test
     public void convertsQuaternionsBothWaysIntoReusableOutputs() {
-        B3Quat box3dSource = new B3Quat(0.1f, 0.2f, 0.3f, 0.9f);
+        B3Quat box3dSource = box3d().createB3Quat(0.1f, 0.2f, 0.3f, 0.9f);
         Quaternion gdxOut = new Quaternion();
-        B3Quat box3dOut = new B3Quat();
+        B3Quat box3dOut = box3d().createB3Quat();
 
         try {
             assertSame(gdxOut, GdxBox3DConverter.toGdx(box3dSource, gdxOut));
@@ -79,11 +80,11 @@ public class GdxBox3DConverterTest {
     @Test
     public void convertsRigidTransformsWithoutAllocatingOutputs() {
         float halfSqrt = (float)Math.sqrt(0.5);
-        B3Vec3 sourcePosition = new B3Vec3(2.0f, 3.0f, 4.0f);
-        B3Quat sourceRotation = new B3Quat(0.0f, 0.0f, halfSqrt, halfSqrt);
-        B3Transform box3dSource = new B3Transform(sourcePosition, sourceRotation);
+        B3Vec3 sourcePosition = box3d().createB3Vec3(2.0f, 3.0f, 4.0f);
+        B3Quat sourceRotation = box3d().createB3Quat(0.0f, 0.0f, halfSqrt, halfSqrt);
+        B3Transform box3dSource = box3d().createB3Transform(sourcePosition, sourceRotation);
         Matrix4 gdxOut = new Matrix4();
-        B3Transform box3dOut = new B3Transform();
+        B3Transform box3dOut = box3d().createB3Transform();
 
         try {
             assertSame(gdxOut, GdxBox3DConverter.toGdx(box3dSource, gdxOut));
@@ -129,10 +130,6 @@ public class GdxBox3DConverterTest {
     }
 
     private static void dispose(NativeObject... objects) {
-        for(NativeObject object : objects) {
-            if(object != null && object.native_hasOwnership() && !object.isDisposed()) {
-                object.dispose();
-            }
-        }
+        com.github.xpenatan.jparser.api.Box3DDisposer.disposeOwned(objects);
     }
 }

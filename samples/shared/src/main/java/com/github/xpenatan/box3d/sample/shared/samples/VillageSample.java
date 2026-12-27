@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Capsule;
@@ -45,12 +46,12 @@ final class VillageSample extends AbstractBox3DSample {
         int meshGridCount = GRID_COUNT / 4;
         int meshCount = meshGridCount * meshGridCount;
 
-        B3CompoundDef compoundDef = new B3CompoundDef(capsuleCapacity, hullCount, meshCount, sphereCapacity);
-        B3SurfaceMaterial material = new B3SurfaceMaterial();
-        B3Hull terrainCell = B3Hull.CreateBox(CELL_HALF_WIDTH, 0.5f * CELL_HALF_WIDTH, CELL_HALF_WIDTH);
-        B3Quat identityRotation = new B3Quat();
-        B3Vec3 origin = new B3Vec3(0.0f, 0.0f, 0.0f);
-        B3Transform transform = new B3Transform(origin, identityRotation);
+        B3CompoundDef compoundDef = box3d().createB3CompoundDef(capsuleCapacity, hullCount, meshCount, sphereCapacity);
+        B3SurfaceMaterial material = box3d().createB3SurfaceMaterial();
+        B3Hull terrainCell = box3d().CreateBox(CELL_HALF_WIDTH, 0.5f * CELL_HALF_WIDTH, CELL_HALF_WIDTH);
+        B3Quat identityRotation = box3d().createB3Quat();
+        B3Vec3 origin = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        B3Transform transform = box3d().createB3Transform(origin, identityRotation);
 
         int capsuleIndex = 0;
         int sphereIndex = 0;
@@ -59,7 +60,7 @@ final class VillageSample extends AbstractBox3DSample {
             for(int j = 0; j < GRID_COUNT; j++) {
                 float z = (2.0f * j - GRID_COUNT) * CELL_HALF_WIDTH;
                 float y = randomFloatRange(-0.25f, 0.125f) * CELL_HALF_WIDTH;
-                B3Vec3 position = new B3Vec3(x, y, z);
+                B3Vec3 position = box3d().createB3Vec3(x, y, z);
                 transform.SetP(position);
 
                 if((i & 1) != 0 && (j & 1) != 0) {
@@ -69,13 +70,13 @@ final class VillageSample extends AbstractBox3DSample {
                             x + CELL_HALF_WIDTH, y + 2.0f * CELL_HALF_WIDTH, z + CELL_HALF_WIDTH);
                     float radius = randomFloatRange(0.1f, 0.5f);
                     if(capsuleIndex < sphereIndex) {
-                        B3Capsule capsule = new B3Capsule(point1, point2, radius);
+                        B3Capsule capsule = box3d().createB3Capsule(point1, point2, radius);
                         compoundDef.AddCapsule(capsule, material);
                         capsuleIndex++;
                         dispose(capsule);
                     }
                     else {
-                        B3Sphere sphere = new B3Sphere(point1, radius);
+                        B3Sphere sphere = box3d().createB3Sphere(point1, radius);
                         compoundDef.AddSphere(sphere, material);
                         sphereIndex++;
                         dispose(sphere);
@@ -96,7 +97,7 @@ final class VillageSample extends AbstractBox3DSample {
             float x = (2.0f * i - meshGridCount) * buildingSpacing + 0.5f * buildingSpacing;
             for(int j = 0; j < meshGridCount; j++) {
                 float z = (2.0f * j - meshGridCount) * buildingSpacing + 0.5f * buildingSpacing;
-                B3Vec3 position = new B3Vec3(x, 0.5f * CELL_HALF_WIDTH, z);
+                B3Vec3 position = box3d().createB3Vec3(x, 0.5f * CELL_HALF_WIDTH, z);
                 B3Quat rotation = rotationY(randomFloatRange(-(float)Math.PI, (float)Math.PI));
                 transform.SetP(position);
                 transform.SetQ(rotation);
@@ -110,30 +111,30 @@ final class VillageSample extends AbstractBox3DSample {
                 if((meshIndex & 3) != 0) {
                     scaleZ = -scaleZ;
                 }
-                B3Vec3 scale = new B3Vec3(scaleX, scaleY, scaleZ);
+                B3Vec3 scale = box3d().createB3Vec3(scaleX, scaleY, scaleZ);
                 compoundDef.AddMesh(buildingMesh, transform, scale, meshMaterials);
                 meshIndex++;
                 dispose(scale, rotation, position);
             }
         }
 
-        compound = B3Compound.CreateFromDef(compoundDef);
+        compound = box3d().CreateFromDef(compoundDef);
         B3Quat groundRotation = rotationY(-1.15f * (float)Math.PI);
-        B3BodyDef bodyDef = bodyDef(B3.StaticBody(), -1.0f, -0.5f, 2.0f, groundRotation);
+        B3BodyDef bodyDef = bodyDef(box3d().StaticBody(), -1.0f, -0.5f, 2.0f, groundRotation);
         B3Body ground = world().CreateBody(bodyDef);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         dispose(ground.CreateBakedCompoundShape(shapeDef, compound));
 
         dispose(shapeDef, bodyDef, groundRotation, meshMaterials, buildingMesh, transform, origin, identityRotation,
                 terrainCell, material, compoundDef);
 
         float worldWidth = 2.0f * GRID_COUNT * CELL_HALF_WIDTH;
-        rayOrigin = new B3Vec3(-0.45f * worldWidth, 20.0f, -0.45f * worldWidth);
-        proxyPoints = new B3Vec3Array(1);
-        B3Vec3 proxyPoint = new B3Vec3(0.0f, 0.0f, 0.0f);
+        rayOrigin = box3d().createB3Vec3(-0.45f * worldWidth, 20.0f, -0.45f * worldWidth);
+        proxyPoints = box3d().createB3Vec3Array(1);
+        B3Vec3 proxyPoint = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
         proxyPoints.SetValue(0, proxyPoint);
-        shapeCastProxy = new B3ShapeProxy(proxyPoints, 1, 0.25f);
-        overlapProxy = new B3ShapeProxy(proxyPoints, 1, 0.3f);
+        shapeCastProxy = box3d().createB3ShapeProxy(proxyPoints, 1, 0.25f);
+        overlapProxy = box3d().createB3ShapeProxy(proxyPoints, 1, 0.3f);
         dispose(proxyPoint);
     }
 
@@ -143,8 +144,8 @@ final class VillageSample extends AbstractBox3DSample {
         mover.step(deltaSeconds, 0L, true, playerInput, thirdPerson);
         addDebugAxes(0.0f, 0.01f, 0.0f, 4.0f);
 
-        B3Vec3 translation = new B3Vec3(10.0f, -40.0f, -5.0f);
-        B3QueryFilter filter = new B3QueryFilter();
+        B3Vec3 translation = box3d().createB3Vec3(10.0f, -40.0f, -5.0f);
+        B3QueryFilter filter = box3d().createB3QueryFilter();
 
         B3Vec3 rayEnd = offset(rayOrigin, translation);
         world().AddDebugSegment(rayOrigin, rayEnd, 0xF0F8FF);
@@ -152,25 +153,25 @@ final class VillageSample extends AbstractBox3DSample {
         if(rayResult.GetHit()) {
             B3Vec3 point = rayResult.GetPoint();
             B3Vec3 normal = rayResult.GetNormal();
-            B3Vec3 normalEnd = new B3Vec3(point.GetX() + 0.5f * normal.GetX(),
+            B3Vec3 normalEnd = box3d().createB3Vec3(point.GetX() + 0.5f * normal.GetX(),
                     point.GetY() + 0.5f * normal.GetY(), point.GetZ() + 0.5f * normal.GetZ());
             world().AddDebugSegment(point, normalEnd, 0xFFFF00);
             world().AddDebugPoint(point, 8.0f, 0xF08080);
             dispose(normalEnd, normal, point);
         }
 
-        B3Vec3 shapeOrigin = new B3Vec3(rayOrigin.GetX() - 1.0f, rayOrigin.GetY(), rayOrigin.GetZ() - 1.0f);
+        B3Vec3 shapeOrigin = box3d().createB3Vec3(rayOrigin.GetX() - 1.0f, rayOrigin.GetY(), rayOrigin.GetZ() - 1.0f);
         B3Vec3 shapeEnd = offset(shapeOrigin, translation);
         world().AddDebugSegment(shapeOrigin, shapeEnd, 0xF0F8FF);
         B3RayResult shapeResult = world().CastShapeClosest(shapeOrigin, shapeCastProxy, translation, filter, true);
         if(shapeResult.GetHit()) {
-            B3Vec3 position = new B3Vec3(
+            B3Vec3 position = box3d().createB3Vec3(
                     shapeOrigin.GetX() + shapeResult.GetFraction() * translation.GetX(),
                     shapeOrigin.GetY() + shapeResult.GetFraction() * translation.GetY(),
                     shapeOrigin.GetZ() + shapeResult.GetFraction() * translation.GetZ());
             B3Vec3 point = shapeResult.GetPoint();
             B3Vec3 normal = shapeResult.GetNormal();
-            B3Vec3 normalEnd = new B3Vec3(point.GetX() + 0.5f * normal.GetX(),
+            B3Vec3 normalEnd = box3d().createB3Vec3(point.GetX() + 0.5f * normal.GetX(),
                     point.GetY() + 0.5f * normal.GetY(), point.GetZ() + 0.5f * normal.GetZ());
             world().AddDebugSegment(point, normalEnd, 0xFFFF00);
             world().AddDebugPoint(point, 8.0f, 0xF08080);
@@ -178,7 +179,7 @@ final class VillageSample extends AbstractBox3DSample {
             dispose(normalEnd, normal, point, position);
         }
 
-        B3Vec3 overlapOrigin = new B3Vec3(rayOrigin.GetX() - 1.0f, 2.0f, rayOrigin.GetZ() - 1.0f);
+        B3Vec3 overlapOrigin = box3d().createB3Vec3(rayOrigin.GetX() - 1.0f, 2.0f, rayOrigin.GetZ() - 1.0f);
         boolean overlap = world().OverlapShape(overlapOrigin, overlapProxy, filter);
         world().AddDebugSphere(overlapOrigin, 0.3f, overlap ? 0x8B008B : 0x8FBC8F, 1.0f);
 
@@ -224,7 +225,7 @@ final class VillageSample extends AbstractBox3DSample {
 
     private B3Mesh createBuildingMesh() {
         String obj = SampleAssets.readUtf8("data/meshes/building.obj");
-        B3Mesh mesh = B3Mesh.CreateFromObj(obj, 1.0f, false, false, true, true, 0.002f);
+        B3Mesh mesh = box3d().CreateFromObj(obj, 1.0f, false, false, true, true, 0.002f);
         if(!mesh.IsValid()) {
             dispose(mesh);
             throw new IllegalStateException("Box3D could not create data/meshes/building.obj");
@@ -233,9 +234,9 @@ final class VillageSample extends AbstractBox3DSample {
     }
 
     private B3SurfaceMaterialArray createMeshMaterials(int materialCount) {
-        B3SurfaceMaterialArray materials = new B3SurfaceMaterialArray(materialCount);
+        B3SurfaceMaterialArray materials = box3d().createB3SurfaceMaterialArray(materialCount);
         for(int i = 0; i < materialCount; i++) {
-            B3SurfaceMaterial material = new B3SurfaceMaterial();
+            B3SurfaceMaterial material = box3d().createB3SurfaceMaterial();
             if(i == 0) {
                 material.SetFriction(0.0f);
             }
@@ -250,7 +251,7 @@ final class VillageSample extends AbstractBox3DSample {
     }
 
     private B3Vec3 randomVec3(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-        return new B3Vec3(randomFloatRange(minX, maxX), randomFloatRange(minY, maxY), randomFloatRange(minZ, maxZ));
+        return box3d().createB3Vec3(randomFloatRange(minX, maxX), randomFloatRange(minY, maxY), randomFloatRange(minZ, maxZ));
     }
 
     private float randomFloatRange(float minimum, float maximum) {
@@ -264,7 +265,7 @@ final class VillageSample extends AbstractBox3DSample {
     }
 
     private static B3Vec3 offset(B3Vec3 origin, B3Vec3 translation) {
-        return new B3Vec3(origin.GetX() + translation.GetX(), origin.GetY() + translation.GetY(),
+        return box3d().createB3Vec3(origin.GetX() + translation.GetX(), origin.GetY() + translation.GetY(),
                 origin.GetZ() + translation.GetZ());
     }
 }

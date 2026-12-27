@@ -1,15 +1,10 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
-import com.github.xpenatan.box3d.B3FilterJointDef;
-import com.github.xpenatan.box3d.B3Hull;
-import com.github.xpenatan.box3d.B3Joint;
-import com.github.xpenatan.box3d.B3Quat;
-import com.github.xpenatan.box3d.B3RevoluteJointDef;
 import com.github.xpenatan.box3d.B3Shape;
-import com.github.xpenatan.box3d.B3ShapeDef;
 import com.github.xpenatan.box3d.B3SphericalJointDef;
 import com.github.xpenatan.box3d.B3Vec3;
 
@@ -25,15 +20,15 @@ final class WindSample extends AbstractBox3DSample {
     WindSample() {
         addGroundBox(20.0f);
 
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        B3SphericalJointDef jointDef = new B3SphericalJointDef();
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        B3SphericalJointDef jointDef = box3d().createB3SphericalJointDef();
         jointDef.SetBodyIdA(ground.GetId());
         setLocalPositionA(jointDef, 0.0f, 2.0f, 0.0f);
         jointDef.SetDrawScale(0.1f);
 
         float radius = 0.1f;
         for(int i = 0; i < COUNT; i++) {
-            B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), (2.0f * i + 1.0f) * radius, 2.0f, 0.0f, null);
+            B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), (2.0f * i + 1.0f) * radius, 2.0f, 0.0f, null);
             bodyDef.SetGravityScale(0.5f);
             bodyDef.SetEnableSleep(false);
             B3Body body = world().CreateBody(bodyDef);
@@ -59,7 +54,7 @@ final class WindSample extends AbstractBox3DSample {
         float windX = 6.0f * (1.0f + noiseX);
         float windY = 6.0f * noiseY;
         float windZ = 6.0f * noiseZ;
-        B3Vec3 wind = new B3Vec3(windX, windY, windZ);
+        B3Vec3 wind = box3d().createB3Vec3(windX, windY, windZ);
         for(B3Shape shape : shapes) {
             shape.ApplyWind(wind, 1.0f, 0.75f, 10.0f, true);
         }
@@ -71,13 +66,13 @@ final class WindSample extends AbstractBox3DSample {
     }
 
     private void setLocalPositionA(B3SphericalJointDef jointDef, float x, float y, float z) {
-        B3Vec3 position = new B3Vec3(x, y, z);
+        B3Vec3 position = box3d().createB3Vec3(x, y, z);
         jointDef.SetLocalPositionA(position);
         dispose(position);
     }
 
     private void setLocalPositionB(B3SphericalJointDef jointDef, float x, float y, float z) {
-        B3Vec3 position = new B3Vec3(x, y, z);
+        B3Vec3 position = box3d().createB3Vec3(x, y, z);
         jointDef.SetLocalPositionB(position);
         dispose(position);
     }

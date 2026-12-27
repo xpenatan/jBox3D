@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3Collision;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3DistanceOutput;
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3Quat;
@@ -19,20 +20,20 @@ final class ShapeDistanceSample extends AbstractBox3DSample {
     private final B3Transform transformB;
 
     ShapeDistanceSample() {
-        triangle[0] = new B3Vec3(-1.5f, 0.0f, 0.0f);
-        triangle[1] = new B3Vec3(1.5f, 0.0f, 0.0f);
-        triangle[2] = new B3Vec3(0.0f, 0.0f, 2.0f);
-        B3Vec3Array points = new B3Vec3Array(3);
+        triangle[0] = box3d().createB3Vec3(-1.5f, 0.0f, 0.0f);
+        triangle[1] = box3d().createB3Vec3(1.5f, 0.0f, 0.0f);
+        triangle[2] = box3d().createB3Vec3(0.0f, 0.0f, 2.0f);
+        B3Vec3Array points = box3d().createB3Vec3Array(3);
         points.SetValue(0, triangle[0]);
         points.SetValue(1, triangle[1]);
         points.SetValue(2, triangle[2]);
-        proxyA = new B3ShapeProxy(points, 3, 0.0f);
-        box = B3Hull.CreateBox(0.125f, 0.25f, 0.5f);
-        proxyB = new B3ShapeProxy(box, 0.0f);
-        transformA = new B3Transform();
-        B3Vec3 positionB = new B3Vec3(0.0f, 1.0f, 0.0f);
-        B3Quat identity = new B3Quat();
-        transformB = new B3Transform(positionB, identity);
+        proxyA = box3d().createB3ShapeProxy(points, 3, 0.0f);
+        box = box3d().CreateBox(0.125f, 0.25f, 0.5f);
+        proxyB = box3d().createB3ShapeProxy(box, 0.0f);
+        transformA = box3d().createB3Transform();
+        B3Vec3 positionB = box3d().createB3Vec3(0.0f, 1.0f, 0.0f);
+        B3Quat identity = box3d().createB3Quat();
+        transformB = box3d().createB3Transform(positionB, identity);
         dispose(identity, positionB, points);
         drawDistance();
     }
@@ -52,11 +53,11 @@ final class ShapeDistanceSample extends AbstractBox3DSample {
     private void drawDistance() {
         world().ClearDebugOverlay();
         addDebugAxes(0.0f, 0.0f, 0.0f, 0.5f);
-        B3Transform transformBtoA = B3Transform.InvMul(transformA, transformB);
-        B3DistanceOutput output = B3Collision.ShapeDistance(proxyA, proxyB, transformBtoA, false);
+        B3Transform transformBtoA = box3d().InvMul(transformA, transformB);
+        B3DistanceOutput output = box3d().ShapeDistance(proxyA, proxyB, transformBtoA, false);
 
         addTriangleEdges(triangle[0], triangle[1], triangle[2], 0x00FFFF);
-        B3Vec3 one = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3Vec3 one = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         world().AddDebugHull(box, transformB, one, 0xFFE4C4);
 
         B3Vec3 localA = output.GetPointA();
@@ -69,7 +70,7 @@ final class ShapeDistanceSample extends AbstractBox3DSample {
         B3Quat rotationA = transformA.GetQ();
         B3Vec3 localNormal = output.GetNormal();
         B3Vec3 normal = rotationA.RotateVector(localNormal);
-        B3Vec3 normalEnd = new B3Vec3(pointA.GetX() + 0.5f * normal.GetX(),
+        B3Vec3 normalEnd = box3d().createB3Vec3(pointA.GetX() + 0.5f * normal.GetX(),
                 pointA.GetY() + 0.5f * normal.GetY(), pointA.GetZ() + 0.5f * normal.GetZ());
         world().AddDebugSegment(pointA, normalEnd, 0xFFFF00);
         dispose(normalEnd, normal, localNormal, rotationA, pointB, pointA, localB, localA, one, output,

@@ -7,15 +7,13 @@ plugins {
 
 val jbox3dPublishedModules = linkedMapOf(
     ":box3d:core" to "core",
-    ":box3d:shared:jni" to "shared-jni",
-    ":box3d:shared:c" to "shared-c",
+    ":box3d:bindings:jni" to "shared-jni",
     ":box3d:desktop:jni" to "desktop-jni",
-    ":box3d:desktop:ffm" to "desktop-ffm",
-    ":box3d:desktop:c" to "desktop-c",
-    ":box3d:web:wasm" to "web-wasm",
+    ":box3d:bindings:ffm" to "desktop-ffm",
+    ":box3d:bindings:web" to "web-wasm",
     ":box3d:android:jni" to "android-jni",
-    ":box3d:android:c" to "android-c",
     ":extensions:gdx:gl" to "gdx-gl",
+    ":extensions:fdx" to "fdx",
 )
 
 val examplesUseMavenArtifacts = Properties()
@@ -23,13 +21,6 @@ val examplesUseMavenArtifacts = Properties()
     .getProperty("examplesUseMavenArtifacts", libs.versions.examplesUseMavenArtifacts.get())
     .toBooleanStrict()
 extra["examplesUseMavenArtifacts"] = examplesUseMavenArtifacts
-val jbox3dMavenGroup = libs.versions.jbox3dGroup.get()
-val jbox3dMavenVersion = libs.versions.jbox3dMavenVersion.get()
-    .also { version ->
-        if(version.isBlank()) {
-            throw GradleException("jbox3dMavenVersion in gradle/libs.versions.toml must not be blank.")
-        }
-    }
 
 allprojects {
     repositories {
@@ -45,23 +36,6 @@ allprojects {
     configurations.configureEach {
         // Check for updates every sync
         resolutionStrategy.cacheChangingModulesFor(0, "seconds")
-    }
-}
-
-if(examplesUseMavenArtifacts) {
-    logger.lifecycle("jBox3D samples: using Maven artifacts version $jbox3dMavenVersion")
-    subprojects {
-        if(path.startsWith(":samples:")) {
-            configurations.configureEach {
-                resolutionStrategy.dependencySubstitution {
-                    jbox3dPublishedModules.forEach { (projectPath, artifactId) ->
-                        substitute(project(projectPath))
-                            .using(module("$jbox3dMavenGroup:$artifactId:$jbox3dMavenVersion"))
-                            .because("examplesUseMavenArtifacts is enabled")
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -90,3 +64,20 @@ easyPublishing {
     scmConnection.set("scm:git:https://github.com/xpenatan/jBox3D.git")
     scmDeveloperConnection.set("scm:git:ssh://git@github.com/xpenatan/jBox3D.git")
 }
+
+// Each backend provides its own implementation of the compile-only API.
+fun Project.includeBox3dHelpers() {
+    pluginManager.withPlugin("java") {
+        extensions.getByType<SourceSetContainer>().named("main") {
+            java.srcDir(rootProject.file("box3d/base/src/main/java"))
+        }
+        tasks.matching { it.name == "sourcesJar" || it.name == "javadoc" }.configureEach {
+            dependsOn(":box3d:builder:api_generate_sources")
+        }
+    }
+}
+
+project(":box3d:core").includeBox3dHelpers()
+project(":box3d:bindings:jni").includeBox3dHelpers()
+project(":box3d:bindings:ffm").includeBox3dHelpers()
+project(":box3d:bindings:web").includeBox3dHelpers()

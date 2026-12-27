@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3Quat;
@@ -13,8 +14,8 @@ final class KinematicSample extends AbstractBox3DSample {
     KinematicSample() {
         addGroundBox(20.0f);
 
-        B3Hull hull = B3Hull.CreateBox(0.1f, 1.0f, 0.2f);
-        body = addHull(hull, B3.KinematicBody(), 4.0f, 3.0f, 0.0f, null, 0.0f, 0.6f, 0.0f, 0.0f);
+        B3Hull hull = box3d().CreateBox(0.1f, 1.0f, 0.2f);
+        body = addHull(hull, box3d().KinematicBody(), 4.0f, 3.0f, 0.0f, null, 0.0f, 0.6f, 0.0f, 0.0f);
         dispose(hull);
     }
 
@@ -25,7 +26,7 @@ final class KinematicSample extends AbstractBox3DSample {
         if(time > delay) {
             float t = time - delay;
             float amplitude = 2.0f;
-            B3Vec3 position = new B3Vec3(2.0f * amplitude * (float)Math.cos(t),
+            B3Vec3 position = box3d().createB3Vec3(2.0f * amplitude * (float)Math.cos(t),
                     amplitude * ((float)Math.sin(2.0f * t) + 1.0f) + 1.0f, 0.0f);
             B3Quat rotation = rotationZ(2.0f * t);
             body.SetTargetTransform(position, rotation, timeStep, true);

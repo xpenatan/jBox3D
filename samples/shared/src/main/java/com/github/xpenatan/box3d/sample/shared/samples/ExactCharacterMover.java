@@ -1,7 +1,8 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Capsule;
-import com.github.xpenatan.box3d.B3Collision;
 import com.github.xpenatan.box3d.B3MoverCollision;
 import com.github.xpenatan.box3d.B3MoverPlaneResult;
 import com.github.xpenatan.box3d.B3PlaneSolverResult;
@@ -27,10 +28,10 @@ final class ExactCharacterMover {
 
     ExactCharacterMover(AbstractBox3DSample sample, float x, float y, float z) {
         this.sample = sample;
-        position = new B3Vec3(x, y, z);
-        B3Vec3 center1 = new B3Vec3(0.0f, -0.5f, 0.0f);
-        B3Vec3 center2 = new B3Vec3(0.0f, 0.5f, 0.0f);
-        capsule = new B3Capsule(center1, center2, 0.3f);
+        position = box3d().createB3Vec3(x, y, z);
+        B3Vec3 center1 = box3d().createB3Vec3(0.0f, -0.5f, 0.0f);
+        B3Vec3 center2 = box3d().createB3Vec3(0.0f, 0.5f, 0.0f);
+        capsule = box3d().createB3Capsule(center1, center2, 0.3f);
         AbstractBox3DSample.dispose(center2, center1);
     }
 
@@ -92,7 +93,7 @@ final class ExactCharacterMover {
         float pogoRestLength = 3.0f * capsule.GetRadius();
         float rayLength = pogoRestLength + capsule.GetRadius();
         B3Vec3 rayOrigin = offset(position, 0.0f, -0.5f, 0.0f);
-        B3Vec3 rayTranslation = new B3Vec3(0.0f, -rayLength, 0.0f);
+        B3Vec3 rayTranslation = box3d().createB3Vec3(0.0f, -rayLength, 0.0f);
         B3QueryFilter pogoFilter = queryFilter(1L, 0xFFFFFFFDL, 0L);
         B3RayResult rayResult = sample.world().CastRayClosest(rayOrigin, rayTranslation, pogoFilter);
         if(!rayResult.GetHit() || velocityY > 0.0f) {
@@ -123,9 +124,9 @@ final class ExactCharacterMover {
 
         for(int iteration = 0; iteration < 5; ++iteration) {
             B3MoverCollision collision = sample.world().CollideMover(position, capsule, moverFilter, 8);
-            B3Vec3 targetDelta = new B3Vec3(targetX - position.GetX(), targetY - position.GetY(),
+            B3Vec3 targetDelta = box3d().createB3Vec3(targetX - position.GetX(), targetY - position.GetY(),
                     targetZ - position.GetZ());
-            B3PlaneSolverResult result = B3Collision.SolveMoverPlanes(targetDelta, collision);
+            B3PlaneSolverResult result = box3d().SolveMoverPlanes(targetDelta, collision);
             B3Vec3 delta = result.GetDelta();
             float fraction = sample.world().CastMover(position, capsule, delta, castFilter);
             float dx = fraction * delta.GetX();
@@ -143,8 +144,8 @@ final class ExactCharacterMover {
 
         if(finalCollision != null) {
             if(clipVelocity) {
-                B3Vec3 velocity = new B3Vec3(velocityX, velocityY, velocityZ);
-                B3Vec3 clipped = B3Collision.ClipVectorToMoverPlanes(velocity, finalCollision);
+                B3Vec3 velocity = box3d().createB3Vec3(velocityX, velocityY, velocityZ);
+                B3Vec3 clipped = box3d().ClipVectorToMoverPlanes(velocity, finalCollision);
                 velocityX = clipped.GetX();
                 velocityY = clipped.GetY();
                 velocityZ = clipped.GetZ();
@@ -187,7 +188,7 @@ final class ExactCharacterMover {
     }
 
     private static B3QueryFilter queryFilter(long categoryBits, long maskBits, long id) {
-        B3QueryFilter filter = new B3QueryFilter();
+        B3QueryFilter filter = box3d().createB3QueryFilter();
         filter.SetCategoryBits(categoryBits);
         filter.SetMaskBits(maskBits);
         filter.SetId(id);
@@ -199,6 +200,6 @@ final class ExactCharacterMover {
     }
 
     private static B3Vec3 offset(B3Vec3 p, float x, float y, float z) {
-        return new B3Vec3(p.GetX() + x, p.GetY() + y, p.GetZ() + z);
+        return box3d().createB3Vec3(p.GetX() + x, p.GetY() + y, p.GetZ() + z);
     }
 }

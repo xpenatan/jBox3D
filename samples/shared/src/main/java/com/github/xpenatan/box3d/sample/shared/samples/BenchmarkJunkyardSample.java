@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -18,7 +19,7 @@ final class BenchmarkJunkyardSample extends AbstractBox3DSample {
 
     BenchmarkJunkyardSample() {
         super(16, 20 * 20 * 24 + 1, 16, 20 * 20 * 24 + 1, 250 * 1024);
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, -1.0f, 0.0f, null);
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, -1.0f, 0.0f, null);
         addBoxShape(ground, 120.0f, 1.0f, 120.0f, 0.0f, 0.6f, 0.0f, 0.0f);
         addBoxShape(ground, 1.0f, 8.0f, 50.0f, -50.0f, 8.0f, 0.0f, null,
                 0.0f, 0.6f, 0.0f, 0.0f);
@@ -30,11 +31,11 @@ final class BenchmarkJunkyardSample extends AbstractBox3DSample {
                 0.0f, 0.6f, 0.0f, 0.0f);
         dispose(ground);
 
-        B3Hull rock = B3Hull.CreateRock(1.5f);
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Vec3 position = new B3Vec3();
+        B3Hull rock = box3d().CreateRock(1.5f);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Vec3 position = box3d().createB3Vec3();
         for(int y = 0; y < 24; ++y) {
             for(int x = 0; x <= 20; ++x) {
                 for(int z = 0; z <= 20; ++z) {
@@ -47,8 +48,8 @@ final class BenchmarkJunkyardSample extends AbstractBox3DSample {
         }
         dispose(rock);
 
-        B3Hull pusherHull = B3Hull.CreateCylinder(24.0f, 4.0f, 0.0f, 16);
-        bodyDef.SetType(B3.KinematicBody());
+        B3Hull pusherHull = box3d().CreateCylinder(24.0f, 4.0f, 0.0f, 16);
+        bodyDef.SetType(box3d().KinematicBody());
         position.Set(RADIUS, 0.0f, 0.0f);
         bodyDef.SetPosition(position);
         B3Body pusher = world().CreateBody(bodyDef);
@@ -62,10 +63,10 @@ final class BenchmarkJunkyardSample extends AbstractBox3DSample {
         degrees += -6.0f * TIME_STEP;
         float radians = degrees * (float)Math.PI / 180.0f;
         long cosSin = SampleMath.computeCosSin(radians);
-        B3Vec3 targetPosition = new B3Vec3(RADIUS * SampleMath.cosine(cosSin), 0.0f,
+        B3Vec3 targetPosition = box3d().createB3Vec3(RADIUS * SampleMath.cosine(cosSin), 0.0f,
                 RADIUS * SampleMath.sine(cosSin));
-        B3Quat targetRotation = new B3Quat();
-        B3Body pusher = new B3Body(pusherId);
+        B3Quat targetRotation = box3d().createB3Quat();
+        B3Body pusher = box3d().createB3Body(pusherId);
         pusher.SetTargetTransform(targetPosition, targetRotation, TIME_STEP, false);
         dispose(pusher, targetRotation, targetPosition);
         super.step(deltaSeconds);

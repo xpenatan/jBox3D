@@ -41,18 +41,17 @@ jobs:
           name: PATH
           value: $env:PATH;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build
 
-      - name: Build Windows JNI, FFM, and TeaVM C runtimes
+      - name: Build Windows JNI and FFM runtimes
         run: >
           ./gradlew --no-daemon
-          :box3d:builder:jParser_build_windows64_jni
-          :box3d:builder:jParser_build_windows64_ffm
-          :box3d:builder:jParser_build_windows64_teavm_c
+          :box3d:builder:jni_windows_x64_release
+          :box3d:builder:ffm_windows_x64_release
 
       - name: Upload Windows natives
         uses: actions/upload-artifact@v7
         with:
           name: windows-natives
-          path: box3d/builder/build/c++/libs/windows
+          path: box3d/builder/build/staged
           if-no-files-found: error
 
   build_linux:
@@ -74,18 +73,17 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Build Linux JNI, FFM, and TeaVM C runtimes
+      - name: Build Linux JNI and FFM runtimes
         run: >
           ./gradlew --no-daemon
-          :box3d:builder:jParser_build_linux64_jni
-          :box3d:builder:jParser_build_linux64_ffm
-          :box3d:builder:jParser_build_linux64_teavm_c
+          :box3d:builder:jni_linux_x64_release
+          :box3d:builder:ffm_linux_x64_release
 
       - name: Upload Linux natives
         uses: actions/upload-artifact@v7
         with:
           name: linux-natives
-          path: box3d/builder/build/c++/libs/linux
+          path: box3d/builder/build/staged
           if-no-files-found: error
 
   build_macos:
@@ -107,21 +105,19 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Build Intel and Apple Silicon JNI, FFM, and TeaVM C runtimes
+      - name: Build Intel and Apple Silicon JNI and FFM runtimes
         run: >
           ./gradlew --no-daemon
-          :box3d:builder:jParser_build_mac64_jni
-          :box3d:builder:jParser_build_macArm_jni
-          :box3d:builder:jParser_build_mac64_ffm
-          :box3d:builder:jParser_build_macArm_ffm
-          :box3d:builder:jParser_build_mac64_teavm_c
-          :box3d:builder:jParser_build_macArm_teavm_c
+          :box3d:builder:jni_macos_x64_release
+          :box3d:builder:jni_macos_arm64_release
+          :box3d:builder:ffm_macos_x64_release
+          :box3d:builder:ffm_macos_arm64_release
 
       - name: Upload macOS natives
         uses: actions/upload-artifact@v7
         with:
           name: macos-natives
-          path: box3d/builder/build/c++/libs/mac
+          path: box3d/builder/build/staged
           if-no-files-found: error
 
   build_web:
@@ -149,13 +145,13 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build WebAssembly runtime
-        run: ./gradlew --no-daemon :box3d:builder:jParser_build_web_wasm
+        run: ./gradlew --no-daemon :box3d:builder:web_wasm_release
 
       - name: Upload WebAssembly runtime
         uses: actions/upload-artifact@v7
         with:
           name: web-natives
-          path: box3d/builder/build/c++/libs/emscripten
+          path: box3d/bindings/web/build/emscripten/web_wasm/lib
           if-no-files-found: error
 
   build_android:
@@ -185,11 +181,10 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Build Android JNI and TeaVM C runtimes
+      - name: Build Android JNI runtimes
         run: >
           ./gradlew --no-daemon
-          :box3d:builder:jParser_build_android_jni
-          :box3d:builder:jParser_build_android_teavm_c
+          :box3d:builder:jni_android_release
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
 
@@ -197,7 +192,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: android-natives
-          path: box3d/builder/build/c++/libs/android
+          path: box3d/builder/build/staged/android
           if-no-files-found: error
 
   publish:
@@ -231,71 +226,51 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: windows-natives
-          path: box3d/builder/build/c++/libs/windows
+          path: box3d/builder/build/staged
 
       - name: Download Linux natives
         uses: actions/download-artifact@v8
         with:
           name: linux-natives
-          path: box3d/builder/build/c++/libs/linux
+          path: box3d/builder/build/staged
 
       - name: Download macOS natives
         uses: actions/download-artifact@v8
         with:
           name: macos-natives
-          path: box3d/builder/build/c++/libs/mac
+          path: box3d/builder/build/staged
 
       - name: Download WebAssembly runtime
         uses: actions/download-artifact@v8
         with:
           name: web-natives
-          path: box3d/builder/build/c++/libs/emscripten
+          path: box3d/bindings/web/build/emscripten/web_wasm/lib
 
       - name: Download Android natives
         uses: actions/download-artifact@v8
         with:
           name: android-natives
-          path: box3d/builder/build/c++/libs/android
+          path: box3d/builder/build/staged/android
 
       - name: Verify native artifact set
         shell: bash
         run: |
           set -euo pipefail
-          test -f box3d/builder/build/c++/libs/windows/vc/jni/box3d64.dll
-          test -f box3d/builder/build/c++/libs/windows/vc/ffm/box3d64.dll
-          test -f box3d/builder/build/c++/libs/windows/vc/teavm_c/box3d64.dll
-          test -f box3d/builder/build/c++/libs/linux/jni/libbox3d64.so
-          test -f box3d/builder/build/c++/libs/linux/ffm/libbox3d64.so
-          test -f box3d/builder/build/c++/libs/linux/teavm_c/libbox3d64.so
-          test -f box3d/builder/build/c++/libs/mac/jni/libbox3d64.dylib
-          test -f box3d/builder/build/c++/libs/mac/arm/jni/libbox3darm64.dylib
-          test -f box3d/builder/build/c++/libs/mac/ffm/libbox3d64.dylib
-          test -f box3d/builder/build/c++/libs/mac/arm/ffm/libbox3darm64.dylib
-          test -f box3d/builder/build/c++/libs/mac/teavm_c/libbox3d64.dylib
-          test -f box3d/builder/build/c++/libs/mac/arm/teavm_c/libbox3darm64.dylib
-          test -f box3d/builder/build/c++/libs/emscripten/box3d.js
-          test -f box3d/builder/build/c++/libs/emscripten/box3d.wasm
+          for bridge in jni ffm; do
+            dir="box3d/builder/build/staged/$bridge/META-INF/jparser/native"
+            test -f "$dir/windows-x86_64/box3d.dll"
+            test -f "$dir/linux-x86_64/libbox3d.so"
+            test -f "$dir/macos-x86_64/libbox3d.dylib"
+            test -f "$dir/macos-aarch64/libbox3d.dylib"
+          done
+          test -f box3d/bindings/web/build/emscripten/web_wasm/lib/box3d.js
+          test -f box3d/bindings/web/build/emscripten/web_wasm/lib/box3d.wasm
           for abi in x86 x86_64 armeabi-v7a arm64-v8a; do
-            test -f "box3d/builder/build/c++/libs/android/$abi/libbox3d.so"
-            test -f "box3d/builder/build/c++/libs/android/$abi/teavm_c/libbox3d.so"
+            test -f "box3d/builder/build/staged/android/$abi/libbox3d.so"
           done
 
       - name: Generate Java bindings
-        run: ./gradlew --no-daemon :box3d:builder:jParser_generate
-
-      - name: Configure Git
-        run: |
-          git config user.name "GitHub Actions Bot"
-          git config user.email "bot@github.com"
-
-      - name: Commit generated code
-        id: generated_commit
-        if: ${{ inputs.shouldUpload }}
-        run: |
-          git add .
-          git commit -m "Commit generated code" || echo "No changes to commit"
-          git push origin HEAD
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        run: ./gradlew --no-daemon :box3d:builder:api_generate_sources
 
       - name: Read release version
         id: version
@@ -341,7 +316,7 @@ jobs:
         with:
           script: |
             const version = '${{ steps.version.outputs.value }}';
-            const sha = '${{ steps.generated_commit.outputs.sha }}';
+            const sha = '${{ github.sha }}';
             const ref = `refs/tags/${version}`;
             await github.rest.git.createRef({
               owner: context.repo.owner,

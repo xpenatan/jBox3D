@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.androidApplication)
 }
 
+val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
+
 android {
     enableKotlin = false
     namespace = "com.github.xpenatan.box3d.sample.fdx.android"
@@ -31,11 +33,13 @@ android {
     }
 }
 
+val box3dRuntime = if (examplesUseMavenArtifacts) libs.jbox3dAndroidJni.get() else project(":box3d:android:jni")
+
 dependencies {
     coreLibraryDesugaring(libs.androidDesugar)
 
     implementation(project(":samples:fdx:core"))
-    implementation(project(":box3d:android:jni"))
+    implementation(box3dRuntime)
     implementation(libs.bundles.fdxAndroid)
 }
 
@@ -87,15 +91,10 @@ fun registerAndroidRunTask(name: String, activityName: String) {
             "-n",
             "com.github.xpenatan.box3d.sample.fdx.android/$activityName"
         )
-        System.getProperties().stringPropertyNames()
-                .filter { it.startsWith("jbox3d.sample.") }
-                .sorted()
-                .forEach { key ->
-                    val value = System.getProperty(key)
-                    if(!value.isNullOrBlank()) {
-                        command.addAll(listOf("--es", key, value))
-                    }
-                }
+        command.addAll(System.getProperties().stringPropertyNames()
+            .filter { it.startsWith("jbox3d.sample.") && !System.getProperty(it).isNullOrBlank() }
+            .sorted()
+            .flatMap { listOf("--es", it, System.getProperty(it)) })
         commandLine(command)
     }
 }

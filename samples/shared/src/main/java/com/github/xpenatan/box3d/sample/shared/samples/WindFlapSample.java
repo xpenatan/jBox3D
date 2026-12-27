@@ -1,16 +1,13 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
-import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3FilterJointDef;
-import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3Joint;
 import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3RevoluteJointDef;
 import com.github.xpenatan.box3d.B3Shape;
-import com.github.xpenatan.box3d.B3ShapeDef;
-import com.github.xpenatan.box3d.B3SphericalJointDef;
 import com.github.xpenatan.box3d.B3Vec3;
 
 final class WindFlapSample extends AbstractBox3DSample {
@@ -27,19 +24,19 @@ final class WindFlapSample extends AbstractBox3DSample {
         float y = 20.0f;
         B3Quat wingRotation = rotationX(0.1f);
 
-        B3Body wingBody1 = createBody(B3.DynamicBody(), -2.0f * a, y, 0.0f, null);
+        B3Body wingBody1 = createBody(box3d().DynamicBody(), -2.0f * a, y, 0.0f, null);
         wingShape1 = createBoxShape(wingBody1, 2.0f * a, 0.01f, a, 0.0f, 0.0f, 0.0f, wingRotation, 5.0f,
                 0.6f, 0.0f, 0.0f);
 
-        B3Body wingBody2 = createBody(B3.DynamicBody(), 2.0f * a, y, 0.0f, null);
+        B3Body wingBody2 = createBody(box3d().DynamicBody(), 2.0f * a, y, 0.0f, null);
         wingShape2 = createBoxShape(wingBody2, 2.0f * a, 0.01f, a, 0.0f, 0.0f, 0.0f, wingRotation, 5.0f,
                 0.6f, 0.0f, 0.0f);
 
-        B3Body torso = createBody(B3.DynamicBody(), 0.0f, y, 0.0f, null);
+        B3Body torso = createBody(box3d().DynamicBody(), 0.0f, y, 0.0f, null);
         dispose(createCapsuleShape(torso, 0.0f, 0.0f, -a, 0.0f, 0.0f, a, 0.25f * a, 10.0f, 0.6f,
                 0.0f, 0.0f));
 
-        B3RevoluteJointDef jointDef = new B3RevoluteJointDef();
+        B3RevoluteJointDef jointDef = box3d().createB3RevoluteJointDef();
         jointDef.SetDrawScale(0.1f);
         jointDef.SetBodyIdA(torso.GetId());
         setLocalPositionA(jointDef, 0.0f, 0.0f, 0.0f);
@@ -57,7 +54,7 @@ final class WindFlapSample extends AbstractBox3DSample {
         setLocalPositionB(jointDef, -2.0f * a, 0.0f, 0.0f);
         joint2 = world().CreateRevoluteJoint(jointDef);
 
-        B3FilterJointDef filterDef = new B3FilterJointDef();
+        B3FilterJointDef filterDef = box3d().createB3FilterJointDef();
         filterDef.SetBodyIdA(wingBody1.GetId());
         filterDef.SetBodyIdB(wingBody2.GetId());
         dispose(world().CreateFilterJoint(filterDef));
@@ -68,7 +65,7 @@ final class WindFlapSample extends AbstractBox3DSample {
     public void step(float deltaSeconds) {
         super.step(deltaSeconds);
 
-        B3Vec3 wind = new B3Vec3(0.0f, 0.0f, 0.0f);
+        B3Vec3 wind = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
         wingShape1.ApplyWind(wind, 1.0f, 2.0f, 10.0f, false);
         wingShape2.ApplyWind(wind, 1.0f, 2.0f, 10.0f, false);
         dispose(wind);
@@ -80,13 +77,13 @@ final class WindFlapSample extends AbstractBox3DSample {
     }
 
     private void setLocalPositionA(B3RevoluteJointDef jointDef, float x, float y, float z) {
-        B3Vec3 position = new B3Vec3(x, y, z);
+        B3Vec3 position = box3d().createB3Vec3(x, y, z);
         jointDef.SetLocalPositionA(position);
         dispose(position);
     }
 
     private void setLocalPositionB(B3RevoluteJointDef jointDef, float x, float y, float z) {
-        B3Vec3 position = new B3Vec3(x, y, z);
+        B3Vec3 position = box3d().createB3Vec3(x, y, z);
         jointDef.SetLocalPositionB(position);
         dispose(position);
     }

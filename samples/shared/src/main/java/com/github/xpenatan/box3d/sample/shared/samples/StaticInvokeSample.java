@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3ShapeDef;
@@ -26,11 +27,11 @@ final class StaticInvokeSample extends AbstractBox3DSample {
     }
 
     private void createStaticSphere() {
-        B3BodyDef bodyDef = bodyDef(B3.StaticBody(), 0.0f, 0.5f, 0.0f, null);
+        B3BodyDef bodyDef = bodyDef(box3d().StaticBody(), 0.0f, 0.5f, 0.0f, null);
         B3ShapeDef shapeDef = shapeDef(0.0f, 0.6f, 0.0f, 0.0f);
         shapeDef.SetInvokeContactCreation(false);
-        B3Vec3 center = new B3Vec3(0.0f, 0.0f, 0.0f);
-        B3Sphere sphere = new B3Sphere(center, 0.5f);
+        B3Vec3 center = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        B3Sphere sphere = box3d().createB3Sphere(center, 0.5f);
         staticBody = world().CreateBody(bodyDef);
         dispose(staticBody.CreateSphereShape(shapeDef, sphere));
         dispose(sphere, center, shapeDef, bodyDef);

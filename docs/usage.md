@@ -5,9 +5,9 @@ This guide covers building jBox3D from source and running its sample application
 ## Requirements
 
 - JDK 25 for the full build, FFM runtime, and libFDX modules.
-- A platform C/C++ toolchain: MSVC on Windows, clang or GCC on Linux, or Xcode command-line tools on macOS.
-- Emscripten for the WebAssembly target.
-- Android SDK and NDK for Android native targets. The build uses compile SDK 36; OpenGL modules require API 21, while libFDX samples require API 29.
+- CMake, Ninja and a platform C/C++ toolchain including MSVC on Windows, clang or GCC on Linux, or Xcode command-line tools on macOS.
+- Activate the Emscripten SDK environment before building WebAssembly. On Windows run `& "$env:EMSDK/emsdk_env.ps1"` in the build shell.
+- Android SDK 36 and the NDK for Android targets. Set `ANDROID_NDK_HOME` to the NDK installation. libGDX requires API 21 and libFDX requires API 29.
 - Access to Maven Central and the configured snapshot repository for Gradle dependencies.
 
 The Gradle wrapper uses Gradle 9.6.1. The commands below use PowerShell on Windows; on macOS or Linux, use `./gradlew` instead of `.\gradlew.bat`.
@@ -16,69 +16,21 @@ The Gradle wrapper uses Gradle 9.6.1. The commands below use PowerShell on Windo
 
 Build targets, publication versions, plugin versions, and external dependencies are declared in `gradle/libs.versions.toml`. Catalog aliases use lower camelCase so their generated Gradle accessors remain flat.
 
-## Run samples with published jBox3D artifacts
+## Select dependencies
 
-By default, the samples depend on the jBox3D projects in this checkout. To keep the sample source local while resolving the jBox3D core, integration, and platform runtime artifacts from Maven, set the global sample options in `gradle/libs.versions.toml`:
-
-```toml
-examplesUseMavenArtifacts = "true"
-jbox3dMavenVersion = "-SNAPSHOT"
-```
-
-To override the dependency mode for one checkout without changing the version
-catalog, add the matching property to the root `local.properties` file:
+The samples use the projects in this checkout by default. To test a published jParser 2.0 build of jBox3D, set `jbox3dMavenVersion` in `gradle/libs.versions.toml` and add this override to the root `local.properties` file.
 
 ```properties
 examplesUseMavenArtifacts=true
 ```
 
-When `local.properties` contains `examplesUseMavenArtifacts`, that value takes
-precedence. If the property or file is absent, the value from
-`gradle/libs.versions.toml` is used.
+The local property overrides `examplesUseMavenArtifacts` in the catalog. Remove the override or set it to `false` to return to the local projects.
 
-Then run any sample normally:
+The build uses the jParser snapshot in the version catalog. To use the sibling jParser checkout, pass `-PuseLocalJParser=true`. Override its location with `-PjParserPath=E:/src/jParser`.
 
-```powershell
-.\gradlew.bat :samples:gdx:gl:platforms:desktop-jni:box3d_gdx_desktop_jni_run
-```
+The libFDX samples use `:extensions:fdx` locally and `com.github.xpenatan.jBox3D:fdx` in Maven mode. Choose the same jBox3D version for the extension and its runtime. The libFDX plugin and graphics backends use the same snapshot. WebGPU and Box3D both use jParser 2.0.
 
-Set `jbox3dMavenVersion` to a published release version when testing a release:
-
-```toml
-examplesUseMavenArtifacts = "true"
-jbox3dMavenVersion = "0.1.0.0"
-```
-
-To return to the projects and native outputs from the local checkout, set
-`examplesUseMavenArtifacts=false` in `local.properties`, or remove that local
-override while the version-catalog value is `"false"`. Snapshot dependencies
-are refreshed on every Gradle invocation.
-
-## Develop against a local libFDX checkout
-
-When the sibling `../libfdx` checkout exists, jBox3D automatically includes it
-as a composite build. jBox3D registers its own projects for composite dependency
-substitution, so libFDX's `box3d_ext` module compiles directly against the
-`:box3d:core` project in this checkout. No flag is needed for the normal local
-development command:
-
-```powershell
-.\gradlew.bat :samples:fdx:platforms:desktop-jni:box3d_fdx_desktop_gl_jni_run
-```
-
-The default local checkout is `../libfdx`. Override it and require that checkout
-without editing the build:
-
-```powershell
-.\gradlew.bat "-Plibfdx.local=true" "-Plibfdx.localPath=E:/src/libfdx" tasks
-```
-
-The default `libfdx.local=auto` mode uses composite substitution when the
-configured checkout exists and otherwise resolves published libFDX artifacts.
-Set `-Plibfdx.local=false` to explicitly test published artifacts. Required
-local mode (`true`) fails immediately when the configured checkout is missing.
-No mode publishes or resolves jBox3D through a local Maven repository, and no
-older-API compatibility path is provided.
+On Linux x64 the pinned libFDX native shader compiler requires glibc 2.43 or newer. With an older glibc the libFDX samples can report an unavailable shader compiler or an invalid WebGPU pipeline layout. The Box3D JNI and FFM libraries and the libGDX samples also run on Ubuntu with glibc 2.39.
 
 ## Project layout
 
@@ -86,12 +38,12 @@ older-API compatibility path is provided.
 | --- | --- | --- |
 | Source and bindings | `:box3d:download`, `:box3d:builder` | Download Box3D, generate bindings, and build native targets. |
 | Core Java API | `:box3d:base`, `:box3d:core` | Runtime-loader support and the platform-neutral API. |
-| Desktop JNI | `:box3d:shared:jni`, `:box3d:desktop:jni` | JNI bindings and native libraries for Windows, Linux, and macOS. |
-| Desktop FFM | `:box3d:desktop:ffm` | Java 25 FFM bindings and native libraries. |
-| TeaVM C | `:box3d:shared:c`, `:box3d:desktop:c` | TeaVM C bindings and desktop native packaging. |
-| WebAssembly | `:box3d:web:wasm` | TeaVM web API and the Emscripten side module. |
-| Android | `:box3d:android:jni`, `:box3d:android:c` | Android JNI and TeaVM C runtime packaging. |
-| Integration | `:extensions:gdx:gl` | libGDX integration. The libFDX adapter is published by libFDX as `box3d_ext`. |
+| Desktop JNI | `:box3d:bindings:jni`, `:box3d:desktop:jni` | JNI bindings and native libraries for Windows, Linux, and macOS. |
+| Desktop FFM | `:box3d:bindings:ffm` | Java 25 FFM bindings and native libraries. |
+| WebAssembly | `:box3d:bindings:web` | TeaVM web API and the Emscripten module. |
+| Android | `:box3d:android:jni` | Android JNI runtime packaging. |
+| libGDX | `:extensions:gdx:gl` | OpenGL debug renderer and math conversions. |
+| libFDX | `:extensions:fdx` | Instanced solid and wireframe debug rendering and math conversions. |
 | Samples | `:samples:shared`, `:samples:gdx:*`, `:samples:fdx:*` | Shared scenarios and platform launchers. |
 
 ## Generate the bindings
@@ -100,22 +52,16 @@ Download the pinned Box3D source and generate the Java and native bindings:
 
 ```powershell
 .\gradlew.bat :box3d:download:box3d_download_source
-.\gradlew.bat :box3d:builder:jParser_generate
+.\gradlew.bat :box3d:builder:api_generate_sources
 ```
 
 Set `box3dSource` in `gradle/libs.versions.toml` to either a released Box3D version such as `0.1.0` or a 7- to 40-character Git commit hash. Released versions resolve to `v<version>` tags; commit hashes resolve directly. To override the catalog value for one invocation, pass `-Pbox3dSource=<version-or-commit>`:
 
 ```powershell
-.\gradlew.bat :box3d:builder:jParser_generate "-Pbox3dSource=3fc20f5b453ba9e14cdf54ecafa87a2a4bcdf53c"
+.\gradlew.bat :box3d:builder:api_generate_sources "-Pbox3dSource=3fc20f5b453ba9e14cdf54ecafa87a2a4bcdf53c"
 ```
 
-The downloaded source is written to `box3d/download/build/box3d-source` and is not vendored in the repository. Generated source directories are removed by their module `clean` tasks, so a clean build must regenerate them:
-
-```powershell
-.\gradlew.bat clean
-.\gradlew.bat :box3d:builder:jParser_generate
-.\gradlew.bat build
-```
+The downloaded source lives under `box3d/download/build/box3d-source`. Generated Java files under `box3d/core` and `box3d/bindings` are ignored by Git. Edit the WebIDL, the C++ wrapper or the handwritten helpers in `box3d/base`. Run `:box3d:builder:verifyBox3dApiCoverage` to check the wrapper against the pinned headers.
 
 ## Build native runtimes
 
@@ -126,27 +72,31 @@ Build the runtime needed by the application before launching it. Sample launcher
 Windows x64:
 
 ```powershell
-.\gradlew.bat :box3d:builder:jParser_build_windows64_jni
-.\gradlew.bat :box3d:builder:jParser_build_windows64_ffm
-.\gradlew.bat :box3d:builder:jParser_build_windows64_teavm_c
+.\gradlew.bat :box3d:builder:jni_windows_x64_release
+.\gradlew.bat :box3d:builder:ffm_windows_x64_release
 ```
 
-Replace `windows64` with `linux64`, `mac64`, or `macArm` for the corresponding desktop target.
+Replace `windows_x64` with `linux_x64`, `macos_x64`, or `macos_arm64` for the corresponding desktop target.
+
+After building both desktop libraries, exercise the bindings and both sets of math conversions with the test tasks.
+
+```powershell
+.\gradlew.bat :box3d:desktop:jni:test :box3d:bindings:ffm:test :extensions:gdx:gl:test :extensions:fdx:test
+```
 
 ### WebAssembly
 
 ```powershell
-.\gradlew.bat :box3d:builder:jParser_build_web_wasm
+.\gradlew.bat :box3d:builder:web_wasm_release
 ```
 
 ### Android
 
-```powershell
-.\gradlew.bat :box3d:builder:jParser_build_android_jni
-.\gradlew.bat :box3d:builder:jParser_build_android_teavm_c
-```
+The JNI build packages arm64-v8a, armeabi-v7a, x86 and x86_64.
 
-The builder also exposes `:box3d:builder:jParser_build_ios_jni`, but the repository does not currently include an iOS runtime module or sample application.
+```powershell
+.\gradlew.bat :box3d:builder:jni_android_release
+```
 
 ## Run the samples
 
@@ -157,7 +107,6 @@ libGDX OpenGL:
 ```powershell
 .\gradlew.bat :samples:gdx:gl:platforms:desktop-jni:box3d_gdx_desktop_jni_run
 .\gradlew.bat :samples:gdx:gl:platforms:desktop-ffm:box3d_gdx_desktop_ffm_run
-.\gradlew.bat :samples:gdx:gl:platforms:desktop-c:gdx_teavm_glfw_run
 ```
 
 libFDX OpenGL, WebGPU, Vulkan, and Direct3D 12 (Windows):
@@ -174,34 +123,25 @@ libFDX OpenGL, WebGPU, Vulkan, and Direct3D 12 (Windows):
 .\gradlew.bat :samples:fdx:platforms:desktop-ffm:box3d_fdx_desktop_d3d12_ffm_run
 ```
 
-The libFDX desktop C module currently provides compile-path validation rather than runnable launchers:
-
-```powershell
-.\gradlew.bat :samples:fdx:platforms:desktop-c:box3d_fdx_desktop_gl_c_build
-.\gradlew.bat :samples:fdx:platforms:desktop-c:box3d_fdx_desktop_wgpu_c_build
-.\gradlew.bat :samples:fdx:platforms:desktop-c:box3d_fdx_desktop_vulkan_c_build
-.\gradlew.bat :samples:fdx:platforms:desktop-c:box3d_fdx_desktop_d3d12_c_build
-```
-
 ### Web
 
-Build the WebAssembly runtime first, then launch a JavaScript or WasmGC sample.
+The browser samples run on TeaVM WasmGC. Build the WebAssembly runtime first and then launch one of the following samples.
 
 libGDX OpenGL:
 
 ```powershell
-.\gradlew.bat :samples:gdx:gl:platforms:web:gdx_teavm_web_js_run
 .\gradlew.bat :samples:gdx:gl:platforms:web:gdx_teavm_web_wasm_run
 ```
 
 libFDX OpenGL and WebGPU:
 
 ```powershell
-.\gradlew.bat :samples:fdx:platforms:web:box3d_fdx_webgl_js_run
-.\gradlew.bat :samples:fdx:platforms:web:box3d_fdx_webgl_wasm_run
-.\gradlew.bat :samples:fdx:platforms:web:box3d_fdx_webgpu_js_run
-.\gradlew.bat :samples:fdx:platforms:web:box3d_fdx_webgpu_wasm_run
+.\gradlew.bat :samples:fdx:platforms:web:libfdx_web_webgl_run
+.\gradlew.bat :samples:fdx:platforms:web:libfdx_web_webgpu_run
 ```
+
+These are the target-specific build-and-run tasks registered directly by the
+libFDX Gradle plugin.
 
 Stage the complete GitHub Pages site with renderer and runtime directory levels:
 
@@ -209,16 +149,14 @@ Stage the complete GitHub Pages site with renderer and runtime directory levels:
 .\gradlew.bat :samples:gdx:gl:platforms:web:box3d_web_samples_pages_build
 ```
 
-The libFDX pages are written to `fdx/gl/js/`, `fdx/gl/wasm/`,
-`fdx/webgpu/js/`, and `fdx/webgpu/wasm/`. Each directory has its own
-`index.html`; public URLs do not use `webgpu.html`.
+The site includes libGDX WebGL at `gdx/gl/wasm/`, libFDX WebGL at `fdx/gl/wasm/` and libFDX WebGPU at `fdx/webgpu/wasm/?graphics=webgpu`.
 
 ### Android
 
 Build the JNI runtime, then install and launch a sample through `adb`:
 
 ```powershell
-.\gradlew.bat :box3d:builder:jParser_build_android_jni
+.\gradlew.bat :box3d:builder:jni_android_release
 .\gradlew.bat :samples:gdx:gl:platforms:android:box3d_gdx_android_jni_run
 .\gradlew.bat :samples:fdx:platforms:android:box3d_fdx_android_gles_run
 .\gradlew.bat :samples:fdx:platforms:android:box3d_fdx_android_wgpu_jni_run

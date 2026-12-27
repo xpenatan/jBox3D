@@ -15,7 +15,7 @@ android {
 
     sourceSets {
         named("main") {
-            jniLibs.directories.add(file("$projectDir/../../builder/build/c++/libs/android").absolutePath)
+            jniLibs.directories.add(file("$projectDir/../../builder/build/staged/android").absolutePath)
         }
     }
 
@@ -47,12 +47,7 @@ tasks.matching { task -> task.name == "javaDocReleaseGeneration" }.configureEach
 }
 
 dependencies {
-    api(project(":box3d:shared:jni"))
-    api(libs.bundles.jParserAndroidJni)
-    runtimeOnly(libs.jParserRuntimeAndroidX86)
-    runtimeOnly(libs.jParserRuntimeAndroidX8664)
-    runtimeOnly(libs.jParserRuntimeAndroidArmeabiV7a)
-    runtimeOnly(libs.jParserRuntimeAndroidArm64V8a)
+    api(project(":box3d:bindings:jni"))
 }
 
 publishing {
@@ -69,4 +64,8 @@ afterEvaluate {
             from(components["release"])
         }
     }
+}
+
+tasks.matching { it.name == "mergeDebugJniLibFolders" || it.name == "mergeReleaseJniLibFolders" }.configureEach {
+    mustRunAfter(":box3d:builder:jni_android_release")
 }

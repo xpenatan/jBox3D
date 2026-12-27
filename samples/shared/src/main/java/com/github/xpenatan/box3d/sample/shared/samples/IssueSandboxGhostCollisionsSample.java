@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -37,7 +38,7 @@ final class IssueSandboxGhostCollisionsSample extends AbstractBox3DSample {
         createFloorChunk(0, -HALF_LENGTH_U, 0.0f);
         createFloorChunk(1, 0.0f, HALF_LENGTH_U);
 
-        B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), -3.5f, BODY_HALF_HEIGHT + 0.1f, 0.0f, null);
+        B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), -3.5f, BODY_HALF_HEIGHT + 0.1f, 0.0f, null);
         B3MotionLocks locks = motionLocks(false, false, false, true, true, true);
         bodyDef.SetMotionLocks(locks);
         bodyDef.SetEnableSleep(false);
@@ -45,7 +46,7 @@ final class IssueSandboxGhostCollisionsSample extends AbstractBox3DSample {
         bodyDef.SetGravityScale(2.03f);
         character = world().CreateBody(bodyDef);
 
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetFriction(0.0f);
         material.SetRestitution(0.0f);
@@ -53,7 +54,7 @@ final class IssueSandboxGhostCollisionsSample extends AbstractBox3DSample {
         float volume = 8.0f * BODY_HALF_WIDTH * BODY_HALF_HEIGHT * BODY_HALF_WIDTH;
         shapeDef.SetDensity(500.0f / volume);
         shapeDef.SetEnableSpeculativeContact(false);
-        B3Hull box = B3Hull.CreateBox(BODY_HALF_WIDTH, BODY_HALF_HEIGHT, BODY_HALF_WIDTH);
+        B3Hull box = box3d().CreateBox(BODY_HALF_WIDTH, BODY_HALF_HEIGHT, BODY_HALF_WIDTH);
         dispose(character.CreateHullShape(shapeDef, box));
         dispose(box, material, shapeDef, locks, bodyDef);
     }
@@ -148,10 +149,10 @@ final class IssueSandboxGhostCollisionsSample extends AbstractBox3DSample {
         meshDef.SetWeldVertices(true);
         meshDef.SetWeldTolerance(0.005f);
         meshDef.SetIdentifyEdges(true);
-        chunkMeshes[chunk] = B3Mesh.CreateFromDef(meshDef);
-        B3Body body = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Vec3 scale = new B3Vec3(1.0f, 1.0f, 1.0f);
+        chunkMeshes[chunk] = box3d().CreateFromDef(meshDef);
+        B3Body body = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Vec3 scale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         dispose(body.CreateMeshShape(shapeDef, chunkMeshes[chunk], scale), scale, shapeDef, body, meshDef);
     }
 
@@ -233,7 +234,7 @@ final class IssueSandboxGhostCollisionsSample extends AbstractBox3DSample {
     }
 
     private static final class MeshBuilder {
-        private final B3MeshDef meshDef = new B3MeshDef(0, 0);
+        private final B3MeshDef meshDef = box3d().createB3MeshDef(0, 0);
         private int vertexCount;
 
         private void triangle(float[] a, float[] b, float[] c) {
@@ -245,7 +246,7 @@ final class IssueSandboxGhostCollisionsSample extends AbstractBox3DSample {
         }
 
         private void add(float[] point) {
-            B3Vec3 vertex = new B3Vec3(point[0], point[1], point[2]);
+            B3Vec3 vertex = box3d().createB3Vec3(point[0], point[1], point[2]);
             meshDef.AddVertex(vertex);
             dispose(vertex);
         }

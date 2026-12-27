@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -13,18 +14,18 @@ final class GyroscopicTorqueSample extends AbstractBox3DSample {
         addGroundBox(20.0f);
 
         B3Quat rotation = rotationX(-0.5f * (float)Math.PI);
-        B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), 0.0f, 2.0f, 0.0f, rotation);
+        B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), 0.0f, 2.0f, 0.0f, rotation);
         bodyDef.SetGravityScale(0.0f);
 
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetUpdateBodyMass(false);
         B3Body body = world().CreateBody(bodyDef);
-        B3Hull cylinder = B3Hull.CreateCylinder(0.6f, 0.15f, 0.0f, 32);
-        B3Hull bar = B3Hull.CreateBox(1.0f, 0.05f, 0.1f);
+        B3Hull cylinder = box3d().CreateCylinder(0.6f, 0.15f, 0.0f, 32);
+        B3Hull bar = box3d().CreateBox(1.0f, 0.05f, 0.1f);
         dispose(body.CreateHullShape(shapeDef, cylinder));
         dispose(body.CreateHullShape(shapeDef, bar));
         body.ApplyMassFromShapes();
-        B3Vec3 angularVelocity = new B3Vec3(0.01f, 0.01f, 10.0f);
+        B3Vec3 angularVelocity = box3d().createB3Vec3(0.01f, 0.01f, 10.0f);
         body.SetAngularVelocity(angularVelocity);
 
         dispose(bar, cylinder, shapeDef, angularVelocity, rotation, bodyDef);

@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3Collision;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3LocalManifold;
 import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3Sphere;
@@ -13,12 +14,12 @@ final class ManifoldTriangleVsSphereSample extends ManifoldSampleBase {
     private final B3Sphere sphere;
 
     ManifoldTriangleVsSphereSample() {
-        triangle[0] = new B3Vec3(0.0f, 0.0f, 0.0f);
-        triangle[1] = new B3Vec3(4.0f, 0.0f, 4.0f);
-        triangle[2] = new B3Vec3(4.0f, 0.0f, 0.0f);
-        B3Vec3 center = new B3Vec3();
-        sphere = new B3Sphere(center, 0.25f);
-        B3Quat identity = new B3Quat();
+        triangle[0] = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        triangle[1] = box3d().createB3Vec3(4.0f, 0.0f, 4.0f);
+        triangle[2] = box3d().createB3Vec3(4.0f, 0.0f, 0.0f);
+        B3Vec3 center = box3d().createB3Vec3();
+        sphere = box3d().createB3Sphere(center, 0.25f);
+        B3Quat identity = box3d().createB3Quat();
         setTransform(transformA, 0.0f, 0.0f, 0.0f, identity);
         setTransform(transformB, 2.0f, 0.5f, 1.0f, identity);
         dispose(identity, center);
@@ -39,7 +40,7 @@ final class ManifoldTriangleVsSphereSample extends ManifoldSampleBase {
     private void drawFrame() {
         clearFrame();
         B3Vec3Array localTriangle = triangleInFrameB(triangle);
-        B3LocalManifold manifold = B3Collision.CollideTriangleAndSphere(8, localTriangle, sphere);
+        B3LocalManifold manifold = box3d().CollideTriangleAndSphere(8, localTriangle, sphere);
         drawSphere(transformB, sphere, 0x008000, 0.5f);
         drawTriangleManifold(manifold, triangle);
         dispose(manifold, localTriangle);

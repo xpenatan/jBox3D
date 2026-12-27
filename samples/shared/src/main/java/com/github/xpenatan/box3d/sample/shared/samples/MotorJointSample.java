@@ -1,38 +1,23 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
-import com.github.xpenatan.box3d.B3BodyDef;
-import com.github.xpenatan.box3d.B3Capsule;
-import com.github.xpenatan.box3d.B3DistanceJointDef;
-import com.github.xpenatan.box3d.B3FilterJointDef;
-import com.github.xpenatan.box3d.B3Hull;
-import com.github.xpenatan.box3d.B3MotionLocks;
 import com.github.xpenatan.box3d.B3MotorJointDef;
-import com.github.xpenatan.box3d.B3ParallelJointDef;
-import com.github.xpenatan.box3d.B3PrismaticJointDef;
 import com.github.xpenatan.box3d.B3Quat;
-import com.github.xpenatan.box3d.B3RevoluteJointDef;
-import com.github.xpenatan.box3d.B3Shape;
-import com.github.xpenatan.box3d.B3ShapeDef;
-import com.github.xpenatan.box3d.B3Sphere;
-import com.github.xpenatan.box3d.B3SphericalJointDef;
-import com.github.xpenatan.box3d.B3Transform;
 import com.github.xpenatan.box3d.B3Vec3;
-import com.github.xpenatan.box3d.B3WeldJointDef;
-import com.github.xpenatan.box3d.B3WheelJointDef;
 
 final class MotorJointSample extends AbstractBox3DSample {
     private final B3Body target;
     MotorJointSample() {
         addGroundBox(20.0f);
 
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, -1.0f, 0.0f, null);
-        target = createBody(B3.KinematicBody(), 0.0f, 10.0f, 0.0f, null);
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, -1.0f, 0.0f, null);
+        target = createBody(box3d().KinematicBody(), 0.0f, 10.0f, 0.0f, null);
 
         B3Body body = addDynamicBox(0.0f, 10.0f, 0.0f, 1.0f, 0.25f, 0.25f);
 
-        B3MotorJointDef motorDef = new B3MotorJointDef();
+        B3MotorJointDef motorDef = box3d().createB3MotorJointDef();
         motorDef.SetBodyIdA(target.GetId());
         motorDef.SetBodyIdB(body.GetId());
         motorDef.SetLinearHertz(4.0f);
@@ -44,7 +29,7 @@ final class MotorJointSample extends AbstractBox3DSample {
         dispose(world().CreateMotorJoint(motorDef));
 
         B3Body springBody = addDynamicBox(-2.0f, 2.0f, 0.0f, 0.5f, 0.5f, 0.5f);
-        B3MotorJointDef springDef = new B3MotorJointDef();
+        B3MotorJointDef springDef = box3d().createB3MotorJointDef();
         springDef.SetBodyIdA(ground.GetId());
         springDef.SetBodyIdB(springBody.GetId());
         JointSampleUtil.setLocalPositionA(springDef, -1.75f, 3.25f, 0.0f);
@@ -63,8 +48,8 @@ final class MotorJointSample extends AbstractBox3DSample {
 
     @Override
     public void step(float deltaSeconds) {
-        B3Vec3 position = new B3Vec3(0.0f, 10.0f, 0.0f);
-        B3Quat rotation = new B3Quat();
+        B3Vec3 position = box3d().createB3Vec3(0.0f, 10.0f, 0.0f);
+        B3Quat rotation = box3d().createB3Quat();
         target.SetTargetTransform(position, rotation, deltaSeconds, true);
         dispose(rotation, position);
         super.step(deltaSeconds);

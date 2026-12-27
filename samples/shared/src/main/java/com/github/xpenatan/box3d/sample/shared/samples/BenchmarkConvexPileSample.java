@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -14,7 +15,7 @@ final class BenchmarkConvexPileSample extends AbstractBox3DSample {
         dispose(addGroundBox(250.0f));
 
         ConvexPileRandom random = new ConvexPileRandom(42);
-        B3Vec3Array points = new B3Vec3Array(32);
+        B3Vec3Array points = box3d().createB3Vec3Array(32);
         for(int i = 0; i < 32; i++) {
             float x;
             float y;
@@ -28,20 +29,20 @@ final class BenchmarkConvexPileSample extends AbstractBox3DSample {
             }
             while(lengthSquared > 0.25f);
             float inverseLength = 2.0f / (float)Math.sqrt(lengthSquared);
-            B3Vec3 point = new B3Vec3(x * inverseLength, y * inverseLength, z * inverseLength);
+            B3Vec3 point = box3d().createB3Vec3(x * inverseLength, y * inverseLength, z * inverseLength);
             points.SetValue(i, point);
             dispose(point);
         }
-        B3Hull convex = B3Hull.CreateFromPoints(points, 32);
+        B3Hull convex = box3d().CreateFromPoints(points, 32);
         dispose(points);
 
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         for(int layer = 0; layer < 80; layer++) {
             for(int z = 0; z < 8; z++) {
                 for(int x = 0; x < 8; x++) {
-                    B3Vec3 position = new B3Vec3((x - 4.0f) * 4.0f, 2.0f + 4.0f * layer,
+                    B3Vec3 position = box3d().createB3Vec3((x - 4.0f) * 4.0f, 2.0f + 4.0f * layer,
                             (z - 4.0f) * 4.0f);
                     bodyDef.SetPosition(position);
                     B3Body body = world().CreateBody(bodyDef);

@@ -2,9 +2,13 @@ plugins {
     id("java-library")
 }
 
+val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
+
+val box3dApi = if (examplesUseMavenArtifacts) libs.jbox3dCore.get() else project(":box3d:core")
+
 dependencies {
     implementation(project(":samples:shared"))
-    compileOnlyApi(project(":box3d:core"))
+    compileOnlyApi(box3dApi)
     api(libs.gdxCore)
 }
 

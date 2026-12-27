@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Capsule;
@@ -24,11 +25,11 @@ final class ClassRingSample extends AbstractBox3DSample {
         float axisRadius = radius - tubeRadius;
         float tilt = 13.0f * (float)Math.PI / 180.0f;
         B3Quat rotation = rotationX(tilt);
-        B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), 0.0f, radius, 0.0f, rotation);
+        B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), 0.0f, radius, 0.0f, rotation);
         bodyDef.SetAllowFastRotation(true);
         bodyDef.SetEnableContactRecycling(false);
         B3Body ring = world().CreateBody(bodyDef);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetDensity(1.0f);
 
         B3Vec3[] vertices = new B3Vec3[count];
@@ -39,22 +40,22 @@ final class ClassRingSample extends AbstractBox3DSample {
         float x = axisRadius;
         float y = 0.0f;
         for(int i = 0; i < count; i++) {
-            vertices[i] = new B3Vec3(x, y, 0.0f);
+            vertices[i] = box3d().createB3Vec3(x, y, 0.0f);
             float nextX = cosine * x - sine * y;
             float nextY = sine * x + cosine * y;
             x = nextX;
             y = nextY;
         }
         for(int i = 0; i < count; i++) {
-            B3Capsule capsule = new B3Capsule(vertices[i], vertices[(i + 1) % count], tubeRadius);
+            B3Capsule capsule = box3d().createB3Capsule(vertices[i], vertices[(i + 1) % count], tubeRadius);
             dispose(ring.CreateCapsuleShape(shapeDef, capsule), capsule);
         }
 
         shapeDef.SetDensity(2.0f);
-        B3Vec3 gemCenter = new B3Vec3(0.0f, -0.65f * radius, 0.0f);
-        B3Sphere gem = new B3Sphere(gemCenter, 0.3f);
+        B3Vec3 gemCenter = box3d().createB3Vec3(0.0f, -0.65f * radius, 0.0f);
+        B3Sphere gem = box3d().createB3Sphere(gemCenter, 0.3f);
         dispose(ring.CreateSphereShape(shapeDef, gem));
-        B3Vec3 localAngularVelocity = new B3Vec3(0.0f, 100.0f, 0.0f);
+        B3Vec3 localAngularVelocity = box3d().createB3Vec3(0.0f, 100.0f, 0.0f);
         B3Vec3 angularVelocity = rotatedVector(rotation, localAngularVelocity);
         ring.SetAngularVelocity(angularVelocity);
 

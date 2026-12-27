@@ -1,5 +1,7 @@
 package com.github.xpenatan.box3d.gdx.gl;
 
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
@@ -37,11 +39,10 @@ import com.badlogic.gdx.utils.FloatArray;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.LongMap;
 import com.badlogic.gdx.utils.ObjectMap;
-import com.github.xpenatan.box3d.B3;
 import com.github.xpenatan.box3d.B3AABB;
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3Capsule;
-import com.github.xpenatan.box3d.B3DebugDrawEm;
+import com.github.xpenatan.box3d.B3DebugRenderer;
 import com.github.xpenatan.box3d.B3DebugShape;
 import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3Shape;
@@ -50,11 +51,10 @@ import com.github.xpenatan.box3d.B3Transform;
 import com.github.xpenatan.box3d.B3Vec3;
 import com.github.xpenatan.box3d.B3World;
 import com.github.xpenatan.box3d.gdx.GdxBox3DConverter;
-import com.github.xpenatan.jParser.api.NativeObject;
 import java.util.Arrays;
 import java.util.Iterator;
 
-public class GdxGlDebugRenderer extends B3DebugDrawEm {
+public class GdxGlDebugRenderer extends B3DebugRenderer {
     public static final float DEFAULT_SHADOW_BIAS = 0.001f;
 
     private static final int CIRCLE_SEGMENTS = 24;
@@ -101,9 +101,9 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     private final Vector3 shadowCenter = new Vector3();
     private final Vector3 shadowDirection = new Vector3(-0.45f, -0.55f, -0.70f).nor();
     private final Vector3 drawOrigin = new Vector3();
-    private final B3Vec3 drawingLowerBound = new B3Vec3();
-    private final B3Vec3 drawingUpperBound = new B3Vec3();
-    private final B3AABB drawingBounds = new B3AABB();
+    private final B3Vec3 drawingLowerBound = box3d().createB3Vec3();
+    private final B3Vec3 drawingUpperBound = box3d().createB3Vec3();
+    private final B3AABB drawingBounds = box3d().createB3AABB();
     private final Color solidColor = new Color(Color.WHITE);
     private boolean enabled = true;
     private boolean drawSolidShapes = true;
@@ -174,7 +174,7 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
         camera.position.setZero();
         camera.update();
         try {
-            DrawWorld(world, B3.DefaultMaskBits());
+            debugDraw.DrawWorld(world, box3d().DefaultMaskBits());
             drawReferenceGrid();
 
             if(drawSolidShapes && visibleInstanceCount > 0) {
@@ -243,7 +243,7 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
                 drawOrigin.z + drawDistance);
         drawingBounds.SetLowerBound(drawingLowerBound);
         drawingBounds.SetUpperBound(drawingUpperBound);
-        SetDrawingBounds(drawingBounds);
+        debugDraw.SetDrawingBounds(drawingBounds);
     }
 
     private void drawReferenceGrid() {
@@ -319,19 +319,19 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     }
 
     public void setDrawAllModes(boolean enabled) {
-        SetDrawShapes(enabled);
-        SetDrawJoints(enabled);
-        SetDrawJointExtras(enabled);
-        SetDrawBounds(enabled);
-        SetDrawMass(enabled);
-        SetDrawBodyNames(enabled);
-        SetDrawContacts(enabled);
-        SetDrawAnchorA(enabled);
-        SetDrawGraphColors(enabled);
-        SetDrawContactFeatures(enabled);
-        SetDrawContactNormals(enabled);
-        SetDrawContactForces(enabled);
-        SetDrawIslands(enabled);
+        debugDraw.SetDrawShapes(enabled);
+        debugDraw.SetDrawJoints(enabled);
+        debugDraw.SetDrawJointExtras(enabled);
+        debugDraw.SetDrawBounds(enabled);
+        debugDraw.SetDrawMass(enabled);
+        debugDraw.SetDrawBodyNames(enabled);
+        debugDraw.SetDrawContacts(enabled);
+        debugDraw.SetDrawAnchorA(enabled);
+        debugDraw.SetDrawGraphColors(enabled);
+        debugDraw.SetDrawContactFeatures(enabled);
+        debugDraw.SetDrawContactNormals(enabled);
+        debugDraw.SetDrawContactForces(enabled);
+        debugDraw.SetDrawIslands(enabled);
     }
 
     public void clearShapeCache() {
@@ -379,7 +379,7 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawShape(B3DebugShape shape, B3Transform transform, int color) {
+    public void DrawShape(B3DebugShape shape, B3Transform transform, int color) {
         if(!enabled || shape == null || transform == null) {
             return;
         }
@@ -395,14 +395,14 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawSegment(B3Vec3 p1, B3Vec3 p2, int color) {
+    public void DrawSegment(B3Vec3 p1, B3Vec3 p2, int color) {
         if(enabled) {
             line(p1, p2, color, 1.0f);
         }
     }
 
     @Override
-    protected void DrawTransform(B3Transform transform) {
+    public void DrawTransform(B3Transform transform) {
         if(!enabled || transform == null) {
             return;
         }
@@ -416,7 +416,7 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawPoint(B3Vec3 p, float size, int color) {
+    public void DrawPoint(B3Vec3 p, float size, int color) {
         if(!enabled || p == null) {
             return;
         }
@@ -430,14 +430,14 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawSphere(B3Vec3 p, float radius, int color, float alpha) {
+    public void DrawSphere(B3Vec3 p, float radius, int color, float alpha) {
         if(enabled && p != null) {
             drawWireSphere(p.GetX(), p.GetY(), p.GetZ(), radius, color, alpha);
         }
     }
 
     @Override
-    protected void DrawCapsule(B3Vec3 p1, B3Vec3 p2, float radius, int color, float alpha) {
+    public void DrawCapsule(B3Vec3 p1, B3Vec3 p2, float radius, int color, float alpha) {
         if(enabled && p1 != null && p2 != null) {
             writePoint(p1, transformedPoints, 0);
             writePoint(p2, transformedPoints, 3);
@@ -446,15 +446,23 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     }
 
     @Override
-    protected void DrawBounds(B3AABB aabb, int color) {
+    public void DrawBounds(B3AABB aabb, int color) {
         if(!enabled || aabb == null) {
             return;
         }
-        drawAABB(aabb.GetLowerBound(), aabb.GetUpperBound(), color);
+        B3Vec3 lower = aabb.GetLowerBound();
+        B3Vec3 upper = aabb.GetUpperBound();
+        try {
+            drawAABB(lower, upper, color);
+        }
+        finally {
+            upper.dispose();
+            lower.dispose();
+        }
     }
 
     @Override
-    protected void DrawBox(B3Vec3 extents, B3Transform transform, int color) {
+    public void DrawBox(B3Vec3 extents, B3Transform transform, int color) {
         if(!enabled || extents == null || transform == null) {
             return;
         }
@@ -465,9 +473,9 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     protected void onNativeDispose() {
         clearShapeCache();
         lineCommandCount = 0;
-        disposeNative(drawingBounds);
-        disposeNative(drawingUpperBound);
-        disposeNative(drawingLowerBound);
+        drawingBounds.dispose();
+        drawingUpperBound.dispose();
+        drawingLowerBound.dispose();
         if(lineMesh != null) {
             lineMesh.dispose();
             lineMesh = null;
@@ -518,10 +526,10 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
         }
 
         int type = shape.GetType();
-        if(type == B3.SphereShape()) {
+        if(type == box3d().SphereShape()) {
             geometry = buildUnitSphereGeometry();
         }
-        else if(type == B3.CapsuleShape()) {
+        else if(type == box3d().CapsuleShape()) {
             geometry = buildUnitCapsuleGeometry();
         }
         else {
@@ -787,17 +795,30 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
         worldTransform.val[Matrix4.M23] -= drawOrigin.z;
 
         int type = shape.GetType();
-        if(type == B3.SphereShape()) {
-            appendSphereInstances(geometry, properties, shape.GetSphere(), color);
+        if(type == box3d().SphereShape()) {
+            B3Sphere sphere = shape.GetSphere();
+            try {
+                appendSphereInstances(geometry, properties, sphere, color);
+            }
+            finally {
+                sphere.dispose();
+            }
             return;
         }
-        if(type == B3.CapsuleShape()) {
-            appendCapsuleInstances(geometry, properties, shape.GetCapsule(), transform, color);
+        if(type == box3d().CapsuleShape()) {
+            B3Capsule capsule = shape.GetCapsule();
+            try {
+                appendCapsuleInstances(geometry, properties, capsule, transform, color);
+            }
+            finally {
+                capsule.dispose();
+            }
             return;
         }
 
         B3Vec3 scale = shape.GetScale();
         combinedTransform.set(worldTransform).scale(scale.GetX(), scale.GetY(), scale.GetZ());
+        scale.dispose();
         if(drawSolidShapes) {
             for(int i = 0; i < geometry.models.size; i++) {
                 InstancedModel model = geometry.models.get(i);
@@ -818,14 +839,15 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
     }
 
     private void appendSphereInstances(SharedGeometry geometry, ShapeProperties properties, B3Sphere sphere, int color) {
-        B3Vec3 center = sphere.GetCenter();
         float radius = sphere.GetRadius();
         if(radius <= 0.0f) {
             return;
         }
+        B3Vec3 center = sphere.GetCenter();
         combinedTransform.set(worldTransform)
                 .translate(center.GetX(), center.GetY(), center.GetZ())
                 .scale(radius, radius, radius);
+        center.dispose();
         if(drawSolidShapes && geometry.models.size > 0) {
             InstancedModel model = geometry.models.first();
             model.appendVisible(combinedTransform, color, solidColor, properties.bodyType);
@@ -847,10 +869,12 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
         float x1 = center1.GetX();
         float y1 = center1.GetY();
         float z1 = center1.GetZ();
+        center1.dispose();
         B3Vec3 center2 = capsule.GetCenter2();
         float x2 = center2.GetX();
         float y2 = center2.GetY();
         float z2 = center2.GetZ();
+        center2.dispose();
         float radius = capsule.GetRadius();
         if(radius <= 0.0f) {
             return;
@@ -1044,6 +1068,8 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
         float qy = qv.GetY();
         float qz = qv.GetZ();
         float qw = q.GetS();
+        qv.dispose();
+        q.dispose();
         float tx = 2.0f * (qy * z - qz * y);
         float ty = 2.0f * (qz * x - qx * z);
         float tz = 2.0f * (qx * y - qy * x);
@@ -1054,18 +1080,13 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
         out[offset] = p.GetX() + rx;
         out[offset + 1] = p.GetY() + ry;
         out[offset + 2] = p.GetZ() + rz;
+        p.dispose();
     }
 
     private static void writePoint(B3Vec3 value, float[] out, int offset) {
         out[offset] = value.GetX();
         out[offset + 1] = value.GetY();
         out[offset + 2] = value.GetZ();
-    }
-
-    private static void disposeNative(NativeObject object) {
-        if(object != null && object.native_hasOwnership() && !object.isDisposed()) {
-            object.dispose();
-        }
     }
 
     private static ShaderProgram createLineShader() {
@@ -1334,10 +1355,10 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
         if(preset >= 1 && preset <= 5) {
             return preset;
         }
-        if(bodyType == B3.StaticBody()) {
+        if(bodyType == box3d().StaticBody()) {
             return 6.0f;
         }
-        if(bodyType == B3.KinematicBody()) {
+        if(bodyType == box3d().KinematicBody()) {
             return 7.0f;
         }
         return 8.0f;
@@ -1397,6 +1418,7 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
                 B3Sphere sphere = shape.GetSphereAt(i);
                 write(sphere.GetCenter(), spheres, offset);
                 spheres[offset + 3] = sphere.GetRadius();
+                sphere.dispose();
             }
 
             int capsuleCount = shape.GetCapsuleCount();
@@ -1407,6 +1429,7 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
                 write(capsule.GetCenter1(), capsules, offset);
                 write(capsule.GetCenter2(), capsules, offset + 3);
                 capsules[offset + 6] = capsule.GetRadius();
+                capsule.dispose();
             }
 
             int edgeCount = shape.GetHullEdgeCount();
@@ -1423,6 +1446,7 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
             output[offset] = value.GetX();
             output[offset + 1] = value.GetY();
             output[offset + 2] = value.GetZ();
+            value.dispose();
         }
 
         @Override
@@ -1482,10 +1506,10 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
         }
 
         static ShapeProperties read(long shapeId) {
-            B3Shape shape = new B3Shape(shapeId);
+            B3Shape shape = box3d().createB3Shape(shapeId);
             try {
                 if(shape.IsValid()) {
-                    B3Body body = new B3Body(shape.GetBodyId());
+                    B3Body body = box3d().createB3Body(shape.GetBodyId());
                     try {
                         if(body.IsValid()) {
                             int bodyType = body.GetType();
@@ -1496,14 +1520,14 @@ public class GdxGlDebugRenderer extends B3DebugDrawEm {
                         }
                     }
                     finally {
-                        disposeNative(body);
+                        body.dispose();
                     }
                 }
             }
             finally {
-                disposeNative(shape);
+                shape.dispose();
             }
-            return new ShapeProperties(true, B3.StaticBody());
+            return new ShapeProperties(true, box3d().StaticBody());
         }
     }
 

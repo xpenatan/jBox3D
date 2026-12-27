@@ -1,5 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3Transform;
@@ -35,18 +37,18 @@ final class GeometryHullSample extends AbstractBox3DSample {
                 {1.21086729f, 124.49453f, 1.07543683f}, {-1.86223853f, 124.195847f, 15.6257992f},
                 {-1.46520972f, 124.355492f, 16.9864483f}, {1.654302f, 124.612976f, 0.621887207f}
         };
-        B3Vec3Array points = new B3Vec3Array(source.length);
+        B3Vec3Array points = box3d().createB3Vec3Array(source.length);
         for(int i = 0; i < source.length; i++) {
-            B3Vec3 point = new B3Vec3(0.01f * source[i][0], 0.01f * source[i][1], 0.01f * source[i][2]);
+            B3Vec3 point = box3d().createB3Vec3(0.01f * source[i][0], 0.01f * source[i][1], 0.01f * source[i][2]);
             points.SetValue(i, point);
             dispose(point);
         }
-        B3Hull hull = B3Hull.CreateFromPoints(points, 16);
+        B3Hull hull = box3d().CreateFromPoints(points, 16);
         if(hull.IsValid()) {
-            B3Vec3 zero = new B3Vec3(0.0f, 0.0f, 0.0f);
-            B3Vec3 one = new B3Vec3(1.0f, 1.0f, 1.0f);
-            B3Quat identity = new B3Quat();
-            B3Transform transform = new B3Transform(zero, identity);
+            B3Vec3 zero = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+            B3Vec3 one = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
+            B3Quat identity = box3d().createB3Quat();
+            B3Transform transform = box3d().createB3Transform(zero, identity);
             world().AddDebugHull(hull, transform, one, 0xFFFF00);
             dispose(transform, identity, one, zero);
         }

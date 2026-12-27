@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3Quat;
 
@@ -15,7 +16,7 @@ final class CardHouseSample extends AbstractBox3DSample {
         float angle1 = radians(-25.0f);
         float angle2 = 0.5f * (float)Math.PI;
 
-        B3Hull card = B3Hull.CreateBox(cardThickness, cardHeight, cardDepth);
+        B3Hull card = box3d().CreateBox(cardThickness, cardHeight, cardDepth);
         B3Quat leanRight = rotationZ(angle0);
         B3Quat leanLeft = rotationZ(angle1);
         B3Quat flat = rotationZ(angle2);
@@ -27,13 +28,13 @@ final class CardHouseSample extends AbstractBox3DSample {
             float x = z0;
             for(int i = 0; i < rows; i++) {
                 if(i != rows - 1) {
-                    addHull(card, B3.DynamicBody(), x + 0.25f, y + cardHeight - 0.015f, 0.0f, flat, 1000.0f,
+                    addHull(card, box3d().DynamicBody(), x + 0.25f, y + cardHeight - 0.015f, 0.0f, flat, 1000.0f,
                             0.7f, 0.0f, 0.05f);
                 }
 
-                addHull(card, B3.DynamicBody(), x, y, 0.0f, leanLeft, 1000.0f, 0.7f, 0.0f, 0.05f);
+                addHull(card, box3d().DynamicBody(), x, y, 0.0f, leanLeft, 1000.0f, 0.7f, 0.0f, 0.05f);
                 x += 0.175f;
-                addHull(card, B3.DynamicBody(), x, y, 0.0f, leanRight, 1000.0f, 0.7f, 0.0f, 0.05f);
+                addHull(card, box3d().DynamicBody(), x, y, 0.0f, leanRight, 1000.0f, 0.7f, 0.0f, 0.05f);
                 x += 0.175f;
             }
             y += cardHeight * 2.0f - 0.03f;

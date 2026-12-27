@@ -1,10 +1,9 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3MotionLocks;
-import com.github.xpenatan.box3d.B3Quat;
-import com.github.xpenatan.box3d.B3Vec3;
 
 final class LockMixingSample extends AbstractBox3DSample {
     LockMixingSample() {
@@ -17,12 +16,12 @@ final class LockMixingSample extends AbstractBox3DSample {
     }
 
     private void addLockedCube(String ignoredName, float x, float y, float z, B3MotionLocks locks) {
-        com.github.xpenatan.box3d.B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), x, y, z, null);
+        com.github.xpenatan.box3d.B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), x, y, z, null);
         if(locks != null) {
             bodyDef.SetMotionLocks(locks);
         }
         com.github.xpenatan.box3d.B3ShapeDef shapeDef = shapeDef(1.0f, 0.6f, 0.0f, 0.0f);
-        com.github.xpenatan.box3d.B3Hull hull = com.github.xpenatan.box3d.B3Hull.CreateBox(1.0f, 1.0f, 1.0f);
+        com.github.xpenatan.box3d.B3Hull hull = box3d().CreateBox(1.0f, 1.0f, 1.0f);
         B3Body body = world().CreateBody(bodyDef);
         dispose(body.CreateHullShape(shapeDef, hull));
         dispose(hull, shapeDef, locks, bodyDef);

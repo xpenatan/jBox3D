@@ -5,9 +5,12 @@ plugins {
 }
 
 val box3dSourceRoot = project(":box3d:download").layout.buildDirectory.dir("box3d-source")
+val examplesUseMavenArtifacts = rootProject.extra["examplesUseMavenArtifacts"] as Boolean
+
+val box3dApi = if (examplesUseMavenArtifacts) libs.jbox3dCore.get() else project(":box3d:core")
 
 dependencies {
-    compileOnly(project(":box3d:core"))
+    compileOnly(box3dApi)
 }
 
 java {
@@ -21,4 +24,8 @@ tasks.named<ProcessResources>("processResources") {
         include("data/**")
         include("samples/sample_issues.cpp")
     }
+}
+
+sourceSets.main {
+    java.srcDir(rootProject.file("box3d/base/src/support/java"))
 }

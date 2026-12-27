@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Capsule;
@@ -84,45 +85,45 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
         voxel02 = loadMesh("data/meshes/voxel_mesh_02.obj");
         createMeshBody(voxel02, 10.0f, 0.0f, 10.0f, 1.0f, 1.0f, 1.0f);
 
-        B3Vec3 unitScale = new B3Vec3(1.0f, 1.0f, 1.0f);
-        heightField = B3HeightField.CreateWave(50, 50, unitScale, 0.02f, 0.04f, true);
-        B3Body heightBody = createBody(B3.StaticBody(), 20.0f, 0.0f, 0.0f, null);
-        B3ShapeDef heightDef = new B3ShapeDef();
+        B3Vec3 unitScale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
+        heightField = box3d().CreateWave(50, 50, unitScale, 0.02f, 0.04f, true);
+        B3Body heightBody = createBody(box3d().StaticBody(), 20.0f, 0.0f, 0.0f, null);
+        B3ShapeDef heightDef = box3d().createB3ShapeDef();
         dispose(heightBody.CreateHeightFieldShape(heightDef, heightField), heightBody, heightDef, unitScale);
 
         B3Quat rampRotation = rotationZ(-20.0f * (float)Math.PI / 180.0f);
-        createColoredBox(B3.StaticBody(), 6.0f, 1.0f, 4.0f, 3.0f, 0.15f, 1.5f,
+        createColoredBox(box3d().StaticBody(), 6.0f, 1.0f, 4.0f, 3.0f, 0.15f, 1.5f,
                 rampRotation, 0x6B8E23);
         dispose(rampRotation);
         B3Quat steepRotation = rotationZ(-50.0f * (float)Math.PI / 180.0f);
-        createColoredBox(B3.StaticBody(), 6.0f, 2.0f, -4.0f, 2.5f, 0.15f, 1.5f,
+        createColoredBox(box3d().StaticBody(), 6.0f, 2.0f, -4.0f, 2.5f, 0.15f, 1.5f,
                 steepRotation, 0xCD5C5C);
         dispose(steepRotation);
 
         for(int i = 0; i < 3; ++i) {
-            createColoredBox(B3.StaticBody(), -4.0f + 3.5f * i, 1.2f, -5.0f,
+            createColoredBox(box3d().StaticBody(), -4.0f + 3.5f * i, 1.2f, -5.0f,
                     1.2f, 0.15f, 1.2f, null, 0x708090);
         }
         for(int i = 0; i < 5; ++i) {
             float lipHeight = 0.05f + 0.08f * i;
-            createColoredBox(B3.StaticBody(), -8.0f, lipHeight, -1.0f + 2.0f * i,
+            createColoredBox(box3d().StaticBody(), -8.0f, lipHeight, -1.0f + 2.0f * i,
                     1.0f, lipHeight, 0.6f, null, 0x6495ED);
         }
-        createColoredBox(B3.StaticBody(), 0.0f, 1.5f, 10.0f, 4.0f, 1.5f, 0.2f,
+        createColoredBox(box3d().StaticBody(), 0.0f, 1.5f, 10.0f, 4.0f, 1.5f, 0.2f,
                 null, 0x2F4F4F);
         for(int i = 0; i < 3; ++i) {
-            createColoredBox(B3.DynamicBody(), 3.0f + 1.5f * i, 0.5f, 0.0f,
+            createColoredBox(box3d().DynamicBody(), 3.0f + 1.5f * i, 0.5f, 0.0f,
                     0.4f, 0.4f, 0.4f, null, 0xFFD700);
         }
         createColoredSphere(-3.0f, 1.0f, 0.0f, 0.5f, 0xFFA500);
     }
 
     private void createCharacter() {
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
-        B3Vec3 position = new B3Vec3(7.5f, 2.0f, 9.0f);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
+        B3Vec3 position = box3d().createB3Vec3(7.5f, 2.0f, 9.0f);
         bodyDef.SetPosition(position);
-        B3MotionLocks locks = new B3MotionLocks();
+        B3MotionLocks locks = box3d().createB3MotionLocks();
         locks.SetAngularX(true);
         locks.SetAngularY(true);
         locks.SetAngularZ(true);
@@ -139,10 +140,10 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
         float feetVolume = 8.0f * halfExtentX * halfExtentY * halfExtentZ;
         B3ShapeDef feetDef = coloredShapeDef((CHARACTER_MASS * 0.4f) / feetVolume, 0.0f, 0x32CD32);
         setCharacterFilter(feetDef);
-        B3Vec3 feetOffset = new B3Vec3(0.0f, -TOTAL_HEIGHT * 0.5f + halfExtentY, 0.0f);
-        B3Quat identity = new B3Quat();
-        B3Transform feetTransform = new B3Transform(feetOffset, identity);
-        B3Hull feetHull = B3Hull.CreateTransformedBox(halfExtentX, halfExtentY, halfExtentZ, feetTransform);
+        B3Vec3 feetOffset = box3d().createB3Vec3(0.0f, -TOTAL_HEIGHT * 0.5f + halfExtentY, 0.0f);
+        B3Quat identity = box3d().createB3Quat();
+        B3Transform feetTransform = box3d().createB3Transform(feetOffset, identity);
+        B3Hull feetHull = box3d().CreateTransformedBox(halfExtentX, halfExtentY, halfExtentZ, feetTransform);
         B3Shape feetShape = character.CreateHullShape(feetDef, feetHull);
         feetShapeId = feetShape.GetId();
         dispose(feetShape, feetHull, feetTransform, feetOffset, feetDef);
@@ -155,23 +156,23 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
                 * (capsuleHeight + 4.0f * capsuleRadius / 3.0f);
         B3ShapeDef capsuleDef = coloredShapeDef((CHARACTER_MASS * 0.6f) / capsuleVolume, 0.0f, 0x6495ED);
         setCharacterFilter(capsuleDef);
-        B3Vec3 center1 = new B3Vec3(0.0f, capsuleBottom, 0.0f);
-        B3Vec3 center2 = new B3Vec3(0.0f, capsuleTop, 0.0f);
-        B3Capsule capsule = new B3Capsule(center1, center2, capsuleRadius);
+        B3Vec3 center1 = box3d().createB3Vec3(0.0f, capsuleBottom, 0.0f);
+        B3Vec3 center2 = box3d().createB3Vec3(0.0f, capsuleTop, 0.0f);
+        B3Capsule capsule = box3d().createB3Capsule(center1, center2, capsuleRadius);
         dispose(character.CreateCapsuleShape(capsuleDef, capsule), capsule, center2, center1, capsuleDef);
 
         B3Vec3 inertiaX = character.GetLocalRotationalInertiaColumnX();
         B3Vec3 inertiaY = character.GetLocalRotationalInertiaColumnY();
         B3Vec3 inertiaZ = character.GetLocalRotationalInertiaColumnZ();
-        B3Vec3 massCenter = new B3Vec3(0.0f, 0.0f, 0.0f);
+        B3Vec3 massCenter = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
         character.SetMassData(character.GetMass(), massCenter, inertiaX, inertiaY, inertiaZ);
         dispose(massCenter, inertiaZ, inertiaY, inertiaX, character, identity, locks, position, bodyDef);
     }
 
     private void createMeshBody(B3Mesh mesh, float x, float y, float z, float sx, float sy, float sz) {
-        B3Body body = createBody(B3.StaticBody(), x, y, z, null);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Vec3 scale = new B3Vec3(sx, sy, sz);
+        B3Body body = createBody(box3d().StaticBody(), x, y, z, null);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Vec3 scale = box3d().createB3Vec3(sx, sy, sz);
         dispose(body.CreateMeshShape(shapeDef, mesh, scale), body, scale, shapeDef);
     }
 
@@ -180,21 +181,21 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
         B3BodyDef bodyDef = bodyDef(bodyType, x, y, z, rotation);
         B3Body body = world().CreateBody(bodyDef);
         B3ShapeDef shapeDef = coloredShapeDef(1.0f, 0.6f, color);
-        B3Hull hull = B3Hull.CreateBox(hx, hy, hz);
+        B3Hull hull = box3d().CreateBox(hx, hy, hz);
         dispose(body.CreateHullShape(shapeDef, hull), hull, shapeDef, body, bodyDef);
     }
 
     private void createColoredSphere(float x, float y, float z, float radius, int color) {
-        B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), x, y, z, null);
+        B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), x, y, z, null);
         B3Body body = world().CreateBody(bodyDef);
         B3ShapeDef shapeDef = coloredShapeDef(1.0f, 0.6f, color);
-        B3Vec3 center = new B3Vec3(0.0f, 0.0f, 0.0f);
-        B3Sphere sphere = new B3Sphere(center, radius);
+        B3Vec3 center = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        B3Sphere sphere = box3d().createB3Sphere(center, radius);
         dispose(body.CreateSphereShape(shapeDef, sphere), sphere, center, shapeDef, body, bodyDef);
     }
 
     private static B3ShapeDef coloredShapeDef(float density, float friction, int color) {
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetDensity(density);
         B3SurfaceMaterial material = shapeDef.GetBaseMaterial();
         material.SetFriction(friction);
@@ -212,7 +213,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
     }
 
     private static B3Mesh loadMesh(String path) {
-        B3Mesh mesh = B3Mesh.CreateFromObj(SampleAssets.readUtf8(path), 1.0f, false, false, true, true, 0.002f);
+        B3Mesh mesh = box3d().CreateFromObj(SampleAssets.readUtf8(path), 1.0f, false, false, true, true, 0.002f);
         if(!mesh.IsValid()) {
             dispose(mesh);
             throw new IllegalStateException("Box3D could not create " + path);
@@ -222,7 +223,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
 
     @Override
     public void step(float deltaSeconds) {
-        B3Body character = new B3Body(characterBodyId);
+        B3Body character = box3d().createB3Body(characterBodyId);
         if(!character.IsValid()) {
             dispose(character);
             super.step(deltaSeconds);
@@ -263,7 +264,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
 
         super.step(deltaSeconds);
 
-        character = new B3Body(characterBodyId);
+        character = box3d().createB3Body(characterBodyId);
         if(character.IsValid()) {
             restoreStep(character);
             reground(character, STEP_DOWN_HEIGHT);
@@ -278,7 +279,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
             return;
         }
         B3Vec3 velocity = character.GetLinearVelocity();
-        B3Vec3 jumpVelocity = new B3Vec3(velocity.GetX(), JUMP_SPEED, velocity.GetZ());
+        B3Vec3 jumpVelocity = box3d().createB3Vec3(velocity.GetX(), JUMP_SPEED, velocity.GetZ());
         character.SetLinearVelocity(jumpVelocity);
         dispose(jumpVelocity);
         onGround = false;
@@ -297,7 +298,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
                 feetFriction = 1.0f + 100.0f * BRAKE_POWER * SURFACE_FRICTION;
             }
         }
-        B3Shape feet = new B3Shape(feetShapeId);
+        B3Shape feet = box3d().createB3Shape(feetShapeId);
         if(feet.IsValid()) {
             feet.SetFriction(feetFriction);
         }
@@ -316,7 +317,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
     private void updateMassCenter(B3Body character, float wishSpeed) {
         float halfHeight = TOTAL_HEIGHT * 0.5f;
         float centerY = onGround ? clamp(wishSpeed, 0.0f, halfHeight) - halfHeight : 0.0f;
-        B3Vec3 center = new B3Vec3(0.0f, centerY, 0.0f);
+        B3Vec3 center = box3d().createB3Vec3(0.0f, centerY, 0.0f);
         B3Vec3 inertiaX = character.GetLocalRotationalInertiaColumnX();
         B3Vec3 inertiaY = character.GetLocalRotationalInertiaColumnY();
         B3Vec3 inertiaZ = character.GetLocalRotationalInertiaColumnZ();
@@ -365,7 +366,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
             velocityY = savedY;
         }
 
-        B3Vec3 velocity = new B3Vec3(velocityX, velocityY, velocityZ);
+        B3Vec3 velocity = box3d().createB3Vec3(velocityX, velocityY, velocityZ);
         character.SetLinearVelocity(velocity);
         dispose(velocity);
     }
@@ -428,12 +429,12 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
         }
         if(trace.hit) {
             float targetY = trace.endY + 0.01f;
-            B3Vec3 target = new B3Vec3(trace.endX, targetY, trace.endZ);
+            B3Vec3 target = box3d().createB3Vec3(trace.endX, targetY, trace.endZ);
             character.SetTransform(target, character.GetRotation());
             dispose(target);
             if(targetY - y > 0.01f) {
                 B3Vec3 oldVelocity = character.GetLinearVelocity();
-                B3Vec3 velocity = new B3Vec3(oldVelocity.GetX(), 0.0f, oldVelocity.GetZ());
+                B3Vec3 velocity = box3d().createB3Vec3(oldVelocity.GetX(), 0.0f, oldVelocity.GetZ());
                 character.SetLinearVelocity(velocity);
                 dispose(velocity);
             }
@@ -508,11 +509,11 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
         stepPositionX = down.endX;
         stepPositionY = down.endY + 0.01f;
         stepPositionZ = down.endZ;
-        B3Vec3 stepPosition = new B3Vec3(stepPositionX, stepPositionY, stepPositionZ);
+        B3Vec3 stepPosition = box3d().createB3Vec3(stepPositionX, stepPositionY, stepPositionZ);
         character.SetTransform(stepPosition, character.GetRotation());
         dispose(stepPosition);
         B3Vec3 oldVelocity = character.GetLinearVelocity();
-        B3Vec3 steppedVelocity = new B3Vec3(0.9f * oldVelocity.GetX(), 0.0f,
+        B3Vec3 steppedVelocity = box3d().createB3Vec3(0.9f * oldVelocity.GetX(), 0.0f,
                 0.9f * oldVelocity.GetZ());
         character.SetLinearVelocity(steppedVelocity);
         dispose(steppedVelocity);
@@ -523,7 +524,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
         if(!didStep) {
             return;
         }
-        B3Vec3 position = new B3Vec3(stepPositionX, stepPositionY, stepPositionZ);
+        B3Vec3 position = box3d().createB3Vec3(stepPositionX, stepPositionY, stepPositionZ);
         character.SetTransform(position, character.GetRotation());
         dispose(position);
         didStep = false;
@@ -548,19 +549,19 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
         float halfWidth = BODY_RADIUS * 0.5f * radiusScale;
         float halfHeight = TOTAL_HEIGHT * heightScale * 0.5f;
         float halfDepth = BODY_RADIUS * 0.5f * radiusScale;
-        B3Vec3Array points = new B3Vec3Array(8);
+        B3Vec3Array points = box3d().createB3Vec3Array(8);
         for(int i = 0; i < 8; ++i) {
             float px = (i & 1) != 0 ? halfWidth : -halfWidth;
             float py = halfHeight + ((i & 2) != 0 ? halfHeight : -halfHeight);
             float pz = (i & 4) != 0 ? halfDepth : -halfDepth;
-            B3Vec3 point = new B3Vec3(px, py, pz);
+            B3Vec3 point = box3d().createB3Vec3(px, py, pz);
             points.SetValue(i, point);
             dispose(point);
         }
-        B3ShapeProxy proxy = new B3ShapeProxy(points, 8, 0.0f);
-        B3Vec3 origin = new B3Vec3(fromX, fromY, fromZ);
-        B3Vec3 translation = new B3Vec3(translationX, translationY, translationZ);
-        B3QueryFilter filter = new B3QueryFilter();
+        B3ShapeProxy proxy = box3d().createB3ShapeProxy(points, 8, 0.0f);
+        B3Vec3 origin = box3d().createB3Vec3(fromX, fromY, fromZ);
+        B3Vec3 translation = box3d().createB3Vec3(translationX, translationY, translationZ);
+        B3QueryFilter filter = box3d().createB3QueryFilter();
         filter.SetCategoryBits(1L);
         filter.SetMaskBits(~CHARACTER_CATEGORY);
         B3RayResult result = world().CastShapeClosest(origin, proxy, translation, filter, true);
@@ -587,16 +588,16 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
     private void drawCharacterDebug(B3Body character) {
         B3Vec3 position = character.GetPosition();
         B3Vec3 velocity = character.GetLinearVelocity();
-        B3Vec3 velocityEnd = new B3Vec3(position.GetX() + velocity.GetX(),
+        B3Vec3 velocityEnd = box3d().createB3Vec3(position.GetX() + velocity.GetX(),
                 position.GetY() + velocity.GetY(), position.GetZ() + velocity.GetZ());
-        B3Vec3 wishEnd = new B3Vec3(position.GetX() + lastWishVelocityX,
+        B3Vec3 wishEnd = box3d().createB3Vec3(position.GetX() + lastWishVelocityX,
                 position.GetY() + lastWishVelocityY, position.GetZ() + lastWishVelocityZ);
         world().AddDebugSegment(position, velocityEnd, 0x800080);
         world().AddDebugSegment(position, wishEnd, 0xFFA500);
         if(onGround) {
-            B3Vec3 feet = new B3Vec3(position.GetX(), position.GetY() - TOTAL_HEIGHT * 0.5f,
+            B3Vec3 feet = box3d().createB3Vec3(position.GetX(), position.GetY() - TOTAL_HEIGHT * 0.5f,
                     position.GetZ());
-            B3Vec3 normalEnd = new B3Vec3(feet.GetX() + 0.3f * groundNormalX,
+            B3Vec3 normalEnd = box3d().createB3Vec3(feet.GetX() + 0.3f * groundNormalX,
                     feet.GetY() + 0.3f * groundNormalY, feet.GetZ() + 0.3f * groundNormalZ);
             world().AddDebugSegment(feet, normalEnd, 0x008000);
             dispose(normalEnd, feet);
@@ -634,7 +635,7 @@ final class CharacterRigidBodySample extends AbstractBox3DSample {
 
     @Override
     public boolean getCameraTarget(Box3DPlayerTarget target) {
-        B3Body character = new B3Body(characterBodyId);
+        B3Body character = box3d().createB3Body(characterBodyId);
         if(!character.IsValid()) {
             dispose(character);
             return false;

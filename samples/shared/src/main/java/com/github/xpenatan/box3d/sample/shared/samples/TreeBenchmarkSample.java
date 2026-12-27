@@ -1,5 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3AABB;
 import com.github.xpenatan.box3d.B3Vec3;
 
@@ -16,11 +18,11 @@ final class TreeBenchmarkSample extends AbstractBox3DSample {
             if(values.length != 6) {
                 continue;
             }
-            B3Vec3 lower = new B3Vec3(Float.parseFloat(values[0]), Float.parseFloat(values[1]),
+            B3Vec3 lower = box3d().createB3Vec3(Float.parseFloat(values[0]), Float.parseFloat(values[1]),
                     Float.parseFloat(values[2]));
-            B3Vec3 upper = new B3Vec3(Float.parseFloat(values[3]), Float.parseFloat(values[4]),
+            B3Vec3 upper = box3d().createB3Vec3(Float.parseFloat(values[3]), Float.parseFloat(values[4]),
                     Float.parseFloat(values[5]));
-            B3AABB bounds = new B3AABB(lower, upper);
+            B3AABB bounds = box3d().createB3AABB(lower, upper);
             world().AddDebugBounds(bounds, 0xADD8E6);
             dispose(bounds, upper, lower);
         }

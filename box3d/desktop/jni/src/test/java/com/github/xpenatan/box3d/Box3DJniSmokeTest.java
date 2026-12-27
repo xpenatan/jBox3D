@@ -1,7 +1,7 @@
 package com.github.xpenatan.box3d;
 
-import com.github.xpenatan.jParser.loader.JParserLibraryLoaderListener;
-import com.github.xpenatan.jparser.runtime.helper.NativeString;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -19,44 +19,40 @@ public class Box3DJniSmokeTest {
     public void expandedBindingsRoundTripThroughJni() throws Exception {
         loadBox3D();
 
-        B3WorldDef worldDef = new B3WorldDef();
-        B3World world = new B3World(worldDef);
-        B3BodyDef groundDef = new B3BodyDef();
+        B3WorldDef worldDef = box3d().createB3WorldDef();
+        B3World world = box3d().createB3World(worldDef);
+        B3BodyDef groundDef = box3d().createB3BodyDef();
         B3Body ground = world.CreateBody(groundDef);
-        B3BodyDef bodyDef = new B3BodyDef();
-        B3Vec3 bodyPosition = new B3Vec3(0.0f, 2.0f, 0.0f);
-        bodyDef.SetType(B3.DynamicBody());
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        B3Vec3 bodyPosition = box3d().createB3Vec3(0.0f, 2.0f, 0.0f);
+        bodyDef.SetType(box3d().DynamicBody());
         bodyDef.SetPosition(bodyPosition);
         B3Body body = world.CreateBody(bodyDef);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetDensity(2.0f);
-        B3Vec3 sphereCenter = new B3Vec3(0.0f, 0.0f, 0.0f);
-        B3Sphere sphere = new B3Sphere(sphereCenter, 0.5f);
+        B3Vec3 sphereCenter = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        B3Sphere sphere = box3d().createB3Sphere(sphereCenter, 0.5f);
         B3Shape shape = body.CreateSphereShape(shapeDef, sphere);
-        NativeString bodyName = new NativeString();
-        NativeString shapeName = new NativeString();
         B3MassData bodyMassData = null;
         B3MassData shapeMassData = null;
         B3MassData computedMassData = null;
-        B3WheelJointDef wheelDef = new B3WheelJointDef();
+        B3WheelJointDef wheelDef = box3d().createB3WheelJointDef();
         B3Joint wheel = null;
 
         try {
-            assertEquals(0, B3.GetVersionMajor());
-            assertEquals(2, B3.GetVersionMinor());
-            assertEquals(0, B3.GetVersionRevision());
-            assertEquals((float)(Math.PI * 0.5), B3.Atan2(1.0f, 0.0f), 0.0001f);
-            assertTrue(B3.IsValidFloat(1.0f));
-            assertTrue(!B3.IsValidFloat(Float.NaN));
-            assertTrue(B3.IsValidVec3(bodyPosition));
-            assertTrue(B3.GetGraphColor(0) != 0);
+            assertEquals(0, box3d().GetVersionMajor());
+            assertEquals(2, box3d().GetVersionMinor());
+            assertEquals(0, box3d().GetVersionRevision());
+            assertEquals((float)(Math.PI * 0.5), box3d().Atan2(1.0f, 0.0f), 0.0001f);
+            assertTrue(box3d().IsValidFloat(1.0f));
+            assertTrue(!box3d().IsValidFloat(Float.NaN));
+            assertTrue(box3d().IsValidVec3(bodyPosition));
+            assertTrue(box3d().GetGraphColor(0) != 0);
 
             body.SetName("binding-body");
-            body.GetName(bodyName);
-            assertEquals("binding-body", bodyName.c_str());
+            assertEquals("binding-body", body.GetName());
             shape.SetName("binding-shape");
-            shape.GetName(shapeName);
-            assertEquals("binding-shape", shapeName.c_str());
+            assertEquals("binding-shape", shape.GetName());
 
             assertEquals(world.GetId(), body.GetWorldId());
             assertEquals(world.GetId(), shape.GetWorldId());
@@ -64,7 +60,7 @@ public class Box3DJniSmokeTest {
 
             bodyMassData = body.GetMassData();
             shapeMassData = shape.ComputeMassData();
-            computedMassData = B3Collision.ComputeSphereMass(sphere, 2.0f);
+            computedMassData = box3d().ComputeSphereMass(sphere, 2.0f);
             assertTrue(bodyMassData.GetMass() > 0.0f);
             assertEquals(shapeMassData.GetMass(), bodyMassData.GetMass(), EPSILON);
             assertEquals(shapeMassData.GetMass(), computedMassData.GetMass(), EPSILON);
@@ -88,9 +84,9 @@ public class Box3DJniSmokeTest {
         }
         finally {
             if(world.IsValid()) {
-                world.Destroy();
+                world.DestroyHandle();
             }
-            dispose(wheel, wheelDef, computedMassData, shapeMassData, bodyMassData, shapeName, bodyName,
+            dispose(wheel, wheelDef, computedMassData, shapeMassData, bodyMassData,
                     shape, sphere, sphereCenter, shapeDef, body, bodyPosition, bodyDef, ground, groundDef,
                     world, worldDef);
         }
@@ -100,22 +96,22 @@ public class Box3DJniSmokeTest {
     public void createStepAndDestroyWorld() throws Exception {
         loadBox3D();
 
-        B3WorldDef worldDef = new B3WorldDef();
-        B3Vec3 gravity = new B3Vec3(0f, -10f, 0f);
-        B3Vec3 startPosition = new B3Vec3(0f, 5f, 0f);
-        B3Vec3 sphereCenter = new B3Vec3(0f, 0f, 0f);
-        B3BodyDef bodyDef = new B3BodyDef();
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Sphere sphere = new B3Sphere(sphereCenter, 0.5f);
+        B3WorldDef worldDef = box3d().createB3WorldDef();
+        B3Vec3 gravity = box3d().createB3Vec3(0f, -10f, 0f);
+        B3Vec3 startPosition = box3d().createB3Vec3(0f, 5f, 0f);
+        B3Vec3 sphereCenter = box3d().createB3Vec3(0f, 0f, 0f);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Sphere sphere = box3d().createB3Sphere(sphereCenter, 0.5f);
         B3World world = null;
 
         try {
             worldDef.SetGravity(gravity);
 
-            world = new B3World(worldDef);
+            world = box3d().createB3World(worldDef);
             assertTrue(world.IsValid());
 
-            bodyDef.SetType(B3.DynamicBody());
+            bodyDef.SetType(box3d().DynamicBody());
             bodyDef.SetPosition(startPosition);
 
             B3Body body = world.CreateBody(bodyDef);
@@ -134,7 +130,7 @@ public class Box3DJniSmokeTest {
         }
         finally {
             if(world != null && world.IsValid()) {
-                world.Destroy();
+                world.DestroyHandle();
             }
             dispose(world, sphere, shapeDef, bodyDef, sphereCenter, startPosition, gravity, worldDef);
         }
@@ -144,12 +140,12 @@ public class Box3DJniSmokeTest {
     public void boxHullDebugGeometryMatchesItsCDefinition() throws Exception {
         loadBox3D();
 
-        B3WorldDef worldDef = new B3WorldDef();
-        B3BodyDef bodyDef = new B3BodyDef();
-        B3Vec3 position = new B3Vec3(4.0f, 5.0f, 6.0f);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Hull hull = B3Hull.CreateBox(1.0f, 2.0f, 3.0f);
-        B3Hull otherHull = B3Hull.CreateBox(7.0f, 8.0f, 9.0f);
+        B3WorldDef worldDef = box3d().createB3WorldDef();
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        B3Vec3 position = box3d().createB3Vec3(4.0f, 5.0f, 6.0f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Hull hull = box3d().CreateBox(1.0f, 2.0f, 3.0f);
+        B3Hull otherHull = box3d().CreateBox(7.0f, 8.0f, 9.0f);
         HullCaptureDraw draw = new HullCaptureDraw();
         B3World world = null;
         B3Body body = null;
@@ -157,13 +153,13 @@ public class Box3DJniSmokeTest {
 
         try {
             assertNotSame("each native hull result needs an independent Java handle", hull, otherHull);
-            world = new B3World(worldDef);
+            world = box3d().createB3World(worldDef);
             bodyDef.SetPosition(position);
             body = world.CreateBody(bodyDef);
             shape = body.CreateHullShape(shapeDef, hull);
 
-            draw.SetDrawJoints(false);
-            draw.DrawWorld(world, B3.DefaultMaskBits());
+            draw.debugDraw.SetDrawJoints(false);
+            draw.debugDraw.DrawWorld(world, box3d().DefaultMaskBits());
 
             assertTrue("the hull should be submitted to debug draw", draw.called);
             assertEquals(12, draw.edgeCount);
@@ -179,9 +175,10 @@ public class Box3DJniSmokeTest {
         }
         finally {
             if(world != null && world.IsValid()) {
-                world.Destroy();
+                world.DestroyHandle();
             }
-            dispose(shape, body, draw, otherHull, hull, shapeDef, position, bodyDef, world, worldDef);
+            draw.dispose();
+            dispose(shape, body, otherHull, hull, shapeDef, position, bodyDef, world, worldDef);
         }
     }
 
@@ -189,18 +186,18 @@ public class Box3DJniSmokeTest {
     public void dominoMassAndStarterImpulseMatchTheCExample() throws Exception {
         loadBox3D();
 
-        B3WorldDef worldDef = new B3WorldDef();
-        B3World world = new B3World(worldDef);
-        B3BodyDef bodyDef = new B3BodyDef();
-        B3Vec3 position = new B3Vec3(7.0f, 0.8f, 0.0f);
-        bodyDef.SetType(B3.DynamicBody());
+        B3WorldDef worldDef = box3d().createB3WorldDef();
+        B3World world = box3d().createB3World(worldDef);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        B3Vec3 position = box3d().createB3Vec3(7.0f, 0.8f, 0.0f);
+        bodyDef.SetType(box3d().DynamicBody());
         bodyDef.SetPosition(position);
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Hull domino = B3Hull.CreateBox(0.2f, 0.8f, 0.05f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Hull domino = box3d().CreateBox(0.2f, 0.8f, 0.05f);
         B3Body body = world.CreateBody(bodyDef);
         B3Shape shape = body.CreateHullShape(shapeDef, domino);
-        B3Vec3 impulse = new B3Vec3(0.0f, 0.0f, 25.0f);
-        B3Vec3 impulsePoint = new B3Vec3(7.0f, 1.6f, 0.0f);
+        B3Vec3 impulse = box3d().createB3Vec3(0.0f, 0.0f, 25.0f);
+        B3Vec3 impulsePoint = box3d().createB3Vec3(7.0f, 1.6f, 0.0f);
 
         try {
             assertEquals("exact commit default density", 1000.0f, shapeDef.GetDensity(), EPSILON);
@@ -224,7 +221,7 @@ public class Box3DJniSmokeTest {
         }
         finally {
             if(world.IsValid()) {
-                world.Destroy();
+                world.DestroyHandle();
             }
             dispose(impulsePoint, impulse, shape, body, domino, shapeDef, position, bodyDef, world, worldDef);
         }
@@ -237,14 +234,14 @@ public class Box3DJniSmokeTest {
         final int count = 150;
         final float halfWidth = 0.125f;
         final float xBase = -160.0f * halfWidth;
-        B3WorldDef worldDef = new B3WorldDef();
-        B3World world = new B3World(worldDef);
-        B3BodyDef groundDef = new B3BodyDef();
+        B3WorldDef worldDef = box3d().createB3WorldDef();
+        B3World world = box3d().createB3World(worldDef);
+        B3BodyDef groundDef = box3d().createB3BodyDef();
         B3Body ground = world.CreateBody(groundDef);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetDensity(20.0f);
-        B3Hull box = B3Hull.CreateBox(halfWidth, 0.125f, 0.5f);
-        B3SphericalJointDef jointDef = new B3SphericalJointDef();
+        B3Hull box = box3d().CreateBox(halfWidth, 0.125f, 0.5f);
+        B3SphericalJointDef jointDef = box3d().createB3SphericalJointDef();
         jointDef.SetConstraintHertz(1000.0f);
         jointDef.SetEnableSpring(true);
         jointDef.SetHertz(2.0f);
@@ -257,9 +254,9 @@ public class Box3DJniSmokeTest {
         try {
             for(int i = 0; i < count; i++) {
                 float bodyX = xBase + halfWidth * (1.0f + 2.0f * i);
-                B3BodyDef bodyDef = new B3BodyDef();
-                B3Vec3 bodyPosition = new B3Vec3(bodyX, 20.0f, 0.0f);
-                bodyDef.SetType(B3.DynamicBody());
+                B3BodyDef bodyDef = box3d().createB3BodyDef();
+                B3Vec3 bodyPosition = box3d().createB3Vec3(bodyX, 20.0f, 0.0f);
+                bodyDef.SetType(box3d().DynamicBody());
                 bodyDef.SetPosition(bodyPosition);
                 bodyDef.SetLinearDamping(0.1f);
                 bodyDef.SetAngularDamping(0.1f);
@@ -300,7 +297,7 @@ public class Box3DJniSmokeTest {
         }
         finally {
             if(world.IsValid()) {
-                world.Destroy();
+                world.DestroyHandle();
             }
             dispose(bodies);
             dispose(jointDef, box, shapeDef, ground, groundDef, world, worldDef);
@@ -309,8 +306,8 @@ public class Box3DJniSmokeTest {
 
     private static void assertBridgeJoint(B3World world, B3SphericalJointDef jointDef, B3Body bodyA, B3Body bodyB,
             float localAX, float localAY, float localAZ, float localBX, float localBY, float localBZ) {
-        B3Vec3 localA = new B3Vec3(localAX, localAY, localAZ);
-        B3Vec3 localB = new B3Vec3(localBX, localBY, localBZ);
+        B3Vec3 localA = box3d().createB3Vec3(localAX, localAY, localAZ);
+        B3Vec3 localB = box3d().createB3Vec3(localBX, localBY, localBZ);
         jointDef.SetBodyIdA(bodyA.GetId());
         jointDef.SetBodyIdB(bodyB.GetId());
         jointDef.SetLocalPositionA(localA);
@@ -330,7 +327,7 @@ public class Box3DJniSmokeTest {
         dispose(joint, localB, localA);
     }
 
-    private static final class HullCaptureDraw extends B3DebugDrawEm {
+    private static final class HullCaptureDraw extends B3DebugRenderer {
         boolean called;
         int edgeCount;
         float minX = Float.POSITIVE_INFINITY;
@@ -344,7 +341,7 @@ public class Box3DJniSmokeTest {
         float transformZ;
 
         @Override
-        protected void DrawShape(B3DebugShape shape, B3Transform transform, int color) {
+        public void DrawShape(B3DebugShape shape, B3Transform transform, int color) {
             called = true;
             edgeCount = shape.GetHullEdgeCount();
             for(int i = 0; i < edgeCount; i++) {
@@ -373,27 +370,23 @@ public class Box3DJniSmokeTest {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> error = new AtomicReference<>();
 
-        JBox3DLoader.init(new JParserLibraryLoaderListener() {
+        JBox3DLoader.init(new JBox3DLoader.OnLoad() {
             @Override
             public void onLoad(boolean isSuccess, Throwable t) {
                 if(!isSuccess) {
-                    error.set(t != null ? t : new RuntimeException("Box3D JNI loader returned false"));
+                    error.set(t != null ? t : new RuntimeException("Box3D loader returned false"));
                 }
                 latch.countDown();
             }
         });
 
-        assertTrue("Box3D JNI loader did not finish", latch.await(10, TimeUnit.SECONDS));
+        assertTrue("Box3D loader did not finish", latch.await(10, TimeUnit.SECONDS));
         if(error.get() != null) {
-            throw new AssertionError("Box3D JNI loader failed", error.get());
+            throw new AssertionError("Box3D loader failed", error.get());
         }
     }
 
-    private static void dispose(com.github.xpenatan.jParser.api.NativeObject... objects) {
-        for(com.github.xpenatan.jParser.api.NativeObject object : objects) {
-            if(object != null && object.native_hasOwnership() && !object.isDisposed()) {
-                object.dispose();
-            }
-        }
+    private static void dispose(com.github.xpenatan.jparser.api.NativeObject... objects) {
+        com.github.xpenatan.jparser.api.Box3DDisposer.disposeOwned(objects);
     }
 }

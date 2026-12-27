@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3Compound;
 import com.github.xpenatan.box3d.B3CompoundDef;
@@ -16,18 +17,18 @@ final class CompoundSpheresSample extends AbstractBox3DSample {
 
     CompoundSpheresSample() {
         SampleRandom random = new SampleRandom();
-        B3CompoundDef compoundDef = new B3CompoundDef(0, 0, 0, COUNT);
-        B3SurfaceMaterial material = new B3SurfaceMaterial();
+        B3CompoundDef compoundDef = box3d().createB3CompoundDef(0, 0, 0, COUNT);
+        B3SurfaceMaterial material = box3d().createB3SurfaceMaterial();
         for(int i = 0; i < COUNT; i++) {
-            B3Vec3 center = new B3Vec3(random.nextFloat(-10.0f, 10.0f), random.nextFloat(-10.0f, 10.0f),
+            B3Vec3 center = box3d().createB3Vec3(random.nextFloat(-10.0f, 10.0f), random.nextFloat(-10.0f, 10.0f),
                     random.nextFloat(-10.0f, 10.0f));
-            B3Sphere sphere = new B3Sphere(center, random.nextFloat(0.1f, 0.5f));
+            B3Sphere sphere = box3d().createB3Sphere(center, random.nextFloat(0.1f, 0.5f));
             compoundDef.AddSphere(sphere, material);
             dispose(sphere, center);
         }
-        compound = B3Compound.CreateFromDef(compoundDef);
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        compound = box3d().CreateFromDef(compoundDef);
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         dispose(ground.CreateBakedCompoundShape(shapeDef, compound));
         dispose(shapeDef, material, compoundDef);
     }

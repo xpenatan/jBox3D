@@ -1,5 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3Transform;
@@ -19,10 +21,10 @@ final class IssueHullCrashSample extends AbstractBox3DSample {
                 { scale * 99.5930862f, scale * -80.1112213f, scale * 130.826111f }
         });
 
-        B3Vec3 zero = new B3Vec3(0.0f, 0.0f, 0.0f);
-        B3Vec3 one = new B3Vec3(1.0f, 1.0f, 1.0f);
-        B3Quat identity = new B3Quat();
-        B3Transform transform = new B3Transform(zero, identity);
+        B3Vec3 zero = box3d().createB3Vec3(0.0f, 0.0f, 0.0f);
+        B3Vec3 one = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
+        B3Quat identity = box3d().createB3Quat();
+        B3Transform transform = box3d().createB3Transform(zero, identity);
         world().AddDebugHull(hull, transform, one, 0xFFFF00);
         addDebugAxes(0.0f, 0.0f, 0.0f, 1.0f);
         dispose(transform, identity, one, zero);

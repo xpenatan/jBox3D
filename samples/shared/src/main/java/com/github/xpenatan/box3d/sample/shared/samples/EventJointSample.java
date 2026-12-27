@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3DistanceJointDef;
@@ -22,12 +23,12 @@ final class EventJointSample extends AbstractBox3DSample {
 
     EventJointSample() {
         addGroundBox(20.0f);
-        B3Body ground = createBody(B3.StaticBody(), 0.0f, 0.0f, 0.0f, null);
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
+        B3Body ground = createBody(box3d().StaticBody(), 0.0f, 0.0f, 0.0f, null);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
         bodyDef.SetEnableSleep(false);
-        B3Hull box = B3Hull.CreateBox(1.0f, 1.0f, 0.5f);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3Hull box = box3d().CreateBox(1.0f, 1.0f, 0.5f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
 
         float x = -12.5f;
         B3Body body = createBody(bodyDef, x, 10.0f, box, shapeDef);
@@ -35,7 +36,7 @@ final class EventJointSample extends AbstractBox3DSample {
         B3Vec3 worldPivotB = newVector(x, 11.0f, 0.0f);
         B3Vec3 pivotA = ground.GetLocalPoint(worldPivotA);
         B3Vec3 pivotB = body.GetLocalPoint(worldPivotB);
-        B3DistanceJointDef distanceDef = new B3DistanceJointDef();
+        B3DistanceJointDef distanceDef = box3d().createB3DistanceJointDef();
         configure(distanceDef, ground, body, pivotA, pivotB);
         distanceDef.SetLength(2.0f);
         joints[0] = world().CreateDistanceJoint(distanceDef);
@@ -46,7 +47,7 @@ final class EventJointSample extends AbstractBox3DSample {
         B3Vec3 worldPivot = newVector(x - 1.0f, 10.0f, 0.0f);
         pivotA = ground.GetLocalPoint(worldPivot);
         pivotB = body.GetLocalPoint(worldPivot);
-        B3PrismaticJointDef prismaticDef = new B3PrismaticJointDef();
+        B3PrismaticJointDef prismaticDef = box3d().createB3PrismaticJointDef();
         configure(prismaticDef, ground, body, pivotA, pivotB);
         joints[2] = world().CreatePrismaticJoint(prismaticDef);
         dispose(prismaticDef, pivotB, pivotA, worldPivot, body);
@@ -56,7 +57,7 @@ final class EventJointSample extends AbstractBox3DSample {
         worldPivot = newVector(x - 1.0f, 10.0f, 0.0f);
         pivotA = ground.GetLocalPoint(worldPivot);
         pivotB = body.GetLocalPoint(worldPivot);
-        B3RevoluteJointDef revoluteDef = new B3RevoluteJointDef();
+        B3RevoluteJointDef revoluteDef = box3d().createB3RevoluteJointDef();
         configure(revoluteDef, ground, body, pivotA, pivotB);
         joints[3] = world().CreateRevoluteJoint(revoluteDef);
         dispose(revoluteDef, pivotB, pivotA, worldPivot, body);
@@ -66,7 +67,7 @@ final class EventJointSample extends AbstractBox3DSample {
         worldPivot = newVector(x - 1.0f, 10.0f, 0.0f);
         pivotA = ground.GetLocalPoint(worldPivot);
         pivotB = body.GetLocalPoint(worldPivot);
-        B3WeldJointDef weldDef = new B3WeldJointDef();
+        B3WeldJointDef weldDef = box3d().createB3WeldJointDef();
         configure(weldDef, ground, body, pivotA, pivotB);
         weldDef.SetAngularHertz(2.0f);
         weldDef.SetAngularDampingRatio(0.5f);
@@ -110,7 +111,7 @@ final class EventJointSample extends AbstractBox3DSample {
     }
 
     private static B3Vec3 newVector(float x, float y, float z) {
-        return new B3Vec3(x, y, z);
+        return box3d().createB3Vec3(x, y, z);
     }
 
     private static void configure(B3DistanceJointDef def, B3Body a, B3Body b, B3Vec3 localA, B3Vec3 localB) {

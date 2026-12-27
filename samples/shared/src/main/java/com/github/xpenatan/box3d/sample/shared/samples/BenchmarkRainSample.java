@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3Mesh;
 import com.github.xpenatan.box3d.B3ShapeDef;
@@ -22,17 +23,17 @@ final class BenchmarkRainSample extends AbstractBox3DSample {
     BenchmarkRainSample() {
         int halfMeshGridRows = 4;
         float meshGridCellWidth = GRID_SIZE / (2.0f * halfMeshGridRows);
-        gridMesh = B3Mesh.CreateGrid(2 * halfMeshGridRows, 2 * halfMeshGridRows, meshGridCellWidth, 1, true);
-        torusMesh = B3Mesh.CreateTorus(16, 16, 0.25f * GRID_SIZE, 1.0f);
+        gridMesh = box3d().CreateGrid(2 * halfMeshGridRows, 2 * halfMeshGridRows, meshGridCellWidth, 1, true);
+        torusMesh = box3d().CreateTorus(16, 16, 0.25f * GRID_SIZE, 1.0f);
 
         float span = GRID_SIZE * GRID_COUNT;
-        B3ShapeDef shapeDef = new B3ShapeDef();
-        B3Vec3 scale = new B3Vec3(1.0f, 1.0f, 1.0f);
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
+        B3Vec3 scale = box3d().createB3Vec3(1.0f, 1.0f, 1.0f);
         float x = -0.5f * span + 0.5f * GRID_SIZE;
         for(int i = 0; i < GRID_COUNT; ++i) {
             float z = -0.5f * span + 0.5f * GRID_SIZE;
             for(int j = 0; j < GRID_COUNT; ++j) {
-                B3Body body = createBody(B3.StaticBody(), x, 0.0f, z, null);
+                B3Body body = createBody(box3d().StaticBody(), x, 0.0f, z, null);
                 dispose(body.CreateMeshShape(shapeDef, gridMesh, scale));
                 dispose(body.CreateMeshShape(shapeDef, torusMesh, scale), body);
                 z += GRID_SIZE;

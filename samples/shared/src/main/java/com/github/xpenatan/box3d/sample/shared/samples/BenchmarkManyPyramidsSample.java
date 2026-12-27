@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -20,13 +21,13 @@ final class BenchmarkManyPyramidsSample extends AbstractBox3DSample {
         float baseWidth = 2.0f * extent * baseCount;
         float baseZ = -groundExtent + 2.0f * extent;
         float deltaZ = 2.0f * (groundExtent - 2.0f * extent) / (rowCount - 1.0f);
-        B3Hull box = B3Hull.CreateBox(extent, extent, extent);
-        B3BodyDef bodyDef = new B3BodyDef();
-        bodyDef.SetType(B3.DynamicBody());
+        B3Hull box = box3d().CreateBox(extent, extent, extent);
+        B3BodyDef bodyDef = box3d().createB3BodyDef();
+        bodyDef.SetType(box3d().DynamicBody());
         bodyDef.SetEnableSleep(false);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         shapeDef.SetDensity(100.0f);
-        B3Vec3 position = new B3Vec3();
+        B3Vec3 position = box3d().createB3Vec3();
 
         for(int i = 0; i < rowCount; ++i) {
             for(int j = 0; j < columnCount; ++j) {

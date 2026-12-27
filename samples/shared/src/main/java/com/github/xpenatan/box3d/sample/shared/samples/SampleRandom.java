@@ -1,5 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Quat;
 import com.github.xpenatan.box3d.B3Vec3;
 
@@ -55,7 +57,7 @@ final class SampleRandom {
         float sqrtU1 = (float)Math.sqrt(u1);
         long cosSin2 = SampleMath.computeCosSin(u2);
         long cosSin3 = SampleMath.computeCosSin(u3);
-        return new B3Quat(
+        return box3d().createB3Quat(
                 sqrt1MinusU1 * SampleMath.sine(cosSin2),
                 sqrt1MinusU1 * SampleMath.cosine(cosSin2),
                 sqrtU1 * SampleMath.sine(cosSin3),
@@ -70,7 +72,7 @@ final class SampleRandom {
         float sqrtU1 = (float)Math.sqrt(u1);
         long cosSin2 = SampleMath.computeCosSin(u2);
         long cosSin3 = SampleMath.computeCosSin(u3);
-        return new B3Vec3(
+        return box3d().createB3Vec3(
                 sqrt1MinusU1 * SampleMath.sine(cosSin2),
                 sqrt1MinusU1 * SampleMath.cosine(cosSin2),
                 sqrtU1 * SampleMath.sine(cosSin3));

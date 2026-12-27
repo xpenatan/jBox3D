@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3BodyDef;
 import com.github.xpenatan.box3d.B3Hull;
@@ -23,17 +24,17 @@ final class GyroscopicPrecessionSample extends AbstractBox3DSample {
             points[i][2] = radius * (float)Math.sin(i * deltaAngle);
         }
         B3Hull hull = createHull(points);
-        B3ShapeDef shapeDef = new B3ShapeDef();
+        B3ShapeDef shapeDef = box3d().createB3ShapeDef();
         float tilt = 15.0f * (float)Math.PI / 180.0f;
         B3Quat rotation = rotationZ(tilt);
-        B3Vec3 localAngularVelocity = new B3Vec3(0.0f, 75.0f, 0.0f);
+        B3Vec3 localAngularVelocity = box3d().createB3Vec3(0.0f, 75.0f, 0.0f);
         B3Vec3 angularVelocity = rotatedVector(rotation, localAngularVelocity);
 
         int count = 8;
         float separation = 6.0f;
         for(int x = 0; x < count; x++) {
             for(int z = 0; z < count; z++) {
-                B3BodyDef bodyDef = bodyDef(B3.DynamicBody(), (x - count / 2) * separation, height,
+                B3BodyDef bodyDef = bodyDef(box3d().DynamicBody(), (x - count / 2) * separation, height,
                         (z - count / 2) * separation, rotation);
                 bodyDef.SetAllowFastRotation(true);
                 B3Body body = world().CreateBody(bodyDef);

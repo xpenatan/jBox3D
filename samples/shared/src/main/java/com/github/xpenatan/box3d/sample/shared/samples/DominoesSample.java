@@ -1,6 +1,7 @@
 package com.github.xpenatan.box3d.sample.shared.samples;
 
-import com.github.xpenatan.box3d.B3;
+import static com.github.xpenatan.box3d.JBox3DLoader.box3d;
+
 import com.github.xpenatan.box3d.B3Body;
 import com.github.xpenatan.box3d.B3Hull;
 import com.github.xpenatan.box3d.B3Quat;
@@ -13,7 +14,7 @@ final class DominoesSample extends AbstractBox3DSample {
     DominoesSample() {
         addGroundBox(80.0f);
 
-        B3Hull domino = B3Hull.CreateBox(0.2f, 0.8f, 0.05f);
+        B3Hull domino = box3d().CreateBox(0.2f, 0.8f, 0.05f);
         for(int ring = 0; ring < RING_COUNT; ring++) {
             createRing(domino, 7.0f + 1.1f * ring);
         }
@@ -29,10 +30,10 @@ final class DominoesSample extends AbstractBox3DSample {
             float x = radius * cosine - degrees / 630.0f * cosine;
             float z = radius * sine - degrees / 630.0f * sine;
             B3Quat rotation = rotationY(-alpha);
-            B3Body body = addHull(domino, B3.DynamicBody(), x, 0.8f, z, rotation);
+            B3Body body = addHull(domino, box3d().DynamicBody(), x, 0.8f, z, rotation);
             if(degrees == 0.0f) {
-                B3Vec3 impulse = new B3Vec3(0.0f, 0.0f, 25.0f);
-                B3Vec3 point = new B3Vec3(x, 1.6f, z);
+                B3Vec3 impulse = box3d().createB3Vec3(0.0f, 0.0f, 25.0f);
+                B3Vec3 point = box3d().createB3Vec3(x, 1.6f, z);
                 body.ApplyLinearImpulse(impulse, point, true);
                 dispose(point, impulse);
             }

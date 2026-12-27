@@ -1,30 +1,25 @@
 package com.github.xpenatan.box3d;
 
-import com.github.xpenatan.jParser.loader.JParserLibraryLoader;
-import com.github.xpenatan.jParser.loader.JParserLibraryLoaderListener;
-import com.github.xpenatan.jparser.runtime.RuntimeLoader;
+import com.github.xpenatan.jparser.loader.JParserLibraryLoader;
 
-public class JBox3DLoader {
+public final class JBox3DLoader {
+    public interface OnLoad {
+        void onLoad(boolean success, Throwable failure);
+    }
 
-    /*[-JNI;-NATIVE]
-        #include "jBox3D.h"
-    */
+    private JBox3DLoader() {}
 
-    /*[-FFM;-NATIVE]
-        #include "jBox3D.h"
-    */
+    private static final class Holder {
+        static final JBox3D INSTANCE = new JBox3D();
+    }
 
-    public static void init(JParserLibraryLoaderListener listener) {
-        RuntimeLoader.init(new JParserLibraryLoaderListener() {
-            @Override
-            public void onLoad(boolean idl_isSuccess, Throwable idl_t) {
-                if(idl_isSuccess) {
-                    JParserLibraryLoader.load("box3d", listener);
-                }
-                else {
-                    listener.onLoad(false, idl_t);
-                }
-            }
-        });
+    /** Shared stateless facade. On the web, call this after init has completed. */
+    public static JBox3D box3d() {
+        return Holder.INSTANCE;
+    }
+
+    public static void init(OnLoad listener) {
+        JParserLibraryLoader.loadAsync("box3d", () -> listener.onLoad(true, null),
+                failure -> listener.onLoad(false, failure));
     }
 }
